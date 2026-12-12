@@ -14,6 +14,6 @@ Finland and Soviet Russia sign a peace treaty at Tartu. The border is settled, a
 - @welcome: We welcome the peace.
 
 @welcome
-on-arrival: middle_sdp += 1
+on-arrival: {! Q['middle_' + Q.player] += 1; !}
 
 Our deputies vote for the treaty.

@@ -386,11 +386,11 @@ new-page: true
 
 [? if player != "sdp" : **You have chosen to play as the [+ player_name +].** Your game begins in December 1918, when the party is founded, a few months after the end of the civil war. ?]
 
-Finland is on the verge of independence, but the future of the young nation remains uncertain.
+[? if player = "sdp" : Finland is on the verge of independence, but the future of the young nation remains uncertain. ?][? if player != "sdp" : Finland is independent, but the future of the young nation remains uncertain. ?]
 
-You lead the Social Democratic Party of Finland. The country faces hunger, unemployment, armed guards on both sides, and tens of thousands of Russian soldiers who no longer answer to anyone.
+[? if player = "sdp" : You lead the Social Democratic Party of Finland. The country faces hunger, unemployment, armed guards on both sides, and tens of thousands of Russian soldiers who no longer answer to anyone. ?][? if player = "nsp" : You lead the National Progressive Party, the liberal republicans of the Young Finnish tradition. The country is scarred by the civil war, the prison camps are full, and the monarchists want a German king. ?][? if player = "sp" : You lead the National Coalition Party, heirs of the Old Finns and the monarchist wing of the Young Finns. The Reds are beaten, but the country is divided and the King-elect will never come. ?]
 
-Will you pursue parliamentary reform, seek cooperation with other parties, or take a more radical approach?
+[? if player = "sdp" : Will you pursue parliamentary reform, seek cooperation with other parties, or take a more radical approach? ?][? if player = "nsp" : Will you build a democratic republic with the Agrarians, reach out to the defeated workers, or court business? ?][? if player = "sp" : Will you defend order and property, make peace with the republic, or court the radical right? ?]
 
 Your decisions will shape the future of the party and the Finnish Republic.
 

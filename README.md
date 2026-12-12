@@ -16,7 +16,9 @@ The SDP campaign:
 - **The 1920s and the Depression (1925 - 1932):** historical cabinets to Sunila II, elections in 1927, 1929 and 1930, the 1931 presidential election, the Great Depression (a simple economy model), the Lapua movement, the communist laws, and the Mäntsälä rebellion as the finale. Recurring government and opposition events (strikes, scandals, budget holes, ultimatums, no-confidence motions, interpellations...) keep something happening every few months.
 - **The republic (1919 - 1925):** monthly turns (or skip three months). The 1919 constitution, the first President elected by Parliament, the Left split of 1920, elections every three years (or earlier if Parliament is dissolved), the 1925 electoral college.
 
-Municipal elections: first in December 1918, then every year (a third of each council renewed); socialist town councils give the party resources. Shown on a map with the ten largest towns and the rural councils.
+Municipal elections: first in December 1918, then every year (a third of each council renewed). Shown on a map with the ten largest towns and the rural councils.
+
+Town Halls (pinned card, from the first municipal election): a clickable map and list of the ten largest towns. Each town has its own screen with the governing coalition, the council in a seat diagram, and a table of parties marked Gov./Tol./Opp. Where we sit on the town board we can enact policies (one measure every three months per town); anywhere we can campaign, and where we are in opposition we can open coalition talks.
 
 Parliamentary elections: 16 districts of the time, d'Hondt, electoral alliances (vaaliliitot) that you can propose to other parties, and a results map. The Polls tab uses exactly the same calculation as election day. Parliament: bills are voted on party by party; you can lobby before the vote. Presidential elections: by Parliament in 1919 and by 300 electors from 1925, up to three ballots, with deals for your party's votes.
 

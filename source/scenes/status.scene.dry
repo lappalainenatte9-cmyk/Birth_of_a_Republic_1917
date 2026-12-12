@@ -1,7 +1,9 @@
 title: Status
 new-page: true
 is-special: true
-on-display: {!
+on-arrival: {!
+var __Q = Q;
+if (typeof setTimeout !== 'undefined') { setTimeout(function() { var Q = __Q;
 var igBars = function(Q) {
     var gs = [['farmers', 'Farmers', '#2E5A1C'], ['industry', 'Industry', '#2E5A1C'], ['labour', 'Labour', '#B8860B'], ['middle', 'Middle', '#B8860B']];
     var h = '<div style="display:flex;justify-content:center;gap:14px;margin:8px 0">';
@@ -14,8 +16,7 @@ var igBars = function(Q) {
     return h + '</div>';
 };
 var el = (typeof document !== 'undefined') ? document.getElementById('ig_main') : null; if (el) { el.innerHTML = igBars(Q); }
-!}
-on-arrival: {!
+}, 0); }
 Q.tension_display = Math.round(Q.tension);
 Q.food_display = Math.round(Q.food_supply);
 Q.red_guard_display = Math.round(Q.red_guard_strength);
@@ -46,23 +47,23 @@ Internal dissent: [+ dissent_percent : dissent +] ([+ dissent_percent +]%)
 
 [? if lapua_display > 0 : **Lapua movement:** strength [+ lapua_display +]/100. ?]
 
-= The Crisis
+[? if phase1_over = 0 : {!<h1>The Crisis</h1>!} ?]
 
-Civil war tension: **[+ tension_display +]/100** - the country is [+ tension : tension +].
+[? if phase1_over = 0 : Civil war tension: **[+ tension_display +]/100** - the country is [+ tension : tension +]. ?]
 
-[? if phase1_over == 0 : War will break out if tension reaches 100, or at the end of January 1918 unless a settlement has been reached (tension below 50 and considerable progress in negotiations). ?]
+[? if phase1_over = 0 : War will break out if tension reaches 100, or at the end of January 1918 unless a settlement has been reached (tension below 50 and considerable progress in negotiations). ?]
 
-Negotiations with the bourgeois parties: [+ compromise_progress : progress +]
+[? if phase1_over = 0 : Negotiations with the bourgeois parties: [+ compromise_progress : progress +] ?]
 
-Food supply: [+ food_supply : food +] ([+ food_display +]/100)
+[? if phase1_over = 0 : Food supply: [+ food_supply : food +] ([+ food_display +]/100) ?]
 
-See the Defense tab for the armed guards and Russian troops.
+[? if phase1_over = 0 : See the Defense tab for the armed guards and Russian troops. ?]
 
 = Government
 
 Government: [+ cabinet_name +], led by [+ cabinet_pm +] ([+ cabinet_parties_text +]).
 
-Parliament (Eduskunta), elected October 1917:
+Parliament (Eduskunta)[? if phase1_over = 0 : , elected October 1917 ?]:
 
 {!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#E11931;margin-right:0.3em"></span><span class="tooltip-text" title="Social Democratic Party of Finland">SDP</span>!}: [+ sdp_seats +] seats
 
@@ -83,7 +84,9 @@ Next election: [+ next_election_month : month +] [+ next_election_year +]
 [? if stp_exists = 1 : Socialist Workers: [+ stp_seats +] seats ?]
 
 @politics
-on-display: {!
+on-arrival: {!
+var __Q = Q;
+if (typeof setTimeout !== 'undefined') { setTimeout(function() { var Q = __Q;
 // Shared infographics: animated hemicycle + result bars (no libraries).
 var vizHemicycle = function(seats, order, colors, opts) {
     opts = opts || {};
@@ -179,6 +182,7 @@ if (el && Q.cabinet) {
         '<div style="font-size:0.85em;margin:4px 0">Government seats in colour: ' + (Q.cabinet_seats || 0) + ' of 200. Stability: ' + Math.round(Q.cabinet_stability) + '/100.</div>' +
         vizHemicycle(seats, order, cols, {width: 300, duration: 0.8, names: Q.party_names}) + igBars(Q) + '</div>';
 }
+}, 0); }
 !}
 
 = Government
@@ -187,26 +191,32 @@ if (el && Q.cabinet) {
 
 = Relations
 
-Agrarian League: [+ ml_relation : relationships +]
+[? if player != "sdp" : Social Democrats: [+ sdp_relation : relationships +] ?]
 
-[+ nsp_name +]: [+ nsp_relation : relationships +]
+[? if player != "ml" : Agrarian League: [+ ml_relation : relationships +] ?]
 
-People's Party: [+ kp_relation : relationships +]
+[? if player != "nsp" : [+ nsp_name +]: [+ nsp_relation : relationships +] ?]
 
-[+ sp_name +]: [+ sp_relation : relationships +]
+[? if player = "sdp" : People's Party: [+ kp_relation : relationships +] ?]
+
+[? if player != "sp" : [+ sp_name +]: [+ sp_relation : relationships +] ?]
 
 Swedish People's Party: [+ rkp_relation : relationships +]
 
-The Senate: [+ senate_relation : relationships +]
+[? if stp_exists = 1 : Socialist Workers: [+ stp_relation : relationships +] ?]
 
-Soviet Russia: [+ soviet_relation : relationships +]
+[? if phase1_over = 0 : The Senate: [+ senate_relation : relationships +] ?]
+
+[? if player = "sdp" : Soviet Russia: [+ soviet_relation : relationships +] ?]
 
 = Factions of the [+ player_name +]
 
 {!<div id="faction_panel"></div>!}
 
 @paramilitaries
-on-display: {!
+on-arrival: {!
+var __Q = Q;
+if (typeof setTimeout !== 'undefined') { setTimeout(function() { var Q = __Q;
 function renderWarMap(elId, Q, clickable) {
     var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
     if (!el) { return; }
@@ -262,6 +272,7 @@ function renderWarMap(elId, Q, clickable) {
 }
 
 if (Q.war_active || Q.phase == 2) { renderWarMap('war_map_status', Q, false); }
+}, 0); }
 !}
 
 = Armed Forces

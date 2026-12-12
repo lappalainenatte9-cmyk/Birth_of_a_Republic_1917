@@ -11,7 +11,7 @@ on-arrival: muni_first = 1 if muni_count = 0; muni_first = 0 if muni_count > 0
 
 [? if muni_first = 1 : For the first time, town and rural councils are elected by universal and equal suffrage, women included. The elections were due in 1917, but the general strike and the war postponed them. Every council in the country is elected in full. ?][? if muni_first = 0 : The annual municipal elections: a third of every council's seats are up for election. ?]
 
-Councils run poor relief, schools, local taxes and, in the towns, much of daily life. A socialist majority in a town gives the movement real power - and money.
+Councils run poor relief, schools, local taxes and, in the towns, much of daily life. [? if player = "sdp" : A socialist majority in a town gives the movement real power - and money. ?][? if player != "sdp" : Holding the town halls gives a party patronage, money and a base for the next national election. ?]
 
 Where should we concentrate our effort?
 
@@ -20,11 +20,11 @@ Where should we concentrate our effort?
 - @both: Spread our effort everywhere.
 
 @towns
-on-arrival: muni_focus = "towns"; workers_sdp += 2
+on-arrival: {! Q.muni_focus = 'towns'; Q[(Q.player == 'sdp' ? 'workers_' : 'middle_') + Q.player] += 2; !}
 go-to: count
 
 @countryside
-on-arrival: muni_focus = "countryside"; landless_sdp += 2
+on-arrival: {! Q.muni_focus = 'countryside'; Q[(Q.player == 'sdp' ? 'landless_' : 'farmers_') + Q.player] += 2; !}
 go-to: count
 
 @both
@@ -216,21 +216,21 @@ function renderMunicipal(elId, Q) {
 
 var res = municipalModel(Q);
 var boost = (Q.muni_focus == 'towns') ? 0.03 : 0;
-var rboost = (Q.muni_focus == 'countryside') ? 0.05 : 0;
+var rboost = (Q.muni_focus == 'countryside' && Q.player == 'sdp') ? 0.05 : 0;
 var first = !Q.muni;
 for (var gi = 0; gi < 10; gi++) { Q['gov_declined_' + gi] = 0; Q['gov_fresh_' + gi] = 1; }
 for (var i = 0; i < res.cities.length; i++) {
     var c = res.cities[i];
-    c.soc = Math.min(1, c.soc + boost);
+    if (Q.player == 'sdp') { c.soc = Math.min(1, c.soc + boost); }
     if (!first) {
         var old = Q.muni.cities[i];
         // only a third of the seats are renewed each year
         c.soc = old.soc*2/3 + c.soc/3; c.sdp = old.sdp*2/3 + c.sdp/3; c.stp = (old.stp || 0)*2/3 + c.stp/3;
         for (var p in c.shares) { c.shares[p] = (old.shares && old.shares[p] !== undefined ? old.shares[p] : 0)*2/3 + c.shares[p]/3; }
     }
-    if (boost) { c.shares.sdp += boost; }
+    if (boost) { c.shares[Q.player] = (c.shares[Q.player] || 0) + boost; }
     var camp = (Q.city_campaign && Q.city_campaign[i]) || 0;
-    if (camp) { c.shares.sdp += camp; Q.city_campaign[i] = camp*0.4; }
+    if (camp) { c.shares[Q.player] = (c.shares[Q.player] || 0) + camp; Q.city_campaign[i] = camp*0.4; }
     c.seats = councilSeats(c.shares, c.size);
     var socs = (c.seats.sdp || 0) + (c.seats.stp || 0);
     c.soc_seats = socs;
@@ -249,9 +249,9 @@ var rs = 0, rw = 0;
 for (var d of Q.districts) { rs += d.seats*res.rural[d.id].majority_share; rw += d.seats; }
 Q.muni_rural_pct = Math.round(100*rs/rw);
 // socialist councils fund the movement and run poor relief
-Q.dues_bonus_muni = Q.muni_red_cities;
-if (Q.muni_red_cities >= 5) { Q.workers_sdp += 1; Q.unions_dissent -= 3; }
-if (Q.muni_rural_pct >= 30) { Q.landless_sdp += 1; }
+Q.dues_bonus_muni = Q.player == 'sdp' ? Q.muni_red_cities : res.cities.filter(function(c) { var m = c.seats[Q.player] || 0; for (var p in c.seats) { if (c.seats[p] > m) { return false; } } return m > 0; }).length;
+if (Q.player == 'sdp' && Q.muni_red_cities >= 5) { Q.workers_sdp += 1; Q.unions_dissent -= 3; }
+if (Q.player == 'sdp' && Q.muni_rural_pct >= 30) { Q.landless_sdp += 1; }
 Q.next_municipal_ym = (Q.month == 12 ? Q.year + 1 : Q.year)*12 + 12;
 !}
 on-display: {!
@@ -441,7 +441,7 @@ renderCouncils('muni_councils', Q);
 
 = Municipal Results
 
-Socialists hold a majority in [+ muni_red_cities +] of the 10 largest towns, and in about [+ muni_rural_pct +]% of rural councils (weighted by population). [? if muni_red_cities >= 3 : The socialist town councils provide the party with new resources. ?]
+Socialists hold a majority in [+ muni_red_cities +] of the 10 largest towns, and in about [+ muni_rural_pct +]% of rural councils (weighted by population). [? if player = "sdp" and muni_red_cities >= 3 : The socialist town councils provide the party with new resources. ?][? if player != "sdp" and dues_bonus_muni >= 1 : We are the largest party in [+ dues_bonus_muni +] of the 10 towns. ?]
 
 {!<div id="muni_map"></div>!}
 

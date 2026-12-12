@@ -5,6 +5,13 @@ Birth of a Republic phase 1:
 - Status, Defense, Polls and Library screens rewritten for Finland.
 - German content moved to weimar_legacy/ (not built).
 
+Town halls and party fixes:
+
+- Playing as the Progressives or the National Coalition no longer runs SDP logic: the election campaign, presidential bargaining, municipal campaigning and the start screen now use the player's own party.
+- New Town Halls screen replacing the Town Councils card: map and list of towns, a page per town with its coalition, seat diagram and Gov./Tol./Opp. table, and policies.
+- Sidebar charts (interest groups, government seats, war map) now draw in the real game interface.
+- Sidebar no longer shows the 1917 crisis panel or SDP-only relations after 1918.
+
 v0.5:
 
 
