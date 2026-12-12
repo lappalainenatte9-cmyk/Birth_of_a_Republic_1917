@@ -1,0 +1,36 @@
+title: Bread and Bullets
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/food_crisis.png
+new-page: true
+view-if: war_active = 1 and war_supplies_timer <= 0
+on-arrival: war_supplies_timer = 3; month_actions += 1
+frequency: 150
+is-card: true
+tags: party_affairs
+
+= Bread and Bullets
+
+Red Finland holds the towns but not the grain-growing north. The front needs food and ammunition, and so do the workers' families.
+
+- @requisition: Requisition food from the farms in Red territory.
+- @rationing: Organize fair rationing through the cooperatives.
+- @petrograd: Ask Petrograd for grain and ammunition.
+- @root: Do nothing for now.
+- @easy_discard
+
+@requisition
+on-arrival: food_supply += 10; war_balance += 1; farmers_sdp -= 4; landless_sdp -= 1; red_terror += 1
+
+Requisition squads take grain and cattle from the farms. The towns eat; the farmers will not forget.
+
+@rationing
+subtitle: -1 resources
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; food_supply += 6; workers_sdp += 2; unions_dissent -= 5
+
+The cooperatives distribute what there is, fairly and in order. It is not much, but it is noticed.
+
+@petrograd
+on-arrival: food_supply += 4; food_supply += 4 if soviet_relation >= 50; war_balance += 2 if soviet_relation >= 50; soviet_relation += 2
+
+[? if soviet_relation >= 50 : Trains bring grain and cartridges from Petrograd. ?][? if soviet_relation < 50 : Petrograd sends a little, with promises of more. ?]

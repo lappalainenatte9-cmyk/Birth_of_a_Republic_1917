@@ -20,6 +20,8 @@ SDP position: [? if sdp_in_government : in government ?][? if sdp_in_government 
 
 Internal dissent: [+ dissent_percent : dissent +] ([+ dissent_percent +]%)
 
+[? if war_active = 1 : **The war:** balance [+ war_balance_display +] (0 = White victory, 100 = Red victory). About [+ war_dead_display +] dead so far. Mediation: [+ mediation_progress : progress +]. ?]
+
 = The Crisis
 
 Civil war tension: **[+ tension_display +]/100** - the country is [+ tension : tension +].
@@ -40,11 +42,11 @@ Parliament (Eduskunta), elected October 1917:
 
 {!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#E11931;margin-right:0.3em"></span><span class="tooltip-text" title="Social Democratic Party of Finland">SDP</span>!}: [+ sdp_seats +] seats
 
-{!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#1F4E8C;margin-right:0.3em"></span><span class="tooltip-text" title="Suomalainen puolue - the conservative 'Old Finns'">Finnish Party</span>!}: [+ sp_seats +] seats
+{!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#1F4E8C;margin-right:0.3em"></span><span class="tooltip-text" title="Suomalainen puolue - the conservative 'Old Finns'">!}[+ sp_name +]{!</span>!}: [+ sp_seats +] seats
 
 {!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#3AAD2E;margin-right:0.3em"></span><span class="tooltip-text" title="Maalaisliitto - the party of small and middling farmers">Agrarian League</span>!}: [+ ml_seats +] seats
 
-{!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#F0A30A;margin-right:0.3em"></span><span class="tooltip-text" title="Nuorsuomalainen puolue - Finnish-speaking liberals">Young Finns</span>!}: [+ nsp_seats +] seats
+{!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#F0A30A;margin-right:0.3em"></span><span class="tooltip-text" title="Nuorsuomalainen puolue - Finnish-speaking liberals">!}[+ nsp_name +]{!</span>!}: [+ nsp_seats +] seats
 
 {!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#E6C700;margin-right:0.3em"></span><span class="tooltip-text" title="Ruotsalainen kansanpuolue - the party of the Swedish-speaking minority">Swedish People's Party</span>!}: [+ rkp_seats +] seats
 
@@ -58,11 +60,11 @@ Next election: [+ next_election_month : month +] [+ next_election_year +]
 
 Agrarian League: [+ ml_relation : relationships +]
 
-Young Finns: [+ nsp_relation : relationships +]
+[+ nsp_name +]: [+ nsp_relation : relationships +]
 
 People's Party: [+ kp_relation : relationships +]
 
-Finnish Party: [+ sp_relation : relationships +]
+[+ sp_name +]: [+ sp_relation : relationships +]
 
 Swedish People's Party: [+ rkp_relation : relationships +]
 
@@ -88,15 +90,15 @@ Soviet Russia: [+ soviet_relation : relationships +]
 
 SDP: [+ sdp_votes +]%
 
-Finnish Party: [+ sp_votes +]%
+[+ sp_name +]: [+ sp_votes +]%
 
 Agrarian League: [+ ml_votes +]%
 
-Young Finns: [+ nsp_votes +]%
+[+ nsp_name +]: [+ nsp_votes +]%
 
 Swedish People's Party: [+ rkp_votes +]%
 
-People's Party: [+ kp_votes +]%
+[? if kp_seats > 0 : People's Party: [+ kp_votes +]% ?]
 
 **SDP support by group**
 

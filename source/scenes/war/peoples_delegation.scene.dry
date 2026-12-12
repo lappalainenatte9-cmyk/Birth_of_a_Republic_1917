@@ -1,0 +1,25 @@
+title: The People's Delegation
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_red_lantern.png
+new-page: true
+subtitle: Red Finland gets a government
+tags: event
+view-if: war_active = 1 and peoples_delegation_seen = 0 and war_party_led = 1
+on-arrival: peoples_delegation_seen = 1
+max-visits: 1
+
+= The People's Delegation
+
+The People's Delegation (Kansanvaltuuskunta), chaired by Kullervo Manner, now governs southern Finland. Its members are the party's leaders; few of them wanted a revolution, and none of them have run a war. What should its first declaration say?
+
+- @democracy: We are defending democracy against a bourgeois coup.
+- @revolution: The working class has taken power.
+
+@democracy
+on-arrival: middle_sdp += 3; farmers_sdp += 2; mediation_progress += 1; revolutionary_dissent += 6; center_dissent -= 6
+
+The Delegation declares that it governs only until a democratic Parliament can meet, and that it is defending the people's rights against the Senate's attempt to rule by force.
+
+@revolution
+on-arrival: workers_sdp += 2; war_balance += 2; revolutionary_dissent -= 10; moderate_dissent += 8; middle_sdp -= 3
+
+The Delegation declares a workers' revolution. In the workers' halls, there is jubilation; in the bourgeois districts of Helsinki, fear.

@@ -1,0 +1,25 @@
+title: Terror
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_radicals.png
+new-page: true
+subtitle: Killings behind the lines
+tags: event
+view-if: war_active = 1 and year = 1918 and month = 3 and turn_in_month >= 1 and terror_seen = 0
+on-arrival: terror_seen = 1; white_terror += 2
+max-visits: 1
+
+= Terror
+
+Both sides are killing prisoners and "enemies" behind the lines. In White Finland, captured Red Guards are shot after summary courts-martial, or without any trial at all. [? if red_terror >= 3 : In Red Finland, local guards have murdered landowners, policemen and clergymen, and the White press reports every killing. ?][? if red_terror < 3 : In Red Finland, the People's Delegation's orders have kept the killings fewer than many expected, but they have not stopped them. ?]
+
+- @publicize: Publicize the White terror abroad.
+- @investigate: Investigate and punish killings on our own side.
+
+@publicize
+on-arrival: mediation_progress += 1; workers_sdp += 1; red_terror += 0.5
+
+Reports of White executions reach the Swedish and German socialist press.
+
+@investigate
+on-arrival: red_terror -= 1.5; mediation_progress += 1; middle_sdp += 2; revolutionary_dissent += 5
+
+A few guardsmen are tried for murder. It is a small gesture, but a real one.

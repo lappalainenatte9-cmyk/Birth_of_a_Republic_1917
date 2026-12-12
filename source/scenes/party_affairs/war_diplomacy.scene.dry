@@ -1,0 +1,35 @@
+title: Diplomacy
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_diplomacy.png
+new-page: true
+view-if: war_active = 1 and war_diplomacy_timer <= 0
+on-arrival: war_diplomacy_timer = 3; month_actions += 1
+frequency: 120
+is-card: true
+tags: party_affairs
+
+= Diplomacy
+
+The war will not be decided in Finland alone. The Whites are asking Germany for help, and Soviet Russia is negotiating its own peace with Germany.
+
+Mediation: [+ mediation_progress : progress +].
+
+- @sweden: Accept Swedish mediation.
+- @socialists: Appeal to the socialists of Europe.
+- @soviets: Seek a closer alliance with Soviet Russia.
+- @root: Do nothing for now.
+- @easy_discard
+
+@sweden
+on-arrival: mediation_progress += 2; mediation_progress += 1 if red_terror <= 2; revolutionary_dissent += 8; moderate_dissent -= 6
+
+We let it be known that we would accept a ceasefire under Swedish mediation. The Vaasa Senate is not interested - yet - but in Stockholm and Berlin, people take note.
+
+@socialists
+on-arrival: mediation_progress += 1; mediation_progress += 1 if red_terror <= 2; workers_sdp += 1
+
+Our appeals are printed in socialist papers across Europe. In Sweden and Germany, social democrats press their governments to stay out of Finland's war.
+
+@soviets
+on-arrival: soviet_relation += 8; war_balance += 2; mediation_progress -= 1; middle_sdp -= 2; farmers_sdp -= 2
+
+Our envoys in Petrograd ask for more help. The Bolsheviks promise what they can, which is less than before: they are about to sign a peace with Germany.

@@ -1,0 +1,43 @@
+title: The War Begins
+new-page: true
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_clashes.png
+on-arrival: {!
+Q.phase = 2;
+Q.war_active = 1;
+var wb = 42;
+wb += 1.5*Q.revolution_preparation;
+wb += (Q.red_guard_strength - Q.white_guard_strength)/2;
+wb -= 1.5*Q.white_guard_organization;
+wb += (Q.russian_red_sympathy - 40)/10;
+if (Q.war_reds_first) { wb += 4; }
+if (!Q.war_party_led) { wb -= 8; }
+if (Q.accepted_weapons) { wb += 4; }
+if (Q.general_strike_threat) { wb += 2; }
+if (wb < 15) { wb = 15; }
+if (wb > 70) { wb = 70; }
+Q.war_balance = wb;
+Q.war_balance_display = Math.round(wb);
+// the party's ministers join the People's Delegation; Tanner stays out
+if (Q.war_party_led) {
+    Q.tanner_advisor = 0;
+}
+Q.food_supply -= 5;
+Q.month = 2;
+Q.turn_in_month = 0;
+Q.month_actions = 0;
+!}
+
+= War
+
+The front line runs roughly from the Gulf of Bothnia near Pori, past Tampere and along the lakes to Karelia. South of it, the Red Guards hold the industrial towns, the capital and the railways to Petrograd. North of it, the Whites hold the farming country of Ostrobothnia and the interior.
+
+[? if war_party_led = 1 : The People's Delegation, made up of the party's leaders, governs Red Finland from Helsinki. ?][? if war_party_led = 0 : The guards and the revolutionaries have formed a government without the party. We can still influence events, but we do not command them. ?]
+
+The balance of the war stands at [+ war_balance_display +] (0 = White victory, 100 = Red victory). The Whites have fewer men but better officers, and time is on their side: Finnish Jägers trained in Germany are coming home, and the Senate in Vaasa is asking Berlin for help.
+
+Each month now has three turns. The war will be decided by the spring.
+
+- @continue: Continue...
+
+@continue
+go-to: root

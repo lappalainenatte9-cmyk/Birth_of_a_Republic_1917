@@ -1,0 +1,27 @@
+title: The Germans Land
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_diplomacy.png
+new-page: true
+subtitle: Germany intervenes
+tags: event
+view-if: war_active = 1 and year = 1918 and month = 4 and german_seen = 0
+on-arrival: german_seen = 1
+max-visits: 1
+
+= The Germans Land
+
+[? if mediation_progress >= 6 : German troops are ready to sail for Finland at the Senate's request. But with Swedish mediation under way and socialists across Europe protesting, Berlin hesitates. ?][? if mediation_progress < 6 : German troops land at Hanko, on the southern coast, at the Senate's request. The Baltic Division is a modern, well-equipped force, and it marches straight for Helsinki. ?]
+
+- @continue: Continue...
+
+@continue
+go-to: no_landing if mediation_progress >= 6; landing if mediation_progress < 6
+
+@no_landing
+on-arrival: german_intervention = 0; mediation_progress += 1; war_balance += 2
+
+Berlin decides not to send its troops for now. The Senate in Vaasa will have to win its war with Finnish forces - or negotiate.
+
+@landing
+on-arrival: german_intervention = 1; war_balance -= 12; mediation_progress -= 2
+
+The Reds now face two armies: Mannerheim's from the north, and the Germans from the south.

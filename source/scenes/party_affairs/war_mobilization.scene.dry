@@ -1,0 +1,37 @@
+title: Mobilization
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_mobilization.png
+new-page: true
+view-if: war_active = 1 and war_mobilization_timer <= 0
+on-arrival: war_mobilization_timer = 3; month_actions += 1
+frequency: 150
+is-card: true
+tags: party_affairs
+
+= Mobilization
+
+The Red Guards are brave but untrained, and many units are badly led. The front needs more men, and better ones.
+
+- @volunteers: Recruit volunteers and train them properly.
+- @conscription: Introduce conscription in Red Finland.
+- @russians: Ask the Russian garrisons for volunteers and instructors.
+- @root: Do nothing for now.
+- @easy_discard
+
+@volunteers
+subtitle: -1 resources
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; war_balance += 3; red_guard_control += 4
+
+Volunteers come forward from the factories and the crofts. Some even get a few weeks of training before being sent to the front.
+
+@conscription
+on-arrival: war_balance += 5; landless_sdp -= 3; workers_sdp -= 2; red_terror += 1; revolutionary_dissent -= 5; moderate_dissent += 5
+
+Every able-bodied man in Red Finland is called up. Many do not want to fight, and some have to be fetched from their homes by armed guards.
+
+@russians
+subtitle: Depends on the Russian troops still in Finland.
+on-arrival: war_balance += 2; war_balance += 3 if russian_troops >= 15 and russian_red_sympathy >= 50; farmers_sdp -= 2; middle_sdp -= 2; soviet_relation += 3
+
+[? if russian_troops >= 15 and russian_red_sympathy >= 50 : Several hundred Russian soldiers join the Red Guards, and some officers agree to help train them. ?][? if russian_troops < 15 or russian_red_sympathy < 50 : Few Russians are willing; most just want to go home. ?] The White press says the Reds are fighting for Russia.

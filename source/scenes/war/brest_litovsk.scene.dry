@@ -1,0 +1,21 @@
+title: Brest-Litovsk
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_weapons_train.png
+new-page: true
+subtitle: Russia makes peace with Germany
+tags: event
+view-if: war_active = 1 and year = 1918 and month = 3 and turn_in_month >= 1 and brest_seen = 0
+on-arrival: brest_seen = 1; russian_troops -= 25; russian_red_sympathy -= 10; war_balance -= 3
+max-visits: 1
+
+= Brest-Litovsk
+
+Soviet Russia signs a peace treaty with Germany at Brest-Litovsk. Among its terms, Russia must withdraw its troops from Finland. The Russian soldiers who had sold or given weapons to the Reds, and the few who fought alongside them, begin to leave.
+
+Red Finland is on its own.
+
+- @carry_on: Fight on.
+
+@carry_on
+on-arrival: center_dissent += 3
+
+The People's Delegation declares that the Finnish working class will defend itself.

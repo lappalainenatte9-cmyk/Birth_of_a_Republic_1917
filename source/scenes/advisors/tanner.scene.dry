@@ -11,9 +11,11 @@ A leader of the cooperative movement and the most prominent opponent of revoluti
 
 - @bridge
 - @cooperatives
+- @mediation
 - @root: Return to main
 
 @bridge
+view-if: war_active = 0
 title: Bridge to the bourgeois parties
 subtitle: Significant progress towards a settlement. Angers the revolutionaries.
 choose-if: advisor_action_timer <= 0
@@ -24,6 +26,7 @@ Tanner quietly meets Agrarian and Young Finnish leaders. He brings back a sketch
 
 
 @cooperatives
+view-if: war_active = 0
 title: Food through the cooperatives
 subtitle: Improves the food supply.
 choose-if: advisor_action_timer <= 0
@@ -32,3 +35,12 @@ on-arrival: advisor_action_timer = 2; last_advisor_action = 1; food_supply += 7;
 
 The cooperative movement uses its networks to bring grain and potatoes into the towns.
 
+@mediation
+view-if: war_active = 1
+title: Seek a ceasefire
+subtitle: Significant progress towards mediation.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; mediation_progress += 3; revolutionary_dissent += 6
+
+Tanner, who has kept out of the revolution, uses his contacts on both sides to look for a way to end the fighting.

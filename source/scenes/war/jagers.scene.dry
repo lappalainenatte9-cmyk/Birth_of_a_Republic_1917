@@ -1,0 +1,25 @@
+title: The Jägers Return
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_general.png
+new-page: true
+subtitle: German-trained officers arrive in Vaasa
+tags: event
+view-if: war_active = 1 and year = 1918 and month = 2 and turn_in_month >= 2 and jagers_seen = 0
+on-arrival: jagers_seen = 1; white_guard_organization += 2; war_balance -= 4
+max-visits: 1
+
+= The Jägers Return
+
+The main body of the Jäger battalion - Finnish volunteers trained by the German army during the World War - lands in Vaasa. Its officers and NCOs take command of the White Guards and turn them into a disciplined army.
+
+- @note: We must expect a White offensive.
+- @appeal: Appeal to the Jägers as Finns: this is a war between brothers.
+
+@note
+on-arrival: center_dissent -= 2
+
+The Red command expects an offensive in the spring.
+
+@appeal
+on-arrival: mediation_progress += 1; revolutionary_dissent += 3
+
+Few Jägers are moved, but the appeal is printed in Sweden.

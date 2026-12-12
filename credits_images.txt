@@ -3,6 +3,9 @@ Birth of a Republic: 1917
 Card and event illustrations: original artwork made for this mod.
 Advisor portraits (Kuusinen, Manner, Tanner, Tokoi): historical photographs supplied by the mod author. Source: TODO - add source and licence for each photo.
 
+Election map: district outlines traced from a map of Finland's 1907-1938 electoral districts supplied by the mod author. Source: TODO - add source and licence.
+District seat numbers: apportioned from the 1907 electorate (Statistics Finland, Vaalitilasto 1907).
+
 Original game:
 
 

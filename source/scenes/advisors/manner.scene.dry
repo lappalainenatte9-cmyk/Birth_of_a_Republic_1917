@@ -11,9 +11,12 @@ Chairman of the party and Speaker of the Parliament dissolved in the summer of 1
 
 - @guards_link
 - @prepare
+- @mass_mobilization
+- @discipline
 - @root: Return to main
 
 @guards_link
+view-if: war_active = 0
 title: Liaison with the guards
 subtitle: Increases party control over the Red Guards.
 choose-if: advisor_action_timer <= 0
@@ -24,6 +27,7 @@ Manner meets the guard commanders in Helsinki. Because they trust him, they agre
 
 
 @prepare
+view-if: war_active = 0
 title: Prepare for the seizure of power
 subtitle: Increases revolutionary preparations. Raises tension.
 choose-if: advisor_action_timer <= 0
@@ -32,3 +36,22 @@ on-arrival: advisor_action_timer = 2; last_advisor_action = 1; revolution_prepar
 
 In secret, Manner's circle draws up lists of buildings to occupy, telephone exchanges to take, and men to arrest. If it comes to a fight, the workers will not be caught unprepared.
 
+@mass_mobilization
+view-if: war_active = 1
+title: Mass mobilization
+subtitle: Strengthens the Red side in the war.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; war_balance += 4; red_guard_strength += 4; landless_sdp -= 2; red_terror += 0.5
+
+As chairman of the People's Delegation, Manner calls every worker to arms. Thousands answer.
+
+@discipline
+view-if: war_active = 1
+title: Command and discipline
+subtitle: Increases control over the guards.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; red_guard_control += 10; red_terror -= 1
+
+Manner replaces several unreliable guard commanders and insists that orders from Helsinki be obeyed.

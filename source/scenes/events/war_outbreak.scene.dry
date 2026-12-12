@@ -33,4 +33,4 @@ We declare that the party will not take up arms. The guards and the revolutionar
 - @phase1_end_link: Continue...
 
 @phase1_end_link
-go-to: phase1_end
+go-to: war_begin

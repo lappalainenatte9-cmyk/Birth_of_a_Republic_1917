@@ -1,0 +1,57 @@
+title: Aftermath
+new-page: true
+on-arrival: {!
+var mul = function(key, f) { Q[key] = Q[key]*f; };
+// the small People's Party merges into the new Coalition and Progressive parties in late 1918
+for (var c of Q.classes) {
+    Q[c + '_sp'] += Q[c + '_kp']*0.5;
+    Q[c + '_nsp'] += Q[c + '_kp']*0.5;
+    Q[c + '_kp'] = 0;
+}
+if (Q.war_result == 'white') {
+    mul('workers_sdp', 0.92); mul('landless_sdp', 0.78); mul('farmers_sdp', 0.7); mul('middle_sdp', 0.7);
+    mul('landless_ml', 1.45); mul('farmers_ml', 1.4); mul('farmers_sp', 0.85); mul('middle_nsp', 1.05);
+    mul('swedes_sdp', 0.8);
+} else if (Q.war_result == 'red') {
+    mul('workers_sdp', 1.3); mul('landless_sdp', 1.5); mul('farmers_sdp', 1.8); mul('middle_sdp', 1.6);
+    mul('farmers_sp', 0.4); mul('middle_sp', 0.45); mul('swedes_rkp', 0.5); mul('farmers_ml', 0.8); mul('farmers_nsp', 0.7);
+} else {
+    mul('workers_sdp', 0.95); mul('landless_sdp', 0.8); mul('farmers_sdp', 0.8);
+    mul('landless_ml', 1.4); mul('farmers_ml', 1.3);
+}
+// terror on our side costs votes in the middle and on the farms
+var rt = Q.red_terror || 0;
+if (rt > 2) {
+    mul('farmers_sdp', Math.max(0.5, 1 - 0.06*(rt-2)));
+    mul('middle_sdp', Math.max(0.5, 1 - 0.06*(rt-2)));
+}
+Q.war_dead_display = Math.round(Q.war_dead/1000)*1000;
+!}
+
+= Aftermath
+
+[? if war_result == "white" : The White victory is followed by revenge. Special courts try tens of thousands of Reds for treason; most are convicted, and hundreds are sentenced to death. Over the summer, hunger and disease in the camps kill more men than the battles of the spring. ?][? if war_result == "red" : The revolution has won, but the country is broken. The new government must feed the towns, pacify the north, and decide what to do with its prisoners. ?][? if war_result == "armistice" : The ceasefire holds, barely. Both guards are disarmed under supervision, and the prisoners are exchanged. Every family on both sides seems to have lost someone. ?]
+
+In all, some [+ war_dead_display +] Finns have died because of the war.
+
+The party must decide how to face what comes next.
+
+- @rebuild: Rebuild the party as a democratic, parliamentary party.
+- @loyal: Keep faith with the revolutionaries and the exiles.
+
+@rebuild
+on-arrival: moderate_strength += 15; moderate_dissent -= 15; revolutionary_dissent += 20; revolutionary_strength -= 10; middle_sdp += 2; farmers_sdp += 2; party_line = "parliamentary"
+
+[? if war_result == "white" : Väinö Tanner and the few moderates who stayed out of the revolution rebuild the party from the ruins, promising to win back the workers through Parliament alone. ?][? if war_result != "white" : The party commits itself to parliamentary democracy and the rule of law, whatever its revolutionaries say. ?]
+
+- @onward: Continue...
+
+@loyal
+on-arrival: revolutionary_dissent -= 15; moderate_dissent += 15; workers_sdp += 2; middle_sdp -= 2; farmers_sdp -= 2; party_line = "revolutionary"
+
+The party refuses to disown the men and women who fought. Its opponents say that nothing has been learned.
+
+- @onward: Continue...
+
+@onward
+go-to: road_to_1919

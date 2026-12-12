@@ -1,0 +1,19 @@
+title: The Red Victory
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
+new-page: true
+subtitle: The Whites surrender
+tags: event
+view-if: war_active = 1 and (war_balance >= 92 or (year = 1918 and month >= 5 and war_balance >= 70))
+on-arrival: war_active = 0; war_result = "red"
+max-visits: 1
+
+= The Red Victory
+
+This is not the history that happened. Against the odds, the Red Guards break the White front. With no German army to save it, the Vaasa Senate flees to Sweden, and the White Guards in Ostrobothnia lay down their arms in May.
+
+Red Finland is now simply Finland. [? if red_constitution = 1 : The People's Delegation promises elections under the democratic constitution it published during the war. ?][? if red_constitution = 2 : The workers' councils hold power, but even the revolutionaries agree that some kind of elected assembly is needed. ?][? if red_constitution = 0 : The People's Delegation promises a new Parliament. ?] Tens of thousands of Whites are in prison, and the farmers of the north watch their new rulers with fear and hatred.
+
+- @continue: Continue...
+
+@continue
+go-to: aftermath

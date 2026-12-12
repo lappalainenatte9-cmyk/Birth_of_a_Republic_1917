@@ -1,0 +1,35 @@
+title: Revolutionary Order
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/guards.png
+new-page: true
+view-if: war_active = 1 and war_discipline_timer <= 0
+on-arrival: war_discipline_timer = 3; month_actions += 1
+frequency: 150
+is-card: true
+tags: party_affairs
+
+= Revolutionary Order
+
+Behind the front, local guards arrest, rob and sometimes kill "class enemies". Some of it is revenge, some of it is crime. The White press reports every case, and in White Finland, Reds are being shot in the same way.
+
+Red terror so far: [+ red_terror : progress +].
+
+- @strict: Issue strict orders against violence, and enforce them.
+- @tribunals: Set up revolutionary tribunals.
+- @ignore: Leave the local guards to keep order as they see fit.
+- @root: Do nothing for now.
+- @easy_discard
+
+@strict
+on-arrival: red_terror -= 2; red_guard_control += 8; mediation_progress += 1; middle_sdp += 2; revolutionary_dissent += 6
+
+The People's Delegation forbids executions without trial and sends inspectors to the worst districts. It does not stop everything, but it stops a great deal.
+
+@tribunals
+on-arrival: red_terror += 1; red_guard_control += 4; war_balance += 1; revolutionary_dissent -= 4
+
+Revolutionary tribunals replace the old courts. They are harsh, but they are at least courts.
+
+@ignore
+on-arrival: red_terror += 2; red_guard_control -= 5; revolutionary_dissent -= 3; middle_sdp -= 2
+
+We leave the guards alone. Reports of murders in the countryside multiply.

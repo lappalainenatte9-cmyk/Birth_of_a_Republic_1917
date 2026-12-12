@@ -1,0 +1,33 @@
+title: The Battle of Tampere
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_clashes.png
+new-page: true
+subtitle: The decisive battle of the war
+tags: event
+view-if: war_active = 1 and year = 1918 and ((month = 3 and turn_in_month >= 2) or month >= 4) and tampere_seen = 0
+on-arrival: tampere_seen = 1; war_dead += 2000; tampere_strength = war_balance + 8*tampere_fortified; tampere_strength += 4 if red_guard_control >= 60
+max-visits: 1
+
+= The Battle of Tampere
+
+Mannerheim's army attacks Tampere, the industrial heart of Red Finland. The Red Guards fight from house to house, street to street. [? if tampere_fortified = 1 : The fortifications built in the winter make the White attack costly. ?]
+
+- @hold: Hold the city at all costs.
+- @withdraw: Withdraw the guards before the city is surrounded.
+
+@hold
+go-to: hold_win if tampere_strength >= 52; hold_lose if tampere_strength < 52
+
+@hold_win
+on-arrival: tampere_held = 1; war_balance += 10; white_guard_organization -= 1; war_dead += 1500
+
+The White assault breaks against the barricades. After a week of fighting, Mannerheim pulls back. For the first time, the Whites have been beaten in a major battle.
+
+@hold_lose
+on-arrival: tampere_held = 0; war_balance -= 12; war_dead += 3000; red_guard_strength -= 8
+
+After two weeks of fighting, Tampere falls. Thousands of Red Guards are taken prisoner; many are shot. It is the turning point of the war.
+
+@withdraw
+on-arrival: tampere_held = 0; war_balance -= 6; red_guard_strength -= 2; war_dead += 800; red_guard_control -= 4
+
+The guards slip out of the city before the ring closes. Tampere is lost, but the army that defended it survives to fight again.

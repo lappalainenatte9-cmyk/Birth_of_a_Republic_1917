@@ -1,0 +1,66 @@
+title: A Year of Peace
+new-page: true
+on-arrival: phase = 2; war_result = "peace"; month = 2; year = 1918
+
+= A Year of Peace
+
+The settlement of January holds through the spring. It is tested again and again: by hunger, by the White Guards who refuse to disarm in Ostrobothnia, and by our own revolutionaries. Three questions will decide whether it lasts.
+
+First: the guards. Under the settlement, both sides were to hand in their weapons.
+
+- @disarm_both: Insist that both guards disarm together, under Parliament's police.
+- @keep_guards: Keep the Red Guards as long as the White Guards exist.
+
+@disarm_both
+on-arrival: guards_disarmed = 1; tension -= 10; ml_relation += 6; revolutionary_dissent += 10; middle_sdp += 2; farmers_sdp += 2
+go-to: crofters
+
+@keep_guards
+on-arrival: guards_disarmed = 0; tension += 5; revolutionary_dissent -= 8; farmers_sdp -= 2; ml_relation -= 4
+go-to: crofters
+
+@crofters
+new-page: true
+
+= The Crofters
+
+Second: the crofters. The Agrarians are ready to pass a law letting crofters buy their land with state loans. The revolutionaries want the land taken without compensation.
+
+- @crofter_law: Vote for the redemption law with the Agrarians.
+- @expropriation: Demand expropriation without compensation.
+
+@crofter_law
+on-arrival: crofter_law = 1; landless_sdp += 6; landless_ml += 4; farmers_sdp += 2; ml_relation += 8; revolutionary_dissent += 5
+go-to: constitution
+
+@expropriation
+on-arrival: crofter_law = 0; landless_sdp += 4; farmers_sdp -= 4; ml_relation -= 8; revolutionary_dissent -= 6
+go-to: constitution
+
+@constitution
+new-page: true
+
+= Republic or Monarchy?
+
+Third: the constitution. The Finnish and Swedish parties want a king, perhaps a German prince. The Agrarians and Young Finns want a republic, as do we.
+
+- @republic: Form a republican bloc with the Agrarians and Young Finns.
+- @socialist_constitution: Insist on our own constitution: a single sovereign Parliament and no president.
+
+@republic
+on-arrival: monarchy_question = 1; ml_relation += 6; nsp_relation += 6; middle_sdp += 2; farmers_sdp += 1; revolutionary_dissent += 3
+go-to: done
+
+@socialist_constitution
+on-arrival: monarchy_question = 2; revolutionary_dissent -= 5; ml_relation -= 4; nsp_relation -= 4
+go-to: done
+
+@done
+on-arrival: {!
+for (var c of Q.classes) {
+    Q[c + '_sp'] += Q[c + '_kp']*0.5;
+    Q[c + '_nsp'] += Q[c + '_kp']*0.5;
+    Q[c + '_kp'] = 0;
+}
+!}
+go-to: road_to_1919

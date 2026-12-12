@@ -142,6 +142,26 @@ if (Q.month_actions >= 1) {
             Q.revolutionary_strength += 1;
         }
     }
+    // ---------------- the war (phase 2) ----------------
+    if (Q.war_active) {
+        Q.food_supply -= 2;
+        var shift = -1;
+        if (Q.white_guard_organization >= 6) { shift -= 1; }
+        if (Q.german_intervention) { shift -= 3; }
+        if (Q.food_supply < 20) { shift -= 1; }
+        if (Q.red_guard_control < 40) { shift -= 1; }
+        if (Q.russian_troops > 10 && Q.russian_red_sympathy >= 50) { shift += 1; }
+        if (Q.revolution_preparation >= 6) { shift += 1; }
+        if (Q.difficulty < 0) { shift += 1; }
+        if (Q.difficulty >= 1) { shift -= 1; }
+        Q.war_balance += shift;
+        // the Whites keep organising until the Jägers and German help arrive
+        Q.white_guard_organization += 0.3;
+        Q.war_dead += 900 + 150*Q.red_terror + 150*Q.white_terror;
+        if (Q.german_intervention) { Q.war_dead += 600; }
+        if (Q.war_balance < 0) { Q.war_balance = 0; }
+        if (Q.war_balance > 100) { Q.war_balance = 100; }
+    }
     Q.crisis_records.push({'time': Q.time, 'tension': Q.tension, 'food': Q.food_supply});
     var party_support_results = {'date': new Date(Q.year, Q.month - 1, 1 + 10*Q.turn_in_month)};
     for (var party of Q.parties) {
@@ -152,6 +172,10 @@ if (Q.month_actions >= 1) {
 clamp('tension', 0, 100);
 clamp('food_supply', 0, 100);
 clamp('white_guard_organization', 0, 10);
+clamp('war_balance', 0, 100);
+clamp('mediation_progress', 0, 10);
+Q.war_balance_display = Math.round(Q.war_balance);
+Q.war_dead_display = Math.round(Q.war_dead/100)*100;
 Q.tension_display = Math.round(Q.tension);
 Q.food_display = Math.round(Q.food_supply);
 Q.red_guard_display = Math.round(Q.red_guard_strength);

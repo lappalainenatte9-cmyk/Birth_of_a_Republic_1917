@@ -11,9 +11,12 @@ The party's leading theorist and one of its most skilled writers. Kuusinen is a 
 
 - @program
 - @unity
+- @propaganda
+- @war_unity
 - @root: Return to main
 
 @program
+view-if: war_active = 0
 title: A democratic program
 subtitle: Improves relations with the Agrarians and Young Finns; some progress towards a settlement.
 choose-if: advisor_action_timer <= 0
@@ -24,6 +27,7 @@ Kuusinen drafts a program for a democratic republic: a sovereign Parliament, no 
 
 
 @unity
+view-if: war_active = 0
 title: Hold the party together
 subtitle: Reduces dissent across the party.
 choose-if: advisor_action_timer <= 0
@@ -32,3 +36,22 @@ on-arrival: advisor_action_timer = 2; last_advisor_action = 1; revolutionary_dis
 
 Kuusinen's resolutions paper over the cracks in the party, at least for a while.
 
+@propaganda
+view-if: war_active = 1
+title: Propaganda
+subtitle: Strengthens morale and the case for the Red cause abroad.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; war_balance += 2; mediation_progress += 1; workers_sdp += 2
+
+Kuusinen's pamphlets explain what the Reds are fighting for, at home and abroad.
+
+@war_unity
+view-if: war_active = 1
+title: Hold the party together
+subtitle: Reduces dissent across the party.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; revolutionary_dissent -= 7; center_dissent -= 10; moderate_dissent -= 7; unions_dissent -= 7
+
+Even in war, Kuusinen's resolutions keep the factions talking to each other.

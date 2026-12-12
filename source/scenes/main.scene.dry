@@ -13,7 +13,7 @@ max-cards: 3
 
 #Here, the main deck will be displayed. Clicking on the deck draws a card into your hand. Clicking on a card activates that card.
 
-[+ turn_in_month : period +] [+ month : month +] [+ year +]. The country is [+ tension : tension +].
+[+ turn_in_month : period +] [+ month : month +] [+ year +]. [? if war_active = 0 : The country is [+ tension : tension +]. ?][? if war_active = 1 : Balance of the war: [+ war_balance_display +] (0 = White victory, 100 = Red victory). ?]
 
 - @party
 - #advisor
@@ -33,7 +33,7 @@ max-cards: 4
 
 #Here, the main deck will be displayed. Clicking on the deck draws a card into your hand. Clicking on a card activates that card.
 
-[+ turn_in_month : period +] [+ month : month +] [+ year +]. The country is [+ tension : tension +].
+[+ turn_in_month : period +] [+ month : month +] [+ year +]. [? if war_active = 0 : The country is [+ tension : tension +]. ?][? if war_active = 1 : Balance of the war: [+ war_balance_display +] (0 = White victory, 100 = Red victory). ?]
 
 - @party
 - #advisor

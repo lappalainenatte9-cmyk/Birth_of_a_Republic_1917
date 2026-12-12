@@ -11,9 +11,12 @@ A former miner and trade unionist who chaired the coalition Senate from March to
 
 - @senate_talks
 - @unions_calm
+- @food_commissar
+- @sweden_contacts
 - @root: Return to main
 
 @senate_talks
+view-if: war_active = 0
 title: Talk to the Senate
 subtitle: Improves relations with the Senate and makes it less hard-line.
 choose-if: advisor_action_timer <= 0
@@ -24,6 +27,7 @@ Tokoi uses his old contacts among the senators. Svinhufvud will not yield, but s
 
 
 @unions_calm
+view-if: war_active = 0
 title: Calm the unions
 subtitle: Reduces union dissent and tension.
 choose-if: advisor_action_timer <= 0
@@ -32,3 +36,22 @@ on-arrival: advisor_action_timer = 2; last_advisor_action = 1; unions_dissent -=
 
 Tokoi tours the union locals, promising relief and asking for patience.
 
+@food_commissar
+view-if: war_active = 1
+title: Food commissariat
+subtitle: Improves the food supply in Red Finland.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; food_supply += 8; unions_dissent -= 3
+
+Tokoi, responsible for food in the People's Delegation, scrapes together supplies for the towns and the front.
+
+@sweden_contacts
+view-if: war_active = 1
+title: Contacts in Stockholm
+subtitle: Progress towards mediation.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; mediation_progress += 2; revolutionary_dissent += 4
+
+Tokoi's old contacts in the Swedish labour movement carry messages between Helsinki and Stockholm.

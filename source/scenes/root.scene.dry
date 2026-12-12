@@ -120,7 +120,7 @@ Q.workers_sdp = 85; Q.workers_ml = 1; Q.workers_sp = 6; Q.workers_nsp = 5; Q.wor
 Q.landless_sdp = 70; Q.landless_ml = 14; Q.landless_sp = 8; Q.landless_nsp = 4; Q.landless_kp = 2; Q.landless_rkp = 2;
 Q.farmers_sdp = 10; Q.farmers_ml = 30; Q.farmers_sp = 30; Q.farmers_nsp = 18; Q.farmers_kp = 7; Q.farmers_rkp = 5;
 Q.middle_sdp = 8; Q.middle_ml = 2; Q.middle_sp = 40; Q.middle_nsp = 40; Q.middle_kp = 2; Q.middle_rkp = 8;
-Q.swedes_sdp = 25; Q.swedes_ml = 0; Q.swedes_sp = 0; Q.swedes_nsp = 0; Q.swedes_kp = 0; Q.swedes_rkp = 75;
+Q.swedes_sdp = 20; Q.swedes_ml = 0; Q.swedes_sp = 0; Q.swedes_nsp = 0; Q.swedes_kp = 0; Q.swedes_rkp = 80;
 
 // Parliament (Eduskunta) seats after the October 1917 election - 200 seats in total.
 // Source: see source/finland_1917_start.json
@@ -157,7 +157,8 @@ Q.crisis_records = [];
 // ------------------------------------------------------------------
 Q.timers = ['advisor_action', 'fundraising', 'campaigning', 'guards', 'food_crisis',
             'agrarian_talks', 'parliamentary_tactics', 'party_press',
-            'party_council', 'russian_garrisons', 'crofter_question', 'radicals_act'];
+            'party_council', 'russian_garrisons', 'crofter_question', 'radicals_act',
+            'war_mobilization', 'war_supplies', 'war_discipline', 'war_strategy', 'war_diplomacy', 'war_constitution'];
 for (var timer of Q.timers) {
     Q[timer + '_timer'] = 0;
 }
@@ -184,6 +185,62 @@ Q.hunger_winter_seen = 0;
 Q.karelia_clashes_seen = 0;
 Q.crofter_promise = 0;
 Q.general_strike_threat = 0;
+
+// ------------------------------------------------------------------
+// Phase 2: the war of 1918
+// ------------------------------------------------------------------
+Q.civil_war = 0;
+Q.peace = 0;
+Q.war_active = 0;
+// war_balance: 0 = total White victory, 100 = total Red victory
+Q.war_balance = 50;
+Q.red_terror = 0;
+Q.white_terror = 0;
+Q.mediation_progress = 0;
+Q.german_intervention = 0;
+Q.tampere_fortified = 0;
+Q.tampere_held = 0;
+Q.helsinki_fallen = 0;
+Q.red_constitution = 0;
+Q.soviet_treaty = 0;
+Q.leaders_fled = 0;
+Q.war_dead = 0;
+Q.war_result = '';
+Q.tampere_strength = 0;
+for (var flag of ['peoples_delegation_seen', 'jagers_seen', 'soviet_treaty_seen', 'brest_seen', 'terror_seen', 'tampere_seen', 'german_seen', 'helsinki_seen', 'flight_seen', 'war_reds_first', 'war_early', 'war_party_led', 'monarchy_question', 'crofter_law', 'guards_disarmed']) {
+    Q[flag] = 0;
+}
+
+// ------------------------------------------------------------------
+// Electoral districts (1907-1938). Seats are apportioned by the 1907 electorate
+// (Statistics Finland, election statistics 1907). The mix of social groups and
+// the regional modifiers are game approximations, tuned so that the model gives
+// a result close to the October 1917 election.
+// mix: workers, landless, farmers, middle, swedes
+// ------------------------------------------------------------------
+Q.districts = [
+  {id: 1, name: 'Uusimaa', seats: 25, mix: [28, 20, 12, 15, 25], mod: {nsp: 1.35}},
+  {id: 2, name: 'Turku-Pori South', seats: 17, mix: [14, 30, 22, 9, 25], mod: {nsp: 1.35}},
+  {id: 3, name: 'Turku-Pori North', seats: 15, mix: [18, 45, 25, 10, 2], mod: {sdp: 1.1, nsp: 1.35}},
+  {id: 4, name: 'Häme South', seats: 12, mix: [20, 40, 25, 13, 2], mod: {sdp: 1.1, nsp: 1.35}},
+  {id: 5, name: 'Häme North', seats: 11, mix: [28, 38, 22, 11, 1], mod: {sdp: 1.1, nsp: 1.35}},
+  {id: 6, name: 'Viipuri West', seats: 16, mix: [24, 36, 25, 12, 3], mod: {sdp: 1.1}},
+  {id: 7, name: 'Viipuri East', seats: 18, mix: [10, 38, 38, 12, 2], mod: {sp: 1.2}},
+  {id: 8, name: 'Mikkeli', seats: 14, mix: [8, 40, 42, 9, 1], mod: {ml: 1.3, sp: 1.2}},
+  {id: 9, name: 'Kuopio West', seats: 12, mix: [10, 40, 40, 9, 1], mod: {ml: 1.3, sp: 1.2}},
+  {id: 10, name: 'Kuopio East', seats: 10, mix: [8, 42, 42, 8, 0], mod: {ml: 1.3, sp: 1.2}},
+  {id: 11, name: 'Vaasa East', seats: 10, mix: [8, 38, 45, 8, 1], mod: {ml: 1.3, kp: 3.5}},
+  {id: 12, name: 'Vaasa South', seats: 12, mix: [6, 18, 28, 8, 40], mod: {}},
+  {id: 13, name: 'Vaasa North', seats: 9, mix: [7, 23, 33, 7, 30], mod: {kp: 3.5}},
+  {id: 14, name: 'Oulu South', seats: 12, mix: [12, 35, 40, 10, 3], mod: {ml: 1.3, kp: 3.5}},
+  {id: 15, name: 'Oulu North', seats: 6, mix: [12, 38, 40, 8, 2], mod: {ml: 1.3}},
+  {id: 16, name: 'Lapland', seats: 1, mix: [10, 45, 37, 8, 0], mod: {ml: 1.3}}
+];
+Q.sp_name = 'Finnish Party';
+Q.nsp_name = 'Young Finns';
+Q.n_elections = 0;
+Q.party_names_fi = {'sdp': 'Suomen Sosialidemokraattinen Puolue', 'ml': 'Maalaisliitto', 'sp': 'Suomalainen puolue', 'nsp': 'Nuorsuomalainen puolue', 'kp': 'Kansanpuolue', 'rkp': 'Ruotsalainen kansanpuolue'};
+Q.last_election = null;
 !}
 new-page: true
 

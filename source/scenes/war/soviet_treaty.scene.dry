@@ -1,0 +1,25 @@
+title: Treaty with Soviet Russia
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_soviet_recognition.png
+new-page: true
+subtitle: A treaty between two socialist republics
+tags: event
+view-if: war_active = 1 and year = 1918 and month = 3 and soviet_treaty_seen = 0 and war_party_led = 1
+on-arrival: soviet_treaty_seen = 1
+max-visits: 1
+
+= Treaty with Soviet Russia
+
+The Soviet government offers a treaty of friendship between Soviet Russia and Red Finland. It would recognize Red Finland as an independent socialist republic, and settle questions of territory and property.
+
+- @sign: Sign the treaty.
+- @decline: Decline politely.
+
+@sign
+on-arrival: soviet_treaty = 1; soviet_relation += 10; war_balance += 1; middle_sdp -= 2; farmers_sdp -= 2; revolutionary_dissent -= 5
+
+The treaty is signed in Petrograd. Its supporters say it proves that Red Finland is truly independent; its critics, that it ties Finland to Lenin.
+
+@decline
+on-arrival: soviet_relation -= 6; mediation_progress += 1; revolutionary_dissent += 6
+
+We decline, to avoid confirming the Whites' claim that the Reds are Russia's puppets.

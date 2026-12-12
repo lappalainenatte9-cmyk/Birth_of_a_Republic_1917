@@ -1,0 +1,37 @@
+title: War Plans
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_strategy.png
+new-page: true
+view-if: war_active = 1 and war_strategy_timer <= 0
+on-arrival: war_strategy_timer = 3; month_actions += 1
+frequency: 150
+is-card: true
+tags: party_affairs
+
+= War Plans
+
+The Red command has no shortage of plans, and a great shortage of trained officers.
+
+Balance of the war: [+ war_balance_display +] (0 = White victory, 100 = Red victory).
+
+- @offensive: Launch an offensive on the northern front.
+- @defend: Dig in and defend the line.
+- @tampere: Fortify Tampere, the heart of Red Finland.
+- @root: Leave it to the commanders.
+- @easy_discard
+
+@offensive
+subtitle: Succeeds only if the Red Guards are strong and well led.
+on-arrival: war_balance += 7 if red_guard_control >= 50 and red_guard_strength >= 35; war_balance -= 3 if red_guard_control < 50 or red_guard_strength < 35; war_dead += 1500
+
+[? if red_guard_control >= 50 and red_guard_strength >= 35 : The offensive pushes the Whites back and takes several villages. ?][? if red_guard_control < 50 or red_guard_strength < 35 : The offensive breaks down in confusion, with heavy losses. ?]
+
+@defend
+on-arrival: war_balance += 3; white_guard_organization -= 0.5
+
+The guards dig trenches in the snow and hold. It buys time.
+
+@tampere
+view-if: tampere_fortified = 0
+on-arrival: tampere_fortified = 1; war_balance += 1
+
+Trenches and barricades go up around Tampere, and the factory workers are organized into defense units.
