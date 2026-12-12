@@ -1,0 +1,66 @@
+title: A Republican Constitution
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/parliamentary_tactics.png
+new-page: true
+view-if: parliament_open = 1 and bill_constitution_timer <= 0 and bill_constitution_passed = 0 and ((phase = 1 and phase1_over = 0) or (phase = 3 and war_result != "red" and constitution_passed = 0))
+on-arrival: bill_constitution_timer = 6; month_actions += 1
+frequency: 100
+is-card: true
+tags: parliament
+
+= A Republican Constitution
+
+A constitution for a democratic republic: a sovereign Parliament, a president with limited powers, and guaranteed civil rights. As a constitutional law, it needs a two-thirds majority.
+
+Our deputies present in Parliament: [+ sdp_active_seats +] of 200. [? if needed_two_thirds = 1 : This needs a two-thirds majority. ?]
+
+- @vote: Put the bill to a vote.
+- @lobby: Lobby the Young Finns first.
+- @root: Withdraw the bill for now.
+- @easy_discard
+
+@lobby
+subtitle: -1 resources. Wins over some of their deputies.
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; lobby_target = "nsp"; nsp_relation += 2
+go-to: vote
+
+@vote
+on-arrival: {!
+var stance = {ml: 2, sp: -2, nsp: 1, kp: 0, rkp: -2};
+var needed = 0.6667;
+var yes = Q.sdp_active_seats, no = Q.sdp_seats - Q.sdp_active_seats >= 0 ? 0 : 0;
+if (Q.dissent > 0.45 && 1) { var lost = Math.round(Q.sdp_active_seats*(Q.dissent - 0.45)); yes -= lost; no += lost; }
+var detail = ['SDP ' + yes + '/' + Q.sdp_active_seats];
+var label = {ml: 'Agrarians', sp: Q.sp_name, nsp: Q.nsp_name, kp: "People's Party", rkp: 'Swedish People\'s Party', stp: 'Socialist Workers'};
+for (var p of Q.parties) {
+    if (p == 'sdp') { continue; }
+    var seats = Q[p + '_seats'] || 0;
+    if (!seats) { continue; }
+    var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (Q.lobby_target == p ? 18 : 0);
+    var frac = Math.max(0, Math.min(1, 0.5 + score/40));
+    var y = Math.round(seats*frac);
+    yes += y; no += seats - y;
+    detail.push(label[p] + ' ' + y + '/' + seats);
+}
+Q.vote_yes = yes; Q.vote_no = no;
+Q.vote_detail = detail.join(', ');
+Q.bill_passed = (yes > needed*(yes + no)) ? 1 : 0;
+Q.lobby_target = '';
+
+!}
+go-to: passed if bill_passed = 1; failed if bill_passed = 0
+
+@passed
+on-arrival: bill_constitution_passed = 1; constitution_passed = 1; compromise_progress += 2; ml_relation += 5; nsp_relation += 5; middle_sdp += 2
+
+**Passed: [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The constitution passes. Finland will be a republic.
+
+@failed
+on-arrival: ml_relation += 3; nsp_relation += 2
+
+**Defeated: [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The constitution falls short of two thirds. The monarchists have blocked it - for now.

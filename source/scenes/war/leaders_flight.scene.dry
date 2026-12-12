@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: The People's Delegation considers escape
 tags: event
-view-if: war_active = 1 and war_balance < 30 and year = 1918 and month = 4 and turn_in_month >= 2 and flight_seen = 0 and war_party_led = 1
+view-if: war_active = 1 and war_balance < 30 and year = 1918 and month = 4 and turn_in_month >= 3 and flight_seen = 0 and war_party_led = 1
 on-arrival: flight_seen = 1
 max-visits: 1
 
@@ -15,11 +15,11 @@ The front is collapsing. From Viipuri, the members of the People's Delegation ca
 - @stay: Stay with the guards to the end.
 
 @flee
-on-arrival: leaders_fled = 1; red_guard_control -= 20; war_balance -= 4; revolutionary_dissent += 10
+on-arrival: leaders_fled = 1; red_guard_control -= 20; red_supplies -= 10; revolutionary_dissent += 10
 
 Manner, Kuusinen and most of the Delegation leave by boat and train for Petrograd. The guards left behind feel betrayed.
 
 @stay
-on-arrival: leaders_fled = 0; red_guard_control += 10; war_balance += 2
+on-arrival: leaders_fled = 0; red_guard_control += 10
 
 The Delegation stays. Whatever happens to the guards will happen to them too.

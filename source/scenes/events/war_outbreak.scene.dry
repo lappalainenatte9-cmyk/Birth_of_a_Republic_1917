@@ -3,8 +3,8 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: Civil war breaks out
 tags: event
-view-if: phase1_over = 0 and (tension >= 100 or (year = 1918 and month = 1 and turn_in_month >= 2 and (compromise_progress < 6 or tension >= 50)) or (year = 1918 and month >= 2 and (compromise_progress < 6 or tension >= 50)))
-on-arrival: phase1_over = 1; civil_war = 1; war_reds_first = 1 if revolution_preparation >= 4; war_early = 1 if year = 1917 or (year = 1918 and month = 1 and turn_in_month < 2)
+view-if: phase1_over = 0 and (tension >= 100 or (year = 1918 and month = 1 and turn_in_month >= 3 and (compromise_progress < 6 or tension >= 50)) or (year = 1918 and month >= 2 and (compromise_progress < 6 or tension >= 50)))
+on-arrival: phase1_over = 1; civil_war = 1; war_reds_first = 1 if revolution_preparation >= 4; war_early = 1 if year = 1917 or (year = 1918 and month = 1 and turn_in_month < 3)
 max-visits: 1
 
 = The Red Lantern

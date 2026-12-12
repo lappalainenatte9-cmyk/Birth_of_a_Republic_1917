@@ -1,0 +1,25 @@
+title: A King for Finland
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_crown.png
+new-page: true
+subtitle: Parliament elects a German prince
+tags: event
+view-if: phase = 3 and war_result = "white" and year = 1918 and month >= 10 and monarchy_question != 1 and king_seen = 0
+on-arrival: king_seen = 1; monarchy_question = 2
+max-visits: 1
+
+= A King for Finland
+
+In October, the rump Parliament elects Prince Friedrich Karl of Hesse, brother-in-law of the German Emperor, as King of Finland. The republicans - the Agrarians and many Young Finns - are outvoted. Our single deputy votes against.
+
+- @protest: Campaign against the monarchy.
+- @wait: Wait: the war in Europe is not over.
+
+@protest
+on-arrival: ml_relation += 5; nsp_relation += 3; middle_sdp += 2; farmers_sdp += 1
+
+We join the republicans in protest.
+
+@wait
+on-arrival: center_dissent -= 2
+
+Germany's armies are retreating in the west. A German king may never reach Helsinki.

@@ -3,8 +3,8 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: Russia makes peace with Germany
 tags: event
-view-if: war_active = 1 and year = 1918 and month = 3 and turn_in_month >= 1 and brest_seen = 0
-on-arrival: brest_seen = 1; russian_troops -= 25; russian_red_sympathy -= 10; war_balance -= 3
+view-if: war_active = 1 and year = 1918 and month = 3 and brest_seen = 0
+on-arrival: brest_seen = 1; russian_troops -= 25; russian_red_sympathy -= 10
 max-visits: 1
 
 = Brest-Litovsk

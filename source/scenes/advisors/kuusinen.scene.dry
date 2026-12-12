@@ -42,7 +42,7 @@ title: Propaganda
 subtitle: Strengthens morale and the case for the Red cause abroad.
 choose-if: advisor_action_timer <= 0
 unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
-on-arrival: advisor_action_timer = 2; last_advisor_action = 1; war_balance += 2; mediation_progress += 1; workers_sdp += 2
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; red_supplies += 6; red_training += 0.6; mediation_progress += 1; workers_sdp += 2
 
 Kuusinen's pamphlets explain what the Reds are fighting for, at home and abroad.
 

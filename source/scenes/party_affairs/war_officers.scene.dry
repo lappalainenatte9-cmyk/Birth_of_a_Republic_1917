@@ -1,0 +1,26 @@
+title: Officers
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_general.png
+new-page: true
+view-if: war_active = 1 and war_officers_timer <= 0 and russian_officers = 0
+on-arrival: war_officers_timer = 4; month_actions += 1
+frequency: 80
+is-card: true
+tags: civil_war
+
+= Officers
+
+The Red Guards elect their own commanders, and it shows. Some Russian officers still in Finland would serve for pay, and a few former officers are sympathetic.
+
+- @hire: Hire Russian officers as advisors.
+- @elected: Keep elected commanders, but send them to courses.
+- @root: Do nothing.
+
+@hire
+on-arrival: russian_officers = 1; red_training += 1; middle_sdp -= 2; farmers_sdp -= 2; revolutionary_dissent += 3
+
+A handful of experienced officers join the Red staff. The Whites call it proof that the Reds are Russia's army.
+
+@elected
+on-arrival: red_training += 0.5; red_guard_control += 4
+
+The commanders keep their posts and learn what they can.

@@ -1,5 +1,6 @@
-# part of the month (turn_in_month)
+# week of the month (turn_in_month)
 
-(0..0) Early
-(1..1) Mid
-(2..2) Late
+(0..0) Week 1 of
+(1..1) Week 2 of
+(2..2) Week 3 of
+(3..3) Week 4 of

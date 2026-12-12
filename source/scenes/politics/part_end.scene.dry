@@ -1,0 +1,19 @@
+title: The End of Part Two
+new-page: true
+tags: event
+view-if: phase = 4 and pres_1925_seen = 1 and pres_done_year >= 1925
+max-visits: 1
+on-arrival: dissent_percent = dissent*100
+
+= The End of Part Two
+
+You have reached the end of the part of *Birth of a Republic* written so far. President [+ president +] has taken office for 1925-31.
+
+The SDP holds [+ sdp_seats +] seats in Parliament. Internal dissent: [+ dissent_percent : dissent +].
+
+Still to come: the late 1920s, the Lapua movement, and the Mäntsälä rebellion.
+
+- @restart: Return to the title screen.
+
+@restart
+game-over: true

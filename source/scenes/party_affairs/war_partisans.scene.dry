@@ -1,0 +1,35 @@
+title: Behind White Lines
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_radicals.png
+new-page: true
+view-if: war_active = 1 and war_partisans_timer <= 0
+on-arrival: war_partisans_timer = 4; month_actions += 1
+frequency: 80
+is-card: true
+tags: civil_war
+
+= Behind White Lines
+
+In White territory, many crofters and rural workers support the Reds. Some have formed small partisan groups.
+
+- @sabotage: Support sabotage of White railways and depots.
+- @uprisings: Call for uprisings in the White rear.
+- @root: Do nothing.
+
+@sabotage
+on-arrival: white_guard_organization -= 0.8; red_terror += 0.5; white_terror += 0.5
+
+Bridges are blown and depots burned. The Whites answer with mass arrests.
+
+@uprisings
+on-arrival: {!
+var weakest = null;
+for (var d = 1; d <= 16; d++) {
+    var dc = Q['dc_' + d];
+    if (dc < -20 && (weakest === null || dc > Q['dc_' + weakest])) { weakest = d; }
+}
+if (weakest !== null) { Q['dc_' + weakest] += 25; }
+Q.white_terror += 1.5;
+Q.landless_sdp -= 2;
+!}
+
+Uprisings break out in the White rear. Some are crushed within days, and the reprisals are terrible.

@@ -1,0 +1,25 @@
+title: The White Prisoners
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_prison_camps.png
+new-page: true
+subtitle: What to do with the defeated?
+tags: event
+view-if: phase = 3 and war_result = "red" and white_prisoners_seen = 0
+on-arrival: white_prisoners_seen = 1
+max-visits: 1
+
+= The White Prisoners
+
+Tens of thousands of White Guards and their families are in Red prison camps. The revolutionaries want them tried for the White terror; the moderates want them released.
+
+- @release: Release all but the commanders.
+- @tribunals: Try them before revolutionary tribunals.
+
+@release
+on-arrival: farmers_sdp += 4; middle_sdp += 3; revolutionary_dissent += 10; tension -= 8
+
+Most prisoners go home. They do not thank us, but some of their families notice.
+
+@tribunals
+on-arrival: red_terror += 2; revolutionary_dissent -= 8; farmers_sdp -= 4; tension += 6
+
+The tribunals sit through the summer. The verdicts are harsh.

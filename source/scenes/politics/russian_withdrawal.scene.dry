@@ -1,0 +1,17 @@
+title: The Russians Leave
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_weapons_train.png
+new-page: true
+subtitle: Spring 1918
+tags: event
+view-if: phase = 3 and (war_result = "peace") and year = 1918 and month >= 3 and russian_withdrawal_seen = 0
+on-arrival: russian_withdrawal_seen = 1; russian_troops = 3; tension -= 6
+max-visits: 1
+
+= The Russians Leave
+
+Under the peace of Brest-Litovsk, Soviet Russia withdraws its troops from Finland. Trains full of soldiers head east. The White Guards lose their main argument - and the Red Guards their main source of rifles.
+
+- @good: Good riddance.
+
+@good
+go-to: root

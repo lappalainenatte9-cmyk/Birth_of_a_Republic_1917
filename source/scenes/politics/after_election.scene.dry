@@ -1,0 +1,53 @@
+title: The New Parliament
+new-page: true
+on-arrival: {!
+Q.parliament_open = 1;
+Q.sdp_active_seats = Q.sdp_seats;
+Q.alliances = [];
+if (Q.phase < 4) {
+    Q.phase = 4;
+    Q.actions_per_month = 1;
+    Q.turn_in_month = 0;
+}
+var left = Q.sdp_seats + (Q.stp_seats || 0);
+Q.sdp_majority = Q.sdp_seats >= 101 ? 1 : 0;
+Q.red_green_possible = (!Q.sdp_majority && Q.sdp_seats + Q.ml_seats >= 101 && Q.ml_relation >= 55) ? 1 : 0;
+Q.sdp_in_government = 0;
+!}
+
+= The New Parliament
+
+The SDP has [+ sdp_seats +] seats. [? if sdp_majority = 1 : We have an absolute majority! ?]
+
+[? if sdp_majority = 0 and red_green_possible = 0 : No government can be formed with us. The bourgeois parties form a government between them, and we lead the opposition. ?][? if red_green_possible = 1 : Together with the Agrarian League we would have a majority. ?]
+
+- @sdp_government: Form a Social Democratic government.
+- @red_green: Form a coalition with the Agrarians.
+- @opposition: Stay in opposition.
+
+@sdp_government
+view-if: sdp_majority = 1
+on-arrival: sdp_in_government = 1; workers_sdp += 2; revolutionary_dissent -= 5
+
+The first socialist government of independent Finland takes office.
+
+- @onward
+
+@red_green
+view-if: red_green_possible = 1
+on-arrival: sdp_in_government = 1; ml_relation += 5; revolutionary_dissent += 12; moderate_dissent -= 8
+
+A "red-earth" coalition of workers and farmers takes office.
+
+- @onward
+
+@opposition
+on-arrival: moderate_dissent += 3; revolutionary_dissent -= 3
+
+We will hold the government to account from the opposition benches.
+
+- @onward
+
+@onward
+title: Continue...
+go-to: root

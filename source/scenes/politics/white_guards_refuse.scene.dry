@@ -1,0 +1,25 @@
+title: Ostrobothnia Refuses
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_general.png
+new-page: true
+subtitle: The White Guards will not disarm
+tags: event
+view-if: phase = 3 and war_result = "peace" and year = 1918 and month >= 4 and white_guards_refuse_seen = 0
+on-arrival: white_guards_refuse_seen = 1; tension += 8
+max-visits: 1
+
+= Ostrobothnia Refuses
+
+The White Guards of Ostrobothnia announce that they will not hand in their weapons "while the Red danger exists". German officers are said to be advising them.
+
+- @parliament: Demand that Parliament enforce the settlement.
+- @guards: Keep our own guards ready.
+
+@parliament
+on-arrival: ml_relation += 3; tension -= 4; revolutionary_dissent += 5
+
+The Agrarians, many of them from Ostrobothnia themselves, persuade most local guards to comply. Not all.
+
+@guards
+on-arrival: tension += 5; revolutionary_dissent -= 5; red_guard_strength += 3
+
+The Red Guards in the south stay armed too.

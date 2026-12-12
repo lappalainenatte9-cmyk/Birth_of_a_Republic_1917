@@ -1,0 +1,27 @@
+title: The Railways
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_weapons_train.png
+new-page: true
+view-if: war_active = 1 and war_railways_timer <= 0
+on-arrival: war_railways_timer = 4; month_actions += 1
+frequency: 120
+is-card: true
+tags: civil_war
+
+= The Railways
+
+The war is fought along the railway lines. The railwaymen are among the most loyal Reds, and whoever moves men and supplies fastest will win.
+
+- @supply: Organize regular supply trains to the front.
+- @petrograd_line: Keep the line to Petrograd open at all costs.
+- @root: Do nothing for now.
+- @easy_discard
+
+@supply
+on-arrival: red_supplies += 15; food_supply += 3
+
+The railwaymen keep the trains running day and night.
+
+@petrograd_line
+on-arrival: red_supplies += 8; dc_7 += 10; soviet_relation += 2
+
+Guards are sent to protect the Karelian railway, the lifeline to Petrograd.

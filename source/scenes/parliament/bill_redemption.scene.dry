@@ -1,0 +1,58 @@
+title: Crofters' Redemption Act
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/crofter_question.png
+new-page: true
+view-if: parliament_open = 1 and bill_redemption_timer <= 0 and bill_redemption_passed = 0 and (phase >= 3 and war_result != "red" and crofter_law = 0)
+on-arrival: bill_redemption_timer = 6; month_actions += 1
+frequency: 100
+is-card: true
+tags: parliament
+
+= Crofters' Redemption Act
+
+A law letting crofters and cottagers buy the land they farm, at prices set before the war's inflation, with state loans.
+
+Our deputies present in Parliament: [+ sdp_active_seats +] of 200. [? if needed_two_thirds = 1 : This needs a two-thirds majority. ?]
+
+- @vote: Put the bill to a vote.
+- @root: Withdraw the bill for now.
+- @easy_discard
+
+@vote
+on-arrival: {!
+var stance = {ml: 2, sp: 0, nsp: 1, kp: 1, rkp: -1};
+var needed = 0.5;
+var yes = Q.sdp_active_seats, no = Q.sdp_seats - Q.sdp_active_seats >= 0 ? 0 : 0;
+if (Q.dissent > 0.45 && 1) { var lost = Math.round(Q.sdp_active_seats*(Q.dissent - 0.45)); yes -= lost; no += lost; }
+var detail = ['SDP ' + yes + '/' + Q.sdp_active_seats];
+var label = {ml: 'Agrarians', sp: Q.sp_name, nsp: Q.nsp_name, kp: "People's Party", rkp: 'Swedish People\'s Party', stp: 'Socialist Workers'};
+for (var p of Q.parties) {
+    if (p == 'sdp') { continue; }
+    var seats = Q[p + '_seats'] || 0;
+    if (!seats) { continue; }
+    var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (Q.lobby_target == p ? 18 : 0);
+    var frac = Math.max(0, Math.min(1, 0.5 + score/40));
+    var y = Math.round(seats*frac);
+    yes += y; no += seats - y;
+    detail.push(label[p] + ' ' + y + '/' + seats);
+}
+Q.vote_yes = yes; Q.vote_no = no;
+Q.vote_detail = detail.join(', ');
+Q.bill_passed = (yes > needed*(yes + no)) ? 1 : 0;
+Q.lobby_target = '';
+
+!}
+go-to: passed if bill_passed = 1; failed if bill_passed = 0
+
+@passed
+on-arrival: bill_redemption_passed = 1; crofter_law = 1; landless_sdp += 4; landless_ml += 5; farmers_sdp += 1
+
+**Passed: [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The Redemption Act passes. Tens of thousands of crofter families will own their land.
+
+@failed
+on-arrival: landless_sdp += 2; ml_relation += 2
+
+**Defeated: [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The bill fails, and the crofters' wait goes on.

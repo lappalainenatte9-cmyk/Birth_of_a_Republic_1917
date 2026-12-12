@@ -1,0 +1,17 @@
+title: Germany Collapses
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_peace.png
+new-page: true
+subtitle: November 1918
+tags: event
+view-if: phase = 3 and year = 1918 and month >= 11 and german_collapse_seen = 0
+on-arrival: german_collapse_seen = 1; white_guard_organization -= 1; ml_relation += 2; nsp_relation += 2
+max-visits: 1
+
+= Germany Collapses
+
+The World War is over. Germany has lost, and its Emperor has fled to the Netherlands. [? if monarchy_question = 2 : Friedrich Karl renounces the Finnish throne in December, and Mannerheim, who kept his distance from the Germans, becomes Regent. ?][? if war_result = "red" : The threat of a German intervention against Red Finland is gone. ?] The German troops leave Finland, and with them the policy of leaning on Berlin.
+
+- @republic: The republic is the only way forward.
+
+@republic
+go-to: root

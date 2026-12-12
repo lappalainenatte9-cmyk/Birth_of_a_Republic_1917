@@ -1,0 +1,24 @@
+title: Armored Trains
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_weapons_train.png
+new-page: true
+view-if: war_active = 1 and war_armored_trains_timer <= 0 and armored_trains < 3
+on-arrival: war_armored_trains_timer = 4; month_actions += 1
+frequency: 100
+is-card: true
+tags: civil_war
+
+= Armored Trains
+
+The railway workshops can build armored trains: locomotives and wagons covered in steel plate, armed with field guns and machine guns. Number in service: [+ armored_trains +].
+
+- @build: Build an armored train.
+- @root: The workshops have other work.
+- @easy_discard
+
+@build
+subtitle: -1 resources. Stronger attacks and defenses.
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; armored_trains += 1; red_supplies -= 5
+
+A new armored train leaves the workshops for the front.

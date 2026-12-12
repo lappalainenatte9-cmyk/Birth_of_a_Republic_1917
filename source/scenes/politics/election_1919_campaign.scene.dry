@@ -1,0 +1,19 @@
+title: The Spring of 1919
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/campaigning.png
+new-page: true
+subtitle: Constitution and elections
+tags: event
+view-if: phase = 3 and year = 1919 and month = 2 and election_1919_seen = 0
+on-arrival: election_1919_seen = 1
+max-visits: 1
+
+= The Spring of 1919
+
+The election is called for March. [? if war_result = "white" : The amnesty question, the monarchy and the prison camps will all be on the ballot. ?][? if war_result = "peace" : It will be the first election in a Finland that avoided civil war. ?][? if war_result = "red" : The bourgeois parties are allowed to stand, under the watchful eye of the guards. ?]
+
+- @prepare: Prepare the campaign.
+
+@prepare
+on-arrival: resources += 2
+
+Party members collect money for the campaign.

@@ -1,0 +1,17 @@
+title: The Harvest
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/agrarian_talks.png
+new-page: true
+subtitle: Autumn 1918
+tags: event
+view-if: phase = 3 and year = 1918 and month >= 9 and harvest_seen = 0
+on-arrival: harvest_seen = 1; food_supply += 25; tension -= 4
+max-visits: 1
+
+= The Harvest
+
+The autumn harvest is poor, but it is a harvest. [? if war_result != "red" : Grain from abroad begins to arrive through the Baltic again. ?] The worst of the hunger is over.
+
+- @relief: At last.
+
+@relief
+go-to: root

@@ -2,12 +2,6 @@ title: Aftermath
 new-page: true
 on-arrival: {!
 var mul = function(key, f) { Q[key] = Q[key]*f; };
-// the small People's Party merges into the new Coalition and Progressive parties in late 1918
-for (var c of Q.classes) {
-    Q[c + '_sp'] += Q[c + '_kp']*0.5;
-    Q[c + '_nsp'] += Q[c + '_kp']*0.5;
-    Q[c + '_kp'] = 0;
-}
 if (Q.war_result == 'white') {
     mul('workers_sdp', 0.92); mul('landless_sdp', 0.78); mul('farmers_sdp', 0.7); mul('middle_sdp', 0.7);
     mul('landless_ml', 1.45); mul('farmers_ml', 1.4); mul('farmers_sp', 0.85); mul('middle_nsp', 1.05);
@@ -54,4 +48,4 @@ The party refuses to disown the men and women who fought. Its opponents say that
 - @onward: Continue...
 
 @onward
-go-to: road_to_1919
+go-to: politics_begin

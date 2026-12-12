@@ -1,0 +1,26 @@
+title: Munitions
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/fundraising.png
+new-page: true
+view-if: war_active = 1 and war_factories_timer <= 0
+on-arrival: war_factories_timer = 4; month_actions += 1
+frequency: 100
+is-card: true
+tags: civil_war
+
+= Munitions
+
+Red Finland holds almost all of the country's industry. The factories could make shells, cartridges and boots - if they are organized.
+
+- @workers_control: Put the factories under workers' control for the war effort.
+- @owners: Leave the owners in charge, under supervision.
+- @root: Do nothing.
+
+@workers_control
+on-arrival: red_supplies += 18; revolutionary_dissent -= 5; middle_sdp -= 2; moderate_dissent += 3
+
+Factory committees take over production. Output rises, and so do the bourgeoisie's fears.
+
+@owners
+on-arrival: red_supplies += 10; mediation_progress += 1
+
+Production continues under the old management, watched by commissars.

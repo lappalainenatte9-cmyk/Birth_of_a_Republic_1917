@@ -2,10 +2,10 @@ title: Diplomacy
 card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_diplomacy.png
 new-page: true
 view-if: war_active = 1 and war_diplomacy_timer <= 0
-on-arrival: war_diplomacy_timer = 3; month_actions += 1
+on-arrival: war_diplomacy_timer = 4; month_actions += 1
 frequency: 120
 is-card: true
-tags: party_affairs
+tags: civil_war
 
 = Diplomacy
 
@@ -30,6 +30,6 @@ on-arrival: mediation_progress += 1; mediation_progress += 1 if red_terror <= 2;
 Our appeals are printed in socialist papers across Europe. In Sweden and Germany, social democrats press their governments to stay out of Finland's war.
 
 @soviets
-on-arrival: soviet_relation += 8; war_balance += 2; mediation_progress -= 1; middle_sdp -= 2; farmers_sdp -= 2
+on-arrival: soviet_relation += 8; red_supplies += 6; red_training += 0.6; mediation_progress -= 1; middle_sdp -= 2; farmers_sdp -= 2
 
 Our envoys in Petrograd ask for more help. The Bolsheviks promise what they can, which is less than before: they are about to sign a peace with Germany.

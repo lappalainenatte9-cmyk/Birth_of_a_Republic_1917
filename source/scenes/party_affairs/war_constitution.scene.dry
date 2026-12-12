@@ -2,10 +2,10 @@ title: The Constitution of Red Finland
 card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/parliamentary_tactics.png
 new-page: true
 view-if: war_active = 1 and red_constitution = 0 and war_party_led = 1
-on-arrival: war_constitution_timer = 3; month_actions += 1
+on-arrival: war_constitution_timer = 4; month_actions += 1
 frequency: 100
 is-card: true
-tags: party_affairs
+tags: civil_war
 
 = The Constitution of Red Finland
 
@@ -21,6 +21,6 @@ on-arrival: red_constitution = 1; middle_sdp += 3; farmers_sdp += 2; mediation_p
 The People's Delegation publishes a constitution for a democratic Finnish republic, to be put to the people after the war. Even some Whites admit that it is not the dictatorship they had expected.
 
 @councils
-on-arrival: red_constitution = 2; revolutionary_dissent -= 10; moderate_dissent += 10; middle_sdp -= 3; war_balance += 1
+on-arrival: red_constitution = 2; revolutionary_dissent -= 10; moderate_dissent += 10; middle_sdp -= 3; red_supplies += 3; red_training += 0.3
 
 We declare that power belongs to the workers' councils. The guards cheer; the middle classes in Red territory fear the worst.

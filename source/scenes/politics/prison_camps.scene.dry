@@ -1,0 +1,30 @@
+title: The Prison Camps
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_prison_camps.png
+new-page: true
+subtitle: Summer 1918
+tags: event
+view-if: phase = 3 and war_result = "white" and prison_camps_seen = 0
+on-arrival: prison_camps_seen = 1
+max-visits: 1
+
+= The Prison Camps
+
+Some 80,000 Reds are held in prison camps - at Suomenlinna, Tammisaari, Hennala and elsewhere. Food is scarce, and over the summer typhus and hunger kill thousands. Special courts are trying the prisoners for treason.
+
+What little remains of the party must decide what to do.
+
+- @relief: Organize food parcels and legal aid for the prisoners.
+- @abroad: Make the camps known abroad.
+
+@relief
+subtitle: -1 resources
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; workers_sdp += 4; landless_sdp += 4; revolutionary_dissent -= 5
+
+Working families who have almost nothing give what they can. The prisoners know they have not been forgotten.
+
+@abroad
+on-arrival: mediation_progress += 1; ml_relation -= 2; nsp_relation += 1; workers_sdp += 2
+
+Reports of the camps appear in the Swedish and British press. The Senate is embarrassed, and rations improve slightly.

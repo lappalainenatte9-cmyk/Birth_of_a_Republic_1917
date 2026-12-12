@@ -15,7 +15,7 @@ The Soviet government offers a treaty of friendship between Soviet Russia and Re
 - @decline: Decline politely.
 
 @sign
-on-arrival: soviet_treaty = 1; soviet_relation += 10; war_balance += 1; middle_sdp -= 2; farmers_sdp -= 2; revolutionary_dissent -= 5
+on-arrival: soviet_treaty = 1; soviet_relation += 10; red_supplies += 3; red_training += 0.3; middle_sdp -= 2; farmers_sdp -= 2; revolutionary_dissent -= 5
 
 The treaty is signed in Petrograd. Its supporters say it proves that Red Finland is truly independent; its critics, that it ties Finland to Lenin.
 

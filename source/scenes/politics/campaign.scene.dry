@@ -1,0 +1,85 @@
+title: Election Campaign
+new-page: true
+on-arrival: {!
+Q.election_pending = 1;
+Q.alliances = [];
+Q.alliance_partner = '';
+Q.stp_in_parties = Q.parties.indexOf('stp') >= 0 ? 1 : 0;
+!}
+
+= Election Campaign
+
+The parliamentary election is coming. Under Finnish election law, parties may form electoral alliances (vaaliliitot) in each district: allied parties pool their votes when seats are allocated, which helps the partners - especially the smaller one - win seats they would otherwise lose.
+
+Projected result if we run alone: SDP [+ sdp_votes +]%, [+ sdp_proj_seats +] seats.
+
+- @alone: Run alone, as the party always has.
+- @with_ml: Propose an electoral alliance with the Agrarian League.
+- @with_nsp: Propose an electoral alliance with the [+ nsp_name +].
+- @with_stp: Propose an electoral alliance with the Socialist Workers.
+
+@alone
+on-arrival: revolutionary_dissent -= 2; moderate_dissent -= 2
+go-to: focus
+
+@with_ml
+subtitle: Requires warm relations with the Agrarians. Angers the revolutionaries.
+choose-if: ml_relation >= 55
+unavailable-subtitle: The Agrarians are not interested ([+ ml_relation : relationships +]).
+on-arrival: alliance_partner = "ml"; revolutionary_dissent += 12; ml_relation += 3
+go-to: focus
+
+@with_nsp
+subtitle: Requires warm relations with the liberals. Angers the revolutionaries.
+choose-if: nsp_relation >= 55
+unavailable-subtitle: The liberals are not interested ([+ nsp_relation : relationships +]).
+on-arrival: alliance_partner = "nsp"; revolutionary_dissent += 12; nsp_relation += 3
+go-to: focus
+
+@with_stp
+view-if: stp_in_parties = 1
+subtitle: A united workers' front. Angers the moderates.
+choose-if: stp_relation >= 45
+unavailable-subtitle: The communists denounce us as social traitors ([+ stp_relation : relationships +]).
+on-arrival: alliance_partner = "stp"; moderate_dissent += 15; stp_relation += 5; middle_sdp -= 2
+go-to: focus
+
+@focus
+new-page: true
+on-arrival: {!
+if (Q.alliance_partner) { Q.alliances.push(['sdp', Q.alliance_partner]); }
+// if the socialists threaten a majority, the bourgeois parties close ranks, as in 1917
+var left = parseFloat(Q.sdp_votes) + (Q.stp_in_parties ? parseFloat(Q.stp_votes) : 0);
+Q.bourgeois_bloc = 0;
+if (left >= 44) {
+    var bloc = ['sp', 'nsp', 'rkp'].filter(function(p) { return Q.parties.indexOf(p) >= 0 && p != Q.alliance_partner; });
+    if (bloc.length >= 2) { Q.alliances.push(bloc); Q.bourgeois_bloc = 1; }
+}
+!}
+
+= The Campaign
+
+[? if alliance_partner = "ml" : Our alliance with the Agrarians is the talk of the country. ?][? if alliance_partner = "nsp" : Our alliance with the liberals surprises everyone. ?][? if alliance_partner = "stp" : The two workers' parties run joint lists. ?][? if bourgeois_bloc = 1 : Alarmed at the prospect of a socialist majority, the bourgeois parties form joint lists against us. ?]
+
+What should be the main theme of our campaign?
+
+- @c_workers: Bread and work: the eight-hour day, wages and unemployment.
+- @c_land: Land to the crofters and the landless.
+- @c_democracy: Democracy and the republic.
+- @c_peace: Reconciliation after 1918: amnesty and an end to hatred.
+
+@c_workers
+on-arrival: workers_sdp += 5; unions_dissent -= 5
+go-to: election
+
+@c_land
+on-arrival: landless_sdp += 5; farmers_sdp += 1; ml_relation -= 2
+go-to: election
+
+@c_democracy
+on-arrival: middle_sdp += 3; farmers_sdp += 2; moderate_dissent -= 4
+go-to: election
+
+@c_peace
+on-arrival: workers_sdp += 2; landless_sdp += 2; middle_sdp += 1; revolutionary_dissent -= 3
+go-to: election

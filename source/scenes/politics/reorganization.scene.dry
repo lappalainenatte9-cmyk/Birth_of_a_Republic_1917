@@ -1,0 +1,33 @@
+title: The Parties Reorganize
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/parliamentary_tactics.png
+new-page: true
+subtitle: December 1918
+tags: event
+view-if: phase = 3 and year = 1918 and month >= 12 and reorganization_seen = 0
+on-arrival: {!
+Q.reorganization_seen = 1;
+for (var c of Q.classes) {
+    Q[c + '_sp'] += Q[c + '_kp']*0.5;
+    Q[c + '_nsp'] += Q[c + '_kp']*0.5;
+    Q[c + '_kp'] = 0;
+}
+Q.kp_seats = 0;
+Q.parties = Q.parties.filter(function(p) { return p != 'kp'; });
+Q.party_names['sp'] = 'National Coalition';
+Q.party_names['nsp'] = 'National Progressive';
+Q.party_names_fi['sp'] = 'Kansallinen Kokoomuspuolue';
+Q.party_names_fi['nsp'] = 'Kansallinen Edistyspuolue';
+Q.sp_name = 'National Coalition';
+Q.nsp_name = 'National Progressive';
+Q.alliances = [];
+!}
+max-visits: 1
+
+= The Parties Reorganize
+
+The old bourgeois parties remake themselves for the new era. Most of the monarchist Finnish Party and part of the Young Finns found the National Coalition Party; the republican Young Finns found the National Progressive Party. The small People's Party is absorbed by the two.
+
+- @note: A new political landscape.
+
+@note
+go-to: root

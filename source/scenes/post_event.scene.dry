@@ -7,34 +7,85 @@ Q.last_cabinet_action = 0;
 // ------------------------------------------------------------------
 // Party support
 // ------------------------------------------------------------------
-var total_support = 0;
-for (var c of Q.classes) {
-    var class_votes = 0;
-    for (var party of Q.parties) {
-        if (!(Q[c+'_'+party] > 0)) {
-            Q[c+'_'+party] = 0;
+// BEGIN MODEL
+var finnishElectionModel = function(Q, seatScale) {
+    seatScale = seatScale || 1;
+    var classes = Q.classes, parties = Q.parties;
+    var norm = {};
+    for (var c of classes) {
+        var t = 0;
+        for (var p of parties) { if (!(Q[c+'_'+p] > 0)) { Q[c+'_'+p] = 0; } t += Q[c+'_'+p]; }
+        norm[c] = {};
+        for (var p of parties) { norm[c][p] = t > 0 ? Q[c+'_'+p]/t : 1/parties.length; }
+    }
+    var dhondt = function(shares, n) {
+        var alloc = {};
+        for (var p of parties) { alloc[p] = 0; }
+        for (var i = 0; i < n; i++) {
+            var best = null, bv = -1;
+            for (var p of parties) { var v = shares[p]/(alloc[p]+1); if (v > bv) { bv = v; best = p; } }
+            alloc[best] += 1;
         }
-        class_votes += Q[c+'_'+party];
+        return alloc;
+    };
+    // electoral alliances (vaaliliitot): allied parties pool their votes; seats are then
+    // divided inside the alliance by d'Hondt again
+    var alliances = (Q.alliances || []).filter(function(a) { return a.every(function(p) { return parties.indexOf(p) >= 0; }); });
+    var allianceAlloc = function(sh, n) {
+        var lists = {}, member = {};
+        for (var p of parties) { member[p] = p; }
+        alliances.forEach(function(a, i) { for (var p of a) { member[p] = 'A' + i; } });
+        for (var p of parties) { lists[member[p]] = (lists[member[p]] || 0) + sh[p]; }
+        var names = Object.keys(lists), la = {};
+        for (var l of names) { la[l] = 0; }
+        for (var i = 0; i < n; i++) {
+            var best = null, bv = -1;
+            for (var l of names) { var v = lists[l]/(la[l]+1); if (v > bv) { bv = v; best = l; } }
+            la[best] += 1;
+        }
+        var alloc = {};
+        for (var p of parties) { alloc[p] = 0; }
+        for (var l of names) {
+            var mem = parties.filter(function(p) { return member[p] == l; });
+            for (var i = 0; i < la[l]; i++) {
+                var best = null, bv = -1;
+                for (var p of mem) { var v = sh[p]/(alloc[p]+1); if (v > bv) { bv = v; best = p; } }
+                alloc[best] += 1;
+            }
+        }
+        return alloc;
+    };
+    var votes = {}, seats = {}, results = [], totalWeight = 0;
+    for (var p of parties) { votes[p] = 0; seats[p] = 0; }
+    for (var d of Q.districts) {
+        var sh = {}, sum = 0;
+        for (var p of parties) {
+            var v = 0;
+            for (var i = 0; i < classes.length; i++) { v += d.mix[i]*norm[classes[i]][p]; }
+            v *= (d.mod[p] || 1);
+            sh[p] = v; sum += v;
+        }
+        for (var p of parties) { sh[p] = sh[p]/sum; votes[p] += sh[p]*d.seats; }
+        totalWeight += d.seats;
+        var dseats = Math.round(d.seats*seatScale);
+        var alloc = allianceAlloc(sh, dseats);
+        for (var p of parties) { seats[p] += alloc[p]; }
+        results.push({id: d.id, name: d.name, seats: dseats, shares: sh, alloc: alloc});
     }
-    if (class_votes <= 0) {
-        class_votes = 1;
-    }
-    for (var party of Q.parties) {
-        Q[c + '_' + party + '_normalized'] = 100*Q[c+'_'+party]/class_votes;
-        Q[c + '_' + party + '_display'] = Math.round(100*Q[c+'_'+party]/class_votes);
-    }
+    for (var p of parties) { votes[p] = votes[p]/totalWeight; }
+    return {votes: votes, seats: seats, districts: results};
+};
+// END MODEL
+var proj = finnishElectionModel(Q);
+for (var c of Q.classes) {
+    var tot = 0;
+    for (var party of Q.parties) { tot += Q[c+'_'+party]; }
+    for (var party of Q.parties) { Q[c+'_'+party+'_display'] = tot > 0 ? Math.round(100*Q[c+'_'+party]/tot) : 0; }
 }
 for (var party of Q.parties) {
-    var party_support = 0;
-    for (var c of Q.classes) {
-        party_support += Q[c]*Q[c+'_'+party+'_normalized'];
-    }
-    Q[party + '_support'] = party_support;
-    total_support += party_support;
-}
-for (var party of Q.parties) {
-    Q[party+'_normalized'] = Q[party + '_support']/total_support;
-    Q[party+'_votes'] = Math.round(Q[party+'_normalized']*100);
+    Q[party+'_normalized'] = proj.votes[party];
+    Q[party+'_votes'] = (100*proj.votes[party]).toFixed(1);
+    Q[party+'_proj_seats'] = proj.seats[party];
 }
 
 // ------------------------------------------------------------------
@@ -117,8 +168,8 @@ if (Q.month_actions >= 1) {
     // ---------------- the drift towards civil war (phase 1) ----------------
     if (Q.phase == 1 && !Q.phase1_over) {
         // winter: food runs out, every turn
-        Q.food_supply -= 2;
-        var drift = 2;
+        Q.food_supply -= 1.5;
+        var drift = 1.5;
         if (Q.food_supply < 20) { drift += 2; } else if (Q.food_supply < 35) { drift += 1; }
         if (Q.red_guard_control < 40) { drift += 1; }
         if (Q.red_guard_control < 20) { drift += 1; }
@@ -142,25 +193,61 @@ if (Q.month_actions >= 1) {
             Q.revolutionary_strength += 1;
         }
     }
-    // ---------------- the war (phase 2) ----------------
+    // ---------------- the war (phase 2): district-by-district front ----------------
     if (Q.war_active) {
-        Q.food_supply -= 2;
-        var shift = -1;
-        if (Q.white_guard_organization >= 6) { shift -= 1; }
-        if (Q.german_intervention) { shift -= 3; }
-        if (Q.food_supply < 20) { shift -= 1; }
-        if (Q.red_guard_control < 40) { shift -= 1; }
-        if (Q.russian_troops > 10 && Q.russian_red_sympathy >= 50) { shift += 1; }
-        if (Q.revolution_preparation >= 6) { shift += 1; }
-        if (Q.difficulty < 0) { shift += 1; }
-        if (Q.difficulty >= 1) { shift -= 1; }
-        Q.war_balance += shift;
-        // the Whites keep organising until the Jägers and German help arrive
-        Q.white_guard_organization += 0.3;
-        Q.war_dead += 900 + 150*Q.red_terror + 150*Q.white_terror;
-        if (Q.german_intervention) { Q.war_dead += 600; }
-        if (Q.war_balance < 0) { Q.war_balance = 0; }
-        if (Q.war_balance > 100) { Q.war_balance = 100; }
+        Q.food_supply -= 1.5;
+        Q.red_supplies -= 3;
+        var adj = Q.district_adjacency;
+        var rp = 1 + Q.red_guard_strength/15 + 0.3*Q.red_training + (Q.red_supplies - 50)/50 + (Q.red_guard_control - 50)/60 + 0.3*Q.armored_trains;
+        if (Q.russian_troops > 10 && Q.russian_red_sympathy >= 50) { rp += 0.5; }
+        if (Q.russian_officers) { rp += 0.3; }
+        if (Q.food_supply < 20) { rp -= 0.4; }
+        if (Q.difficulty < 0) { rp += 0.5; }
+        if (Q.difficulty >= 1) { rp -= 0.4; }
+        var wp = 1 + Q.white_guard_strength/15 + 0.33*Q.white_guard_organization;
+        var south = {1: 1, 2: 1, 4: 1, 6: 1};
+        Q.red_power = Math.round(rp*10)/10;
+        Q.white_power = Math.round(wp*10)/10;
+        var change = {};
+        for (var d = 1; d <= 16; d++) {
+            var dc = Q['dc_' + d], nr = 0, nw = 0;
+            for (var n of adj[d]) {
+                if (Q['dc_' + n] > 20) { nr += 1; }
+                if (Q['dc_' + n] < -20) { nw += 1; }
+            }
+            var lwp = wp + ((Q.german_intervention && south[d]) ? 2.5 - 0.8*Q.coastal_defense : 0);
+            if (dc > 20 && nw > 0) {
+                change[d] = (rp - lwp)*2.0*(nw >= 2 ? 1.3 : 1);
+            } else if (dc < -20 && nr > 0) {
+                change[d] = (rp - lwp)*2.0*(nr >= 2 ? 1.3 : 1);
+            } else if (dc >= -20 && dc <= 20) {
+                change[d] = (rp*nr - lwp*nw)*1.5;
+            } else {
+                // behind the lines, each side consolidates its hold
+                change[d] = dc > 0 ? 2 : -2;
+            }
+        }
+        var seatsum = 0, redsum = 0;
+        Q.red_districts = 0; Q.white_districts = 0;
+        for (var d = 1; d <= 16; d++) {
+            var v = Q['dc_' + d] + change[d];
+            if (v > 100) { v = 100; }
+            if (v < -100) { v = -100; }
+            Q['dc_' + d] = v;
+            if (v > 20) { Q.red_districts += 1; }
+            if (v < -20) { Q.white_districts += 1; }
+        }
+        Q.white_guard_organization += 0.1;
+        Q.war_dead += 700 + 120*Q.red_terror + 120*Q.white_terror;
+        if (Q.german_intervention) { Q.war_dead += 400; }
+    }
+    if (Q.war_active || Q.phase == 2) {
+        var seatsum = 0, redsum = 0;
+        for (var d of Q.districts) {
+            seatsum += d.seats;
+            redsum += d.seats*(Q['dc_' + d.id] + 100)/200;
+        }
+        Q.war_balance = 100*redsum/seatsum;
     }
     Q.crisis_records.push({'time': Q.time, 'tension': Q.tension, 'food': Q.food_supply});
     var party_support_results = {'date': new Date(Q.year, Q.month - 1, 1 + 10*Q.turn_in_month)};
@@ -176,6 +263,11 @@ clamp('war_balance', 0, 100);
 clamp('mediation_progress', 0, 10);
 Q.war_balance_display = Math.round(Q.war_balance);
 Q.war_dead_display = Math.round(Q.war_dead/100)*100;
+Q.ym = Q.year*12 + Q.month;
+Q.red_supplies = Math.round(Q.red_supplies);
+if (Q.red_supplies < 0) { Q.red_supplies = 0; }
+if (Q.red_supplies > 100) { Q.red_supplies = 100; }
+Q.red_training = Math.min(10, Math.round(Q.red_training*10)/10);
 Q.tension_display = Math.round(Q.tension);
 Q.food_display = Math.round(Q.food_supply);
 Q.red_guard_display = Math.round(Q.red_guard_strength);

@@ -42,7 +42,7 @@ title: Mass mobilization
 subtitle: Strengthens the Red side in the war.
 choose-if: advisor_action_timer <= 0
 unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
-on-arrival: advisor_action_timer = 2; last_advisor_action = 1; war_balance += 4; red_guard_strength += 4; landless_sdp -= 2; red_terror += 0.5
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; red_supplies += 12; red_training += 1.2; red_guard_strength += 4; landless_sdp -= 2; red_terror += 0.5
 
 As chairman of the People's Delegation, Manner calls every worker to arms. Thousands answer.
 

@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: An offer of arms
 tags: event
-view-if: year = 1918 and month = 1 and turn_in_month >= 1 and weapons_train_seen = 0 and phase1_over = 0
+view-if: year = 1918 and month = 1 and turn_in_month >= 2 and weapons_train_seen = 0 and phase1_over = 0
 on-arrival: weapons_train_seen = 1
 max-visits: 1
 

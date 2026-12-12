@@ -4,17 +4,14 @@ A mod of [Social Democracy: An Alternate History](https://red-autumn.itch.io/soc
 
 ## Status
 
-Playable as the SDP from December 1917 to the parliamentary election of March 1919:
+Playable as the SDP from December 1917 to the presidential election of January 1925:
 
-- **Phase 1 (December 1917 - January 1918):** from the declaration of independence to the outbreak of the civil war - or, if you manage it, a negotiated peace.
-- **Phase 2 (February - May 1918):** the war - the People's Delegation, the Jägers, Brest-Litovsk, Tampere, the German landing - ending in a White victory, a Red victory or an armistice. If war was avoided, a year of peace instead.
-- **The 1919 election:** results calculated in the 16 electoral districts of the time with the d'Hondt method, shown on a district map with seat counts and vote-share rings, with national results and seat changes.
+- **Crisis (December 1917 - January 1918):** weekly turns. Party affairs and Parliament decks; avoid the civil war, or prepare for it.
+- **Civil war (February - May 1918):** weekly turns. A separate Civil War deck and an interactive war map (General Staff card): click a district to attack or reinforce. White victory, Red victory or armistice.
+- **Politics (1918 - 1919):** two turns a month. Prison camps or reconstruction, the monarchy question, the parties reorganize, the March 1919 election.
+- **The republic (1919 - 1925):** monthly turns (or skip three months). The 1919 constitution, the first President elected by Parliament, the Left split of 1920, elections every three years (or earlier if Parliament is dissolved), the 1925 electoral college.
 
-During the crisis and the war, each month is split into three turns (early, mid, late).
-
-- Finnish parties and the 1917 Parliament (200 seats), five voter groups, SDP factions (revolutionaries, center, moderates, unions)
-- New crisis mechanics: civil war tension, Red and White Guards, party control over the guards, food supply, Russian troops, negotiations with the Agrarians
-- 10 party affairs cards, 4 advisors (Manner, Kuusinen, Tanner, Tokoi), 10 events, two endings
+Elections: 16 districts of the time, d'Hondt, electoral alliances (vaaliliitot) that you can propose to other parties, and a results map. The Polls tab uses exactly the same calculation as election day. Parliament: bills are voted on party by party; you can lobby before the vote. Presidential elections: by Parliament in 1919 and by 300 electors from 1925, up to three ballots, with deals for your party's votes.
 
 Planned: the 1919 constitution and presidential election, the 1920s, the Lapua movement and Mäntsälä (to 1932), and a second playable side (the Senate).
 

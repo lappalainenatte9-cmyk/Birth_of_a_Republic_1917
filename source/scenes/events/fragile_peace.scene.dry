@@ -3,8 +3,8 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: The country steps back from the brink
 tags: event
-view-if: phase1_over = 0 and year = 1918 and ((month = 1 and turn_in_month >= 2) or month >= 2) and compromise_progress >= 6 and tension < 50
-on-arrival: phase1_over = 1; civil_war = 0; peace = 1
+view-if: phase1_over = 0 and year = 1918 and ((month = 1 and turn_in_month >= 3) or month >= 2) and compromise_progress >= 6 and tension < 50
+on-arrival: phase1_over = 1; civil_war = 0; peace = 1; war_result = "peace"
 max-visits: 1
 
 = A Fragile Peace
@@ -18,4 +18,4 @@ This is not the history that happened. In reality, civil war broke out in the la
 - @phase1_end_link: Continue...
 
 @phase1_end_link
-go-to: peace_1918
+go-to: politics_begin

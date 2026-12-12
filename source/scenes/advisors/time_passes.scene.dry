@@ -1,0 +1,26 @@
+title: Let Time Pass
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
+is-pinned-card: true
+tags: advisor
+view-if: phase >= 3
+new-page: true
+
+= Let Time Pass
+
+Nothing pressing on the agenda? [? if phase = 4 : Skip ahead three months. ?][? if phase = 3 : Let this turn pass. ?] Events and elections that fall in between will still happen.
+
+- @skip: Let time pass.
+- @root: Back.
+
+@skip
+on-arrival: {!
+if (Q.phase == 4) {
+Q.month += 2;
+if (Q.month > 12) { Q.month -= 12; Q.year += 1; }
+Q.ym = Q.year*12 + Q.month;
+if (Q.next_election_ym && Q.ym > Q.next_election_ym) { Q.month -= (Q.ym - Q.next_election_ym); if (Q.month < 1) { Q.month += 12; Q.year -= 1; } }
+}
+Q.month_actions += 1;
+!}
+
+Time passes.

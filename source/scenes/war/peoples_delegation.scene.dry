@@ -20,6 +20,6 @@ on-arrival: middle_sdp += 3; farmers_sdp += 2; mediation_progress += 1; revoluti
 The Delegation declares that it governs only until a democratic Parliament can meet, and that it is defending the people's rights against the Senate's attempt to rule by force.
 
 @revolution
-on-arrival: workers_sdp += 2; war_balance += 2; revolutionary_dissent -= 10; moderate_dissent += 8; middle_sdp -= 3
+on-arrival: workers_sdp += 2; red_supplies += 6; red_training += 0.6; revolutionary_dissent -= 10; moderate_dissent += 8; middle_sdp -= 3
 
 The Delegation declares a workers' revolution. In the workers' halls, there is jubilation; in the bourgeois districts of Helsinki, fear.

@@ -1,0 +1,218 @@
+title: Presidential Election
+new-page: true
+on-arrival: {!
+var finnishElectionModel = function(Q, seatScale) {
+    seatScale = seatScale || 1;
+    var classes = Q.classes, parties = Q.parties;
+    var norm = {};
+    for (var c of classes) {
+        var t = 0;
+        for (var p of parties) { if (!(Q[c+'_'+p] > 0)) { Q[c+'_'+p] = 0; } t += Q[c+'_'+p]; }
+        norm[c] = {};
+        for (var p of parties) { norm[c][p] = t > 0 ? Q[c+'_'+p]/t : 1/parties.length; }
+    }
+    var dhondt = function(shares, n) {
+        var alloc = {};
+        for (var p of parties) { alloc[p] = 0; }
+        for (var i = 0; i < n; i++) {
+            var best = null, bv = -1;
+            for (var p of parties) { var v = shares[p]/(alloc[p]+1); if (v > bv) { bv = v; best = p; } }
+            alloc[best] += 1;
+        }
+        return alloc;
+    };
+    // electoral alliances (vaaliliitot): allied parties pool their votes; seats are then
+    // divided inside the alliance by d'Hondt again
+    var alliances = (Q.alliances || []).filter(function(a) { return a.every(function(p) { return parties.indexOf(p) >= 0; }); });
+    var allianceAlloc = function(sh, n) {
+        var lists = {}, member = {};
+        for (var p of parties) { member[p] = p; }
+        alliances.forEach(function(a, i) { for (var p of a) { member[p] = 'A' + i; } });
+        for (var p of parties) { lists[member[p]] = (lists[member[p]] || 0) + sh[p]; }
+        var names = Object.keys(lists), la = {};
+        for (var l of names) { la[l] = 0; }
+        for (var i = 0; i < n; i++) {
+            var best = null, bv = -1;
+            for (var l of names) { var v = lists[l]/(la[l]+1); if (v > bv) { bv = v; best = l; } }
+            la[best] += 1;
+        }
+        var alloc = {};
+        for (var p of parties) { alloc[p] = 0; }
+        for (var l of names) {
+            var mem = parties.filter(function(p) { return member[p] == l; });
+            for (var i = 0; i < la[l]; i++) {
+                var best = null, bv = -1;
+                for (var p of mem) { var v = sh[p]/(alloc[p]+1); if (v > bv) { bv = v; best = p; } }
+                alloc[best] += 1;
+            }
+        }
+        return alloc;
+    };
+    var votes = {}, seats = {}, results = [], totalWeight = 0;
+    for (var p of parties) { votes[p] = 0; seats[p] = 0; }
+    for (var d of Q.districts) {
+        var sh = {}, sum = 0;
+        for (var p of parties) {
+            var v = 0;
+            for (var i = 0; i < classes.length; i++) { v += d.mix[i]*norm[classes[i]][p]; }
+            v *= (d.mod[p] || 1);
+            sh[p] = v; sum += v;
+        }
+        for (var p of parties) { sh[p] = sh[p]/sum; votes[p] += sh[p]*d.seats; }
+        totalWeight += d.seats;
+        var dseats = Math.round(d.seats*seatScale);
+        var alloc = allianceAlloc(sh, dseats);
+        for (var p of parties) { seats[p] += alloc[p]; }
+        results.push({id: d.id, name: d.name, seats: dseats, shares: sh, alloc: alloc});
+    }
+    for (var p of parties) { votes[p] = votes[p]/totalWeight; }
+    return {votes: votes, seats: seats, districts: results};
+};
+
+// Q.pres_mode is 'parliament' (1919) or 'college' (300 electors, 1925 onwards)
+var cands = {};
+if (Q.year == 1919) {
+    cands = {nsp: 'K. J. Ståhlberg', sp: 'C. G. E. Mannerheim', sdp: 'Väinö Tanner'};
+    if (Q.war_result == 'red') { cands = {sdp: 'Otto Wille Kuusinen', nsp: 'K. J. Ståhlberg', ml: 'Santeri Alkio'}; }
+} else {
+    cands = {sdp: 'Väinö Tanner', ml: 'Lauri Kristian Relander', nsp: 'K. J. Ståhlberg', sp: 'Hugo Suolahti', rkp: "Swedish People's Party candidate"};
+    if (Q.parties.indexOf('stp') >= 0) { cands.stp = "Workers' candidate"; }
+}
+Q.pres_cands = cands;
+var electors = {};
+if (Q.pres_mode == 'college') {
+    var res = finnishElectionModel(Q, 1.5);
+    electors = res.seats;
+} else {
+    for (var p of Q.parties) { electors[p] = Q[p + '_seats'] || 0; }
+}
+Q.pres_electors = electors;
+var tot = 0; for (var p in electors) { tot += electors[p]; }
+Q.pres_total = tot;
+Q.pres_sdp_electors = electors.sdp || 0;
+Q.pres_strategy = '';
+Q.pres_deal = '';
+Q.pres_text = '';
+var others = Object.keys(cands).filter(function(p) { return p != 'sdp'; });
+Q.pres_cand_nsp = cands.nsp || ''; Q.pres_cand_ml = cands.ml || '';
+Q.pres_has_ml = cands.ml ? 1 : 0; Q.pres_has_nsp = cands.nsp ? 1 : 0;
+Q.pres_sdp_name = cands.sdp;
+
+!}
+
+= Presidential Election, [+ year +]
+
+[? if pres_mode = "parliament" : Under the new constitution, this first President is elected by Parliament. A candidate needs an absolute majority; if nobody gets one in two ballots, a third ballot decides between the two leading candidates. ?][? if pres_mode = "college" : The people have elected 300 presidential electors, who now meet to choose the President for the next six years. A candidate needs an absolute majority; if nobody gets one in two ballots, a third ballot decides between the two leading candidates. Electors are not bound to any candidate - and so the bargaining begins. ?]
+
+Our party has [+ pres_sdp_electors +] of the [+ pres_total +] votes. Our candidate is [+ pres_sdp_name +].
+
+What is our strategy?
+
+- @own_to_end: Vote for our own candidate in every ballot.
+- @own_then_best: Vote for our candidate, then for the least bad remaining candidate in the decisive ballot.
+- @deal_nsp: Back [+ pres_cand_nsp +] from the start, in return for an amnesty for the Red prisoners.
+- @deal_ml: Back [+ pres_cand_ml +] from the start, in return for land reform.
+- @seek_support: Ask the liberals and Agrarians to back our candidate in the final ballot.
+
+@own_to_end
+on-arrival: pres_strategy = "own"; revolutionary_dissent -= 3
+go-to: count
+
+@own_then_best
+on-arrival: pres_strategy = "best"
+go-to: count
+
+@deal_nsp
+view-if: pres_has_nsp = 1
+on-arrival: pres_strategy = "back"; pres_deal = "nsp"; revolutionary_dissent += 6
+go-to: count
+
+@deal_ml
+view-if: pres_has_ml = 1
+on-arrival: pres_strategy = "back"; pres_deal = "ml"; revolutionary_dissent += 6
+go-to: count
+
+@seek_support
+subtitle: Needs friendly relations (60+) with the Agrarians or the liberals.
+choose-if: ml_relation >= 60 or nsp_relation >= 60
+unavailable-subtitle: Neither party trusts us enough.
+on-arrival: pres_strategy = "support"; ml_relation -= 3; nsp_relation -= 3
+go-to: count
+
+@count
+new-page: true
+on-arrival: {!
+var cands = Q.pres_cands, el = Q.pres_electors, tot = Q.pres_total;
+var pref = {ml: ['ml', 'nsp', 'sp', 'rkp', 'sdp', 'stp'], nsp: ['nsp', 'ml', 'sdp', 'sp', 'rkp', 'stp'],
+            sp: ['sp', 'rkp', 'ml', 'nsp', 'sdp', 'stp'], rkp: ['rkp', 'sp', 'nsp', 'ml', 'sdp', 'stp'],
+            stp: ['stp', 'sdp', 'nsp', 'ml', 'sp', 'rkp'], kp: ['sp', 'ml', 'nsp', 'rkp', 'sdp', 'stp'],
+            sdp: ['sdp', 'nsp', 'ml', 'stp', 'rkp', 'sp']};
+// good relations move the SDP up in a party's preferences
+for (var p of ['ml', 'nsp']) {
+    if ((Q[p + '_relation'] || 0) >= 65 || (Q.pres_strategy == 'support' && (Q[p + '_relation'] || 0) >= 57)) {
+        pref[p] = pref[p].filter(function(x) { return x != 'sdp'; }); pref[p].splice(1, 0, 'sdp');
+    }
+}
+var choose = function(p, allowed) {
+    for (var c of pref[p] || []) { if (allowed.indexOf(c) >= 0) { return c; } }
+    return allowed[0];
+};
+var sdpChoice = function(allowed, decisive) {
+    if (Q.pres_strategy == 'back' && allowed.indexOf(Q.pres_deal) >= 0) { return Q.pres_deal; }
+    if (allowed.indexOf('sdp') >= 0) { return 'sdp'; }
+    if (Q.pres_strategy == 'own' ) { return null; }
+    return choose('sdp', allowed);
+};
+var ballot = function(allowed, round) {
+    var tally = {};
+    for (var c of allowed) { tally[c] = 0; }
+    for (var p in el) {
+        if (!el[p]) { continue; }
+        var c;
+        if (p == 'sdp') { c = sdpChoice(allowed, round == 3); }
+        else if (cands[p] && allowed.indexOf(p) >= 0 && round < 3) { c = p; }
+        else { c = choose(p, allowed); }
+        if (c) { tally[c] += el[p]; }
+    }
+    return tally;
+};
+var txt = [], winner = null, allowed = Object.keys(cands);
+var fmt = function(t) { return Object.keys(t).sort(function(a, b) { return t[b] - t[a]; }).map(function(c) { return cands[c] + ' ' + t[c]; }).join(', '); };
+var t1 = ballot(allowed, 1); txt.push('First ballot: ' + fmt(t1));
+var top = function(t) { return Object.keys(t).sort(function(a, b) { return t[b] - t[a]; }); };
+if (t1[top(t1)[0]] > tot/2) { winner = top(t1)[0]; }
+if (!winner) {
+    // in the second ballot, parties whose candidate has no chance switch
+    var keep = top(t1).filter(function(c) { return t1[c] >= tot*0.15; });
+    if (keep.length < 2) { keep = top(t1).slice(0, 2); }
+    var t2 = ballot(keep, 2); txt.push('Second ballot: ' + fmt(t2));
+    if (t2[top(t2)[0]] > tot/2) { winner = top(t2)[0]; }
+    if (!winner) {
+        var two = top(t2).slice(0, 2);
+        var t3 = ballot(two, 3); txt.push('Third ballot: ' + fmt(t3));
+        winner = top(t3)[0];
+    }
+}
+Q.president = cands[winner];
+Q.president_party = winner;
+Q.pres_text = txt.join(' | ');
+Q.pres_sdp_won = winner == 'sdp' ? 1 : 0;
+Q.pres_deal_won = (Q.pres_strategy == 'back' && winner == Q.pres_deal) ? 1 : 0;
+if (Q.pres_deal_won && Q.pres_deal == 'nsp') { Q.bill_prisoners_passed = 1; Q.workers_sdp += 3; Q.landless_sdp += 3; }
+if (Q.pres_deal_won && Q.pres_deal == 'ml') { Q.crofter_law = 1; Q.bill_redemption_passed = 1; Q.landless_sdp += 3; }
+if (winner == 'sp' || winner == 'rkp') { Q.tension += 5; }
+Q.next_presidential_ym = (Q.year + 6)*12 + 1;
+Q.pres_mode_last = Q.pres_mode;
+Q.pres_done_year = Q.year;
+!}
+
+= [+ president +] is elected President
+
+[+ pres_text +]
+
+[? if pres_sdp_won = 1 : Our candidate is President of the Republic! ?][? if pres_deal_won = 1 : Our votes were decisive, and the new President will keep his side of the bargain. ?][? if president_party = "sp" or president_party = "rkp" : A conservative President is a blow to the workers' movement. ?]
+
+- @done: Continue...
+
+@done
+go-to: root

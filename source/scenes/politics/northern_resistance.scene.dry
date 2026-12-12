@@ -1,0 +1,25 @@
+title: Resistance in the North
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_clashes.png
+new-page: true
+subtitle: White guerrillas in Ostrobothnia
+tags: event
+view-if: phase = 3 and war_result = "red" and year = 1918 and month >= 8 and northern_resistance_seen = 0
+on-arrival: northern_resistance_seen = 1; tension += 6
+max-visits: 1
+
+= Resistance in the North
+
+In Ostrobothnia, armed bands of former White Guards ambush Red patrols and burn grain stores.
+
+- @negotiate: Offer the north local self-government and an amnesty.
+- @suppress: Suppress the bands by force.
+
+@negotiate
+on-arrival: tension -= 8; ml_relation += 6; farmers_sdp += 3; revolutionary_dissent += 8
+
+Most of the bands lay down their arms.
+
+@suppress
+on-arrival: red_terror += 1; farmers_sdp -= 3; revolutionary_dissent -= 5
+
+The guards hunt the bands through the forests.

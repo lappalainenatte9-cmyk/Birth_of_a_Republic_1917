@@ -1,0 +1,19 @@
+title: The Peace of Tartu
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_diplomacy.png
+new-page: true
+subtitle: October 1920
+tags: event
+view-if: phase = 4 and war_result != "red" and year = 1920 and month >= 10 and tartu_seen = 0
+on-arrival: tartu_seen = 1; soviet_relation += 10; tension -= 3
+max-visits: 1
+
+= The Peace of Tartu
+
+Finland and Soviet Russia sign a peace treaty at Tartu. The border is settled, and Finland gains Petsamo on the Arctic Ocean.
+
+- @welcome: We welcome the peace.
+
+@welcome
+on-arrival: middle_sdp += 1
+
+Our deputies vote for the treaty.

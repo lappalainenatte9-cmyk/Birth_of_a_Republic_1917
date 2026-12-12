@@ -1,0 +1,32 @@
+title: The Arrests of 1923
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_order_authority.png
+new-page: true
+subtitle: August 1923
+tags: event
+view-if: phase = 4 and stp_exists = 1 and year = 1923 and month >= 8 and arrests_seen = 0
+on-arrival: {!
+Q.arrests_seen = 1;
+Q.stp_seats = 0;
+for (var c of Q.classes) { Q[c + '_stp'] = Q[c + '_stp']*0.75; }
+Q.party_names['stp'] = 'Workers and Smallholders';
+Q.party_names_fi['stp'] = 'Työväen ja Pienviljelijäin Vaalijärjestö';
+Q.tension += 5;
+!}
+max-visits: 1
+
+= The Arrests of 1923
+
+The police arrest the leaders and the entire parliamentary group of the Socialist Workers' Party, accusing them of preparing a revolution on Moscow's orders. The party is banned. Its supporters regroup as an electoral organization of "Workers and Smallholders".
+
+- @civil_rights: Defend their civil rights, if not their politics.
+- @approve: Approve: they were Moscow's agents.
+
+@civil_rights
+on-arrival: stp_relation += 8; nsp_relation -= 2; revolutionary_dissent -= 5
+
+We protest against arresting elected deputies.
+
+@approve
+on-arrival: stp_relation -= 15; sp_relation += 3; workers_sdp += 3; revolutionary_dissent += 6
+
+We say the law must take its course.

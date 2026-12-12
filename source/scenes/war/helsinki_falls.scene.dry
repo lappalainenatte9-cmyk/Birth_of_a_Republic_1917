@@ -3,13 +3,13 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: German troops enter the capital
 tags: event
-view-if: war_active = 1 and german_intervention = 1 and helsinki_seen = 0 and year = 1918 and month = 4 and turn_in_month >= 1 and war_balance < 55
-on-arrival: helsinki_seen = 1; helsinki_fallen = 1; war_balance -= 6; war_dead += 500
+view-if: war_active = 1 and helsinki_seen = 0 and dc_1 < -20
+on-arrival: helsinki_seen = 1; helsinki_fallen = 1; war_dead += 500; red_supplies -= 15; red_guard_control -= 5
 max-visits: 1
 
 = Helsinki Falls
 
-German troops reach Helsinki and, after a short fight, take the city. The People's Delegation has already left for Viipuri.
+[? if german_intervention = 1 : German troops reach Helsinki and, after a short fight, take the city. ?][? if german_intervention = 0 : White troops break into Helsinki. ?] The People's Delegation has already left for Viipuri, and the capital's factories and stores are lost.
 
 - @continue: Fight on from Viipuri.
 

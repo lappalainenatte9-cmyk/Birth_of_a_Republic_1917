@@ -13,17 +13,36 @@ if (Q.war_reds_first) { wb += 4; }
 if (!Q.war_party_led) { wb -= 8; }
 if (Q.accepted_weapons) { wb += 4; }
 if (Q.general_strike_threat) { wb += 2; }
-if (wb < 15) { wb = 15; }
-if (wb > 70) { wb = 70; }
-Q.war_balance = wb;
-Q.war_balance_display = Math.round(wb);
+// starting front, roughly as on 28 January 1918: the Reds hold the industrial south
+var start = {1: 70, 2: 60, 3: 25, 4: 70, 5: 35, 6: 70, 7: 35, 8: -25, 9: -55, 10: -55, 11: -55, 12: -85, 13: -80, 14: -75, 15: -90, 16: -95};
+var bonus = (wb - 42)*1.5;
+var front = {3: 1, 5: 1, 7: 1, 8: 1, 9: 1, 11: 1, 12: 0.5};
+for (var d = 1; d <= 16; d++) {
+    Q['dc_' + d] = start[d] + (front[d] ? front[d]*bonus : 0);
+    if (Q['dc_' + d] > 100) { Q['dc_' + d] = 100; }
+    if (Q['dc_' + d] < -100) { Q['dc_' + d] = -100; }
+}
+Q.red_supplies = 50 + 5*Q.revolution_preparation;
+Q.red_training = Math.floor(Q.revolution_preparation/3);
+var seatsum = 0, redsum = 0;
+for (var dd of Q.districts) { seatsum += dd.seats; redsum += dd.seats*(Q['dc_' + dd.id] + 100)/200; }
+Q.war_balance = 100*redsum/seatsum;
+Q.war_balance_display = Math.round(Q.war_balance);
+var rp = 1 + Q.red_guard_strength/15 + 0.3*Q.red_training + (Q.red_supplies - 50)/50 + (Q.red_guard_control - 50)/60;
+if (Q.russian_troops > 10 && Q.russian_red_sympathy >= 50) { rp += 0.5; }
+Q.red_power = Math.round(rp*10)/10;
+Q.white_power = Math.round((1 + Q.white_guard_strength/15 + 0.33*Q.white_guard_organization)*10)/10;
+Q.red_districts = 0; Q.white_districts = 0;
+for (var d = 1; d <= 16; d++) { if (Q['dc_' + d] > 20) { Q.red_districts += 1; } if (Q['dc_' + d] < -20) { Q.white_districts += 1; } }
 // the party's ministers join the People's Delegation; Tanner stays out
 if (Q.war_party_led) {
     Q.tanner_advisor = 0;
 }
 Q.food_supply -= 5;
 Q.month = 2;
+Q.year = 1918;
 Q.turn_in_month = 0;
+Q.actions_per_month = 4;
 Q.month_actions = 0;
 !}
 
@@ -33,9 +52,9 @@ The front line runs roughly from the Gulf of Bothnia near Pori, past Tampere and
 
 [? if war_party_led = 1 : The People's Delegation, made up of the party's leaders, governs Red Finland from Helsinki. ?][? if war_party_led = 0 : The guards and the revolutionaries have formed a government without the party. We can still influence events, but we do not command them. ?]
 
-The balance of the war stands at [+ war_balance_display +] (0 = White victory, 100 = Red victory). The Whites have fewer men but better officers, and time is on their side: Finnish Jägers trained in Germany are coming home, and the Senate in Vaasa is asking Berlin for help.
+The Reds control territory holding about [+ war_balance_display +]% of the country's voters. Open the **General Staff** card to see the war map and give orders on the front. The Whites have fewer men but better officers, and time is on their side: Finnish Jägers trained in Germany are coming home, and the Senate in Vaasa is asking Berlin for help.
 
-Each month now has three turns. The war will be decided by the spring.
+Each month has four turns (weeks). The war will be decided by the spring.
 
 - @continue: Continue...
 

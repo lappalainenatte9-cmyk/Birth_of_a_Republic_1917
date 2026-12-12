@@ -1,0 +1,26 @@
+title: Women's Guards
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/guards.png
+new-page: true
+view-if: war_active = 1 and war_womens_guards_timer <= 0 and womens_guards = 0
+on-arrival: war_womens_guards_timer = 4; month_actions += 1
+frequency: 80
+is-card: true
+tags: civil_war
+
+= Women's Guards
+
+Young working women in Helsinki, Tampere and elsewhere are demanding to fight. Some have already formed their own guard units.
+
+- @arm_women: Organize and arm women's guard units.
+- @support_roles: Welcome them in nursing, supply and communications.
+- @root: Not now.
+
+@arm_women
+on-arrival: womens_guards = 1; red_guard_strength += 3; workers_sdp += 1; middle_sdp -= 2; farmers_sdp -= 1
+
+Women's guard companies are formed. The White press is scandalized; the women fight anyway.
+
+@support_roles
+on-arrival: womens_guards = 2; red_supplies += 8; red_training += 0.5
+
+Thousands of women keep the field kitchens, hospitals and telephone lines working.

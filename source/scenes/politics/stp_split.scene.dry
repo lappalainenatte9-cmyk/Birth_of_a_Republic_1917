@@ -1,0 +1,46 @@
+title: The Left Splits Away
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_radicals.png
+new-page: true
+subtitle: A new socialist party
+tags: event
+view-if: phase = 4 and war_result != "red" and year >= 1920 and month >= 5 and stp_split_seen = 0
+on-arrival: {!
+Q.stp_split_seen = 1;
+var share = 0.15 + Q.revolutionary_dissent/250 + Q.revolutionary_strength/250;
+if (Q.skp_founded) { share += 0.05; }
+if (Q.war_result == 'peace') { share *= 0.6; }
+share = Math.max(0.08, Math.min(0.45, share));
+Q.stp_share_pct = Math.round(share*100);
+Q.parties.push('stp');
+for (var c of Q.classes) {
+    var w = (c == 'workers' || c == 'landless') ? share : share/3;
+    Q[c + '_stp'] = Q[c + '_sdp']*w;
+    Q[c + '_sdp'] = Q[c + '_sdp']*(1 - w);
+}
+Q.party_names['stp'] = 'Socialist Workers';
+Q.party_names_fi['stp'] = 'Suomen Sosialistinen Työväenpuolue';
+Q.party_colors['stp'] = '#8B0000';
+Q.stp_relation = 30;
+Q.stp_seats = 0;
+Q.stp_exists = 1;
+Q.revolutionary_strength = Math.max(5, Q.revolutionary_strength - 15);
+Q.revolutionary_dissent = 10;
+!}
+max-visits: 1
+
+= The Left Splits Away
+
+At the party congress, the left wing walks out. With the backing of the Communists in Moscow, they found the Socialist Workers' Party of Finland. [? if stp_share_pct >= 25 : They take a large part of our working-class base with them. ?][? if stp_share_pct < 25 : Most of our members stay loyal. ?]
+
+- @fight: Fight them for every vote.
+- @coexist: Treat them as wayward comrades.
+
+@fight
+on-arrival: stp_relation -= 10; moderate_dissent -= 5; workers_sdp += 2
+
+The two parties compete for the same workers' halls, the same unions, the same votes.
+
+@coexist
+on-arrival: stp_relation += 10; moderate_dissent += 5
+
+We refuse to attack them.

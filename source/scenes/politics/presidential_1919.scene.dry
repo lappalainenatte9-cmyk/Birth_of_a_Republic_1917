@@ -1,0 +1,17 @@
+title: Electing the First President
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_independence.png
+new-page: true
+subtitle: July 1919
+tags: event
+view-if: phase = 4 and year = 1919 and month >= 7 and constitution_1919_seen = 1 and pres_1919_seen = 0
+on-arrival: pres_1919_seen = 1; pres_mode = "parliament"
+max-visits: 1
+
+= Electing the First President
+
+Parliament meets to elect the first President of the Republic.
+
+- @vote: To the vote.
+
+@vote
+go-to: presidential

@@ -1,0 +1,25 @@
+title: The Constitution of 1919
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/parliamentary_tactics.png
+new-page: true
+subtitle: Finland becomes a republic
+tags: event
+view-if: phase = 4 and year = 1919 and month >= 6 and constitution_1919_seen = 0
+on-arrival: constitution_1919_seen = 1; constitution_passed = 1
+max-visits: 1
+
+= The Constitution of 1919
+
+[? if war_result != "red" : The new Parliament adopts the Constitution Act. Finland is a republic, with a President elected for six years by 300 electors, and a government responsible to Parliament. The President has strong powers: he can dissolve Parliament and leads foreign policy. ?][? if war_result = "red" : The constituent assembly adopts a constitution for the Finnish Socialist Republic, with a sovereign Parliament and a President elected by it. ?] The first President will be elected by Parliament itself.
+
+- @accept: A republic, at last.
+- @critique: Too much power for the President.
+
+@accept
+on-arrival: moderate_dissent -= 3; ml_relation += 2
+
+We vote for the constitution.
+
+@critique
+on-arrival: revolutionary_dissent -= 3; nsp_relation -= 2
+
+We warn that a strong President could one day be used against Parliament.

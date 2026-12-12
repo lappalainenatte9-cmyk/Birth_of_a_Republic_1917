@@ -1,50 +1,84 @@
 title: Election
 new-page: true
 on-arrival: {!
-var classes = Q.classes, parties = Q.parties;
-var norm = {};
-for (var c of classes) {
-    var t = 0;
-    for (var p of parties) { if (!(Q[c+'_'+p] > 0)) { Q[c+'_'+p] = 0; } t += Q[c+'_'+p]; }
-    norm[c] = {};
-    for (var p of parties) { norm[c][p] = t > 0 ? Q[c+'_'+p]/t : 1/parties.length; }
-}
-var dhondt = function(shares, n) {
-    var alloc = {};
-    for (var p of parties) { alloc[p] = 0; }
-    for (var i = 0; i < n; i++) {
-        var best = null, bv = -1;
-        for (var p of parties) {
-            var v = shares[p]/(alloc[p]+1);
-            if (v > bv) { bv = v; best = p; }
-        }
-        alloc[best] += 1;
+var finnishElectionModel = function(Q, seatScale) {
+    seatScale = seatScale || 1;
+    var classes = Q.classes, parties = Q.parties;
+    var norm = {};
+    for (var c of classes) {
+        var t = 0;
+        for (var p of parties) { if (!(Q[c+'_'+p] > 0)) { Q[c+'_'+p] = 0; } t += Q[c+'_'+p]; }
+        norm[c] = {};
+        for (var p of parties) { norm[c][p] = t > 0 ? Q[c+'_'+p]/t : 1/parties.length; }
     }
-    return alloc;
+    var dhondt = function(shares, n) {
+        var alloc = {};
+        for (var p of parties) { alloc[p] = 0; }
+        for (var i = 0; i < n; i++) {
+            var best = null, bv = -1;
+            for (var p of parties) { var v = shares[p]/(alloc[p]+1); if (v > bv) { bv = v; best = p; } }
+            alloc[best] += 1;
+        }
+        return alloc;
+    };
+    // electoral alliances (vaaliliitot): allied parties pool their votes; seats are then
+    // divided inside the alliance by d'Hondt again
+    var alliances = (Q.alliances || []).filter(function(a) { return a.every(function(p) { return parties.indexOf(p) >= 0; }); });
+    var allianceAlloc = function(sh, n) {
+        var lists = {}, member = {};
+        for (var p of parties) { member[p] = p; }
+        alliances.forEach(function(a, i) { for (var p of a) { member[p] = 'A' + i; } });
+        for (var p of parties) { lists[member[p]] = (lists[member[p]] || 0) + sh[p]; }
+        var names = Object.keys(lists), la = {};
+        for (var l of names) { la[l] = 0; }
+        for (var i = 0; i < n; i++) {
+            var best = null, bv = -1;
+            for (var l of names) { var v = lists[l]/(la[l]+1); if (v > bv) { bv = v; best = l; } }
+            la[best] += 1;
+        }
+        var alloc = {};
+        for (var p of parties) { alloc[p] = 0; }
+        for (var l of names) {
+            var mem = parties.filter(function(p) { return member[p] == l; });
+            for (var i = 0; i < la[l]; i++) {
+                var best = null, bv = -1;
+                for (var p of mem) { var v = sh[p]/(alloc[p]+1); if (v > bv) { bv = v; best = p; } }
+                alloc[best] += 1;
+            }
+        }
+        return alloc;
+    };
+    var votes = {}, seats = {}, results = [], totalWeight = 0;
+    for (var p of parties) { votes[p] = 0; seats[p] = 0; }
+    for (var d of Q.districts) {
+        var sh = {}, sum = 0;
+        for (var p of parties) {
+            var v = 0;
+            for (var i = 0; i < classes.length; i++) { v += d.mix[i]*norm[classes[i]][p]; }
+            v *= (d.mod[p] || 1);
+            sh[p] = v; sum += v;
+        }
+        for (var p of parties) { sh[p] = sh[p]/sum; votes[p] += sh[p]*d.seats; }
+        totalWeight += d.seats;
+        var dseats = Math.round(d.seats*seatScale);
+        var alloc = allianceAlloc(sh, dseats);
+        for (var p of parties) { seats[p] += alloc[p]; }
+        results.push({id: d.id, name: d.name, seats: dseats, shares: sh, alloc: alloc});
+    }
+    for (var p of parties) { votes[p] = votes[p]/totalWeight; }
+    return {votes: votes, seats: seats, districts: results};
 };
+
+var parties = Q.parties;
 var prev = {};
 for (var p of parties) { prev[p] = Q[p+'_seats'] || 0; }
-var votes = {}, seats = {}, results = [], totalWeight = 0;
-for (var p of parties) { votes[p] = 0; seats[p] = 0; }
-for (var d of Q.districts) {
-    var sh = {}, sum = 0;
-    for (var p of parties) {
-        var v = 0;
-        for (var i = 0; i < classes.length; i++) { v += d.mix[i]*norm[classes[i]][p]; }
-        v *= (d.mod[p] || 1);
-        sh[p] = v; sum += v;
-    }
-    for (var p of parties) { sh[p] = sh[p]/sum; votes[p] += sh[p]*d.seats; }
-    totalWeight += d.seats;
-    var alloc = dhondt(sh, d.seats);
-    for (var p of parties) { seats[p] += alloc[p]; }
-    results.push({id: d.id, name: d.name, seats: d.seats, shares: sh, alloc: alloc});
-}
-for (var p of parties) { votes[p] = votes[p]/totalWeight; }
-var title = Q.month == 3 && Q.year == 1919 ? 'Parliamentary election, March 1919' : 'Parliamentary election, ' + Q.year;
+var res = finnishElectionModel(Q);
+var votes = res.votes, seats = res.seats;
+var title = 'Parliamentary election, ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][Q.month-1] + ' ' + Q.year;
 if (Q.war_result == 'red' && Q.year == 1919) { title = 'Constituent assembly election, March 1919'; }
-Q.last_election = {title: title, year: Q.year, month: Q.month, parties: parties.slice(), districts: results, votes: votes, seats: seats, prev_seats: prev};
-for (var p of ['sdp', 'ml', 'sp', 'nsp', 'kp', 'rkp']) { Q[p+'_seats'] = seats[p] || 0; }
+Q.last_election = {title: title, year: Q.year, month: Q.month, parties: parties.slice(), districts: res.districts, votes: votes, seats: seats, prev_seats: prev};
+for (var p of ['sdp', 'ml', 'sp', 'nsp', 'kp', 'rkp', 'stp']) { Q[p+'_seats'] = seats[p] || 0; }
+Q.sdp_active_seats = Q.sdp_seats;
 var rec = {'date': new Date(Q.year, Q.month - 1)};
 for (var p of parties) { rec[p] = 100*votes[p]; }
 Q.election_records.push(rec);
@@ -53,6 +87,8 @@ Q.sdp_vote_display = (100*votes['sdp']).toFixed(1);
 Q.n_elections = (Q.n_elections || 0) + 1;
 Q.next_election_year = Q.year + 3;
 Q.next_election_month = 7;
+Q.next_election_ym = (Q.year + 3)*12 + 7;
+Q.election_pending = 0;
 !}
 go-to: election_results
 
@@ -161,4 +197,4 @@ The votes have been counted. The SDP wins [+ sdp_seats_display +] seats with [+ 
 
 {!<div id="election_map"></div>!}
 
-- @part2_end: Continue...
+- @after_election: Continue...

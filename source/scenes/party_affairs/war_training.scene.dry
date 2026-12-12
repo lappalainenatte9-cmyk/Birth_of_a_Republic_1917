@@ -1,0 +1,32 @@
+title: Training the Guards
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_mobilization.png
+new-page: true
+view-if: war_active = 1 and war_training_timer <= 0
+on-arrival: war_training_timer = 4; month_actions += 1
+frequency: 150
+is-card: true
+tags: civil_war
+
+= Training the Guards
+
+Most guardsmen have never fired a rifle before this winter. Training takes men away from the front, but untrained men die quickly.
+
+Training level: [+ red_training : progress +].
+
+- @camps: Set up training camps behind the lines.
+- @veterans: Put Finnish veterans of the Russian army in charge of drill.
+- @root: There is no time for training.
+- @easy_discard
+
+@camps
+subtitle: -1 resources. Better training.
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; red_training += 1.5; red_guard_control += 3
+
+Camps near Helsinki and Tampere turn recruits into soldiers, at least on paper.
+
+@veterans
+on-arrival: red_training += 1; red_guard_control += 2; revolutionary_dissent += 2
+
+The few men who served in the Tsar's army teach the others to take cover and to keep their rifles clean.

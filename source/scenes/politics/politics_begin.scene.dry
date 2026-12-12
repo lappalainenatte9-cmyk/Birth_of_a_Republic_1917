@@ -1,0 +1,31 @@
+title: A New Season of Politics
+new-page: true
+on-arrival: {!
+Q.phase = 3;
+Q.war_active = 0;
+Q.actions_per_month = 2;
+Q.turn_in_month = 0;
+Q.month_actions = 0;
+if (Q.war_result == 'peace') {
+    Q.year = 1918; Q.month = 2;
+} else {
+    Q.year = 1918; Q.month = 6;
+}
+Q.parliament_open = (Q.war_result == 'red') ? 0 : 1;
+// after a White victory, almost the whole socialist group is dead, in prison or in exile:
+// only one SDP deputy (Matti Paasivuori) takes his seat in the rump Parliament
+Q.sdp_active_seats = (Q.war_result == 'white') ? 1 : Q.sdp_seats;
+if (Q.war_result == 'white') { Q.senate_hardline = 9; }
+Q.ym = Q.year*12 + Q.month;
+!}
+
+= [? if war_result = "peace" : A Republic Without War ?][? if war_result != "peace" : After the War ?]
+
+[? if war_result = "white" : The Senate governs with the support of a rump Parliament in which our party has a single deputy. The party itself must be rebuilt almost from nothing: its papers are banned, its halls are closed and its members are in camps. ?][? if war_result = "armistice" : Parliament meets again, with deputies from both sides who were shooting at each other a few weeks ago. ?][? if war_result = "peace" : The settlement holds, for now. Parliament has work to do: the constitution, the crofters, the guards and the hunger. ?][? if war_result = "red" : The People's Delegation governs by decree. A constituent assembly will be elected in March 1919. ?]
+
+From now on each month has two turns, and politics is fought out in Parliament as well as on the streets. The next parliamentary election is due in March 1919.
+
+- @continue: Continue...
+
+@continue
+go-to: root

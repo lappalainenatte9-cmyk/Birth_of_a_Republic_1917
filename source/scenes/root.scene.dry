@@ -24,7 +24,7 @@ Q.year = 1917;
 Q.month = 12;
 // During the 1917-18 crisis each month is split into three turns (early, mid, late).
 // actions_per_month controls how many card plays it takes for a month to pass.
-Q.actions_per_month = 3;
+Q.actions_per_month = 4;
 Q.turn_in_month = 0;
 // how many actions have been taken this month?
 Q.month_actions = 0;
@@ -117,10 +117,10 @@ Q.party_colors = {'sdp': '#E11931', 'ml': '#3AAD2E', 'sp': '#1F4E8C', 'nsp': '#F
 // Support for each party by social group (normalized per group when votes are calculated).
 // Tuned so that projected votes start close to the 1917 result.
 Q.workers_sdp = 85; Q.workers_ml = 1; Q.workers_sp = 6; Q.workers_nsp = 5; Q.workers_kp = 0; Q.workers_rkp = 3;
-Q.landless_sdp = 70; Q.landless_ml = 14; Q.landless_sp = 8; Q.landless_nsp = 4; Q.landless_kp = 2; Q.landless_rkp = 2;
+Q.landless_sdp = 78; Q.landless_ml = 13; Q.landless_sp = 8; Q.landless_nsp = 4; Q.landless_kp = 2; Q.landless_rkp = 2;
 Q.farmers_sdp = 10; Q.farmers_ml = 30; Q.farmers_sp = 30; Q.farmers_nsp = 18; Q.farmers_kp = 7; Q.farmers_rkp = 5;
 Q.middle_sdp = 8; Q.middle_ml = 2; Q.middle_sp = 40; Q.middle_nsp = 40; Q.middle_kp = 2; Q.middle_rkp = 8;
-Q.swedes_sdp = 20; Q.swedes_ml = 0; Q.swedes_sp = 0; Q.swedes_nsp = 0; Q.swedes_kp = 0; Q.swedes_rkp = 80;
+Q.swedes_sdp = 18; Q.swedes_ml = 0; Q.swedes_sp = 0; Q.swedes_nsp = 0; Q.swedes_kp = 0; Q.swedes_rkp = 85;
 
 // Parliament (Eduskunta) seats after the October 1917 election - 200 seats in total.
 // Source: see source/finland_1917_start.json
@@ -158,7 +158,9 @@ Q.crisis_records = [];
 Q.timers = ['advisor_action', 'fundraising', 'campaigning', 'guards', 'food_crisis',
             'agrarian_talks', 'parliamentary_tactics', 'party_press',
             'party_council', 'russian_garrisons', 'crofter_question', 'radicals_act',
-            'war_mobilization', 'war_supplies', 'war_discipline', 'war_strategy', 'war_diplomacy', 'war_constitution'];
+            'war_mobilization', 'war_supplies', 'war_discipline', 'war_strategy', 'war_diplomacy', 'war_constitution',
+            'war_training', 'war_railways', 'war_womens_guards', 'war_armored_trains', 'war_officers', 'war_partisans', 'war_coast', 'war_factories',
+            'bill_food', 'bill_relief', 'bill_crofters', 'bill_amnesty', 'bill_constitution', 'bill_redemption', 'bill_prisoners', 'bill_monarchy', 'bill_police', 'bill_eight_hours'];
 for (var timer of Q.timers) {
     Q[timer + '_timer'] = 0;
 }
@@ -207,6 +209,52 @@ Q.leaders_fled = 0;
 Q.war_dead = 0;
 Q.war_result = '';
 Q.tampere_strength = 0;
+// the war map: control of each district, -100 (White) to +100 (Red)
+for (var i = 1; i <= 16; i++) { Q['dc_' + i] = 0; }
+Q.district_adjacency = {1:[2,4,6], 2:[1,3,4], 3:[2,4,5,12], 4:[1,2,3,5,6,8], 5:[3,4,8,9,11,12], 6:[1,4,7,8], 7:[6,8,10], 8:[4,5,6,7,9,10],
+    9:[5,8,10,11,14], 10:[7,8,9,14], 11:[5,9,12,13,14], 12:[3,5,11,13], 13:[11,12,14], 14:[9,10,11,13,15], 15:[14,16], 16:[15]};
+Q.red_training = 0;
+Q.red_supplies = 50;
+Q.armored_trains = 0;
+Q.coastal_defense = 0;
+Q.womens_guards = 0;
+Q.russian_officers = 0;
+Q.last_operation = '';
+Q.red_districts = 0;
+Q.white_districts = 0;
+// parliament
+Q.sdp_active_seats = 92;
+Q.vote_yes = 0;
+Q.vote_no = 0;
+Q.bill_passed = 0;
+Q.lobby_target = '';
+Q.parliament_open = 1;
+Q.constitution_passed = 0;
+Q.needed_two_thirds = 0;
+for (var b of ['bill_food', 'bill_relief', 'bill_crofters', 'bill_amnesty', 'bill_constitution', 'bill_redemption', 'bill_prisoners', 'bill_monarchy', 'bill_police', 'bill_eight_hours', 'bill_social_insurance', 'bill_defense']) {
+    Q[b + '_passed'] = 0;
+    Q[b + '_timer'] = 0;
+}
+Q.timers.push('bill_social_insurance', 'bill_defense');
+// electoral alliances: in 1917 the Finnish Party, Young Finns and People's Party ran joint lists
+Q.alliances = [['sp', 'nsp', 'kp']];
+Q.ym = 1917*12 + 12;
+Q.next_election_ym = 1919*12 + 3;
+Q.next_presidential_ym = 0;
+Q.stp_exists = 0;
+Q.stp_relation = 30;
+Q.stp_seats = 0;
+Q.president = '';
+Q.pres_done_year = 0;
+Q.pres_mode = '';
+Q.election_pending = 0;
+Q.president_party = 0;
+Q.sdp_in_government = 0;
+Q.skp_founded = 0;
+Q.dissolved_1924 = 0;
+for (var f of ['prison_camps_seen', 'skp_seen', 'king_seen', 'german_collapse_seen', 'reorganization_seen', 'russian_withdrawal_seen', 'white_guards_refuse_seen', 'harvest_seen', 'white_prisoners_seen', 'northern_resistance_seen', 'recognition_seen', 'constitution_1919_seen', 'pres_1919_seen', 'tartu_seen', 'stp_split_seen', 'arrests_seen', 'dissolution_seen', 'pres_1925_seen', 'election_1919_seen']) {
+    Q[f] = 0;
+}
 for (var flag of ['peoples_delegation_seen', 'jagers_seen', 'soviet_treaty_seen', 'brest_seen', 'terror_seen', 'tampere_seen', 'german_seen', 'helsinki_seen', 'flight_seen', 'war_reds_first', 'war_early', 'war_party_led', 'monarchy_question', 'crofter_law', 'guards_disarmed']) {
     Q[flag] = 0;
 }

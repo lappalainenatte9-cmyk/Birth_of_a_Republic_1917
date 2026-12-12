@@ -17,11 +17,11 @@ max-visits: 1
 go-to: no_landing if mediation_progress >= 6; landing if mediation_progress < 6
 
 @no_landing
-on-arrival: german_intervention = 0; mediation_progress += 1; war_balance += 2
+on-arrival: german_intervention = 0; mediation_progress += 1
 
 Berlin decides not to send its troops for now. The Senate in Vaasa will have to win its war with Finnish forces - or negotiate.
 
 @landing
-on-arrival: german_intervention = 1; war_balance -= 12; mediation_progress -= 2
+on-arrival: german_intervention = 1; dc_2 -= 35; dc_1 -= 20; dc_1 += 10*coastal_defense; mediation_progress -= 2
 
 The Reds now face two armies: Mannerheim's from the north, and the Germans from the south.

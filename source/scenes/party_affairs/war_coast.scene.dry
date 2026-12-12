@@ -1,0 +1,20 @@
+title: Coastal Defense
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_diplomacy.png
+new-page: true
+view-if: war_active = 1 and war_coast_timer <= 0 and coastal_defense < 2
+on-arrival: war_coast_timer = 4; month_actions += 1
+frequency: 80
+is-card: true
+tags: civil_war
+
+= Coastal Defense
+
+Rumours say Germany will land troops on the southern coast to help the Whites. The old Russian coastal fortresses still have guns.
+
+- @fortify: Man the coastal fortresses around Helsinki and Hanko.
+- @root: The threat is exaggerated.
+
+@fortify
+on-arrival: coastal_defense += 1; red_guard_strength -= 1; red_supplies -= 4
+
+Guards are sent to man the coastal batteries. If the Germans come, they will not walk ashore unopposed.
