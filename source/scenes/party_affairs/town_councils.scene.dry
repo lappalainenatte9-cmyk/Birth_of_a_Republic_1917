@@ -1,0 +1,271 @@
+title: Town Councils
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_municipal.png
+new-page: true
+view-if: war_active = 0 and muni_count >= 1 and town_councils_timer <= 0
+on-arrival: town_councils_timer = 3; month_actions += 1
+frequency: 120
+is-card: true
+tags: party_affairs
+
+= Town Councils
+
+Since universal suffrage came to the municipalities, our councillors sit in every town hall. Where we have a majority we can govern; elsewhere we must win votes from the bourgeois councillors.
+
+Which council should our councillors focus on?
+
+- @city_0
+- @city_1
+- @city_2
+- @city_3
+- @city_4
+- @city_5
+- @city_6
+- @city_7
+- @city_8
+- @city_9
+- @root: Leave the councils to their own work.
+- @easy_discard
+
+@city_0
+title: Helsinki [? if council_red_0 = 1 : (socialist majority) ?][? if council_red_0 = 0 : (bourgeois majority) ?]
+on-arrival: sel_city = 0; sel_city_name = "Helsinki"
+go-to: policy
+
+@city_1
+title: Turku [? if council_red_1 = 1 : (socialist majority) ?][? if council_red_1 = 0 : (bourgeois majority) ?]
+on-arrival: sel_city = 1; sel_city_name = "Turku"
+go-to: policy
+
+@city_2
+title: Tampere [? if council_red_2 = 1 : (socialist majority) ?][? if council_red_2 = 0 : (bourgeois majority) ?]
+on-arrival: sel_city = 2; sel_city_name = "Tampere"
+go-to: policy
+
+@city_3
+title: Viipuri [? if council_red_3 = 1 : (socialist majority) ?][? if council_red_3 = 0 : (bourgeois majority) ?]
+on-arrival: sel_city = 3; sel_city_name = "Viipuri"
+go-to: policy
+
+@city_4
+title: Pori [? if council_red_4 = 1 : (socialist majority) ?][? if council_red_4 = 0 : (bourgeois majority) ?]
+on-arrival: sel_city = 4; sel_city_name = "Pori"
+go-to: policy
+
+@city_5
+title: Kotka [? if council_red_5 = 1 : (socialist majority) ?][? if council_red_5 = 0 : (bourgeois majority) ?]
+on-arrival: sel_city = 5; sel_city_name = "Kotka"
+go-to: policy
+
+@city_6
+title: Lahti [? if council_red_6 = 1 : (socialist majority) ?][? if council_red_6 = 0 : (bourgeois majority) ?]
+on-arrival: sel_city = 6; sel_city_name = "Lahti"
+go-to: policy
+
+@city_7
+title: Oulu [? if council_red_7 = 1 : (socialist majority) ?][? if council_red_7 = 0 : (bourgeois majority) ?]
+on-arrival: sel_city = 7; sel_city_name = "Oulu"
+go-to: policy
+
+@city_8
+title: Vaasa [? if council_red_8 = 1 : (socialist majority) ?][? if council_red_8 = 0 : (bourgeois majority) ?]
+on-arrival: sel_city = 8; sel_city_name = "Vaasa"
+go-to: policy
+
+@city_9
+title: Kuopio [? if council_red_9 = 1 : (socialist majority) ?][? if council_red_9 = 0 : (bourgeois majority) ?]
+on-arrival: sel_city = 9; sel_city_name = "Kuopio"
+go-to: policy
+
+@policy
+new-page: true
+
+= The [+ sel_city_name +] Council
+
+What should we propose?
+
+- @p_relief
+- @p_housing
+- @p_schools
+- @p_tax
+- @p_wages
+
+@p_relief
+title: Poor relief and food kitchens
+on-arrival: {!
+var c = Q.muni.cities[Q.sel_city];
+var stance = {ml: 0, nsp: 1, kp: 0, sp: -1, rkp: -1, stp: 2};
+var yes = 0, no = 0, detail = [];
+for (var p in c.seats) {
+    var n = c.seats[p] || 0; if (!n) { continue; }
+    var y;
+    if (p == 'sdp') { y = n; }
+    else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6;
+        y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+    }
+    yes += y; no += n - y;
+    detail.push(Q.party_names[p] + ' ' + y + '/' + n);
+}
+Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
+Q.bill_passed = yes > no ? 1 : 0;
+
+!}
+go-to: p_relief_yes if bill_passed = 1; p_relief_no if bill_passed = 0
+
+@p_relief_yes
+on-arrival: workers_sdp += 2; unions_dissent -= 4; food_supply += 3
+
+**Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The council opens food kitchens and raises poor relief.
+
+@p_relief_no
+
+**Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The bourgeois majority votes it down. We will try again after the next municipal election.
+
+@p_housing
+title: Municipal housing for workers
+on-arrival: {!
+var c = Q.muni.cities[Q.sel_city];
+var stance = {ml: -1, nsp: 0, kp: -1, sp: -2, rkp: -2, stp: 2};
+var yes = 0, no = 0, detail = [];
+for (var p in c.seats) {
+    var n = c.seats[p] || 0; if (!n) { continue; }
+    var y;
+    if (p == 'sdp') { y = n; }
+    else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6;
+        y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+    }
+    yes += y; no += n - y;
+    detail.push(Q.party_names[p] + ' ' + y + '/' + n);
+}
+Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
+Q.bill_passed = yes > no ? 1 : 0;
+
+!}
+go-to: p_housing_yes if bill_passed = 1; p_housing_no if bill_passed = 0
+
+@p_housing_yes
+on-arrival: workers_sdp += 3; middle_sdp -= 1
+
+**Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The town will build workers' flats on municipal land.
+
+@p_housing_no
+
+**Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The bourgeois majority votes it down. We will try again after the next municipal election.
+
+@p_schools
+title: Schools and public libraries
+on-arrival: {!
+var c = Q.muni.cities[Q.sel_city];
+var stance = {ml: 1, nsp: 2, kp: 0, sp: 0, rkp: 0, stp: 1};
+var yes = 0, no = 0, detail = [];
+for (var p in c.seats) {
+    var n = c.seats[p] || 0; if (!n) { continue; }
+    var y;
+    if (p == 'sdp') { y = n; }
+    else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6;
+        y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+    }
+    yes += y; no += n - y;
+    detail.push(Q.party_names[p] + ' ' + y + '/' + n);
+}
+Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
+Q.bill_passed = yes > no ? 1 : 0;
+
+!}
+go-to: p_schools_yes if bill_passed = 1; p_schools_no if bill_passed = 0
+
+@p_schools_yes
+on-arrival: middle_sdp += 2; workers_sdp += 1
+
+**Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+New folk schools and a workers' library are funded.
+
+@p_schools_no
+
+**Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The bourgeois majority votes it down. We will try again after the next municipal election.
+
+@p_tax
+title: A progressive municipal tax
+on-arrival: {!
+var c = Q.muni.cities[Q.sel_city];
+var stance = {ml: -1, nsp: -1, kp: -1, sp: -2, rkp: -2, stp: 2};
+var yes = 0, no = 0, detail = [];
+for (var p in c.seats) {
+    var n = c.seats[p] || 0; if (!n) { continue; }
+    var y;
+    if (p == 'sdp') { y = n; }
+    else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6;
+        y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+    }
+    yes += y; no += n - y;
+    detail.push(Q.party_names[p] + ' ' + y + '/' + n);
+}
+Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
+Q.bill_passed = yes > no ? 1 : 0;
+
+!}
+go-to: p_tax_yes if bill_passed = 1; p_tax_no if bill_passed = 0
+
+@p_tax_yes
+on-arrival: resources += 2; middle_sdp -= 2
+
+**Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The wealthy will pay a larger share of the town's budget - and some of it funds the movement's halls.
+
+@p_tax_no
+
+**Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The bourgeois majority votes it down. We will try again after the next municipal election.
+
+@p_wages
+title: Eight hours and fair wages for town workers
+on-arrival: {!
+var c = Q.muni.cities[Q.sel_city];
+var stance = {ml: -1, nsp: 0, kp: 0, sp: -1, rkp: -1, stp: 2};
+var yes = 0, no = 0, detail = [];
+for (var p in c.seats) {
+    var n = c.seats[p] || 0; if (!n) { continue; }
+    var y;
+    if (p == 'sdp') { y = n; }
+    else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6;
+        y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+    }
+    yes += y; no += n - y;
+    detail.push(Q.party_names[p] + ' ' + y + '/' + n);
+}
+Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
+Q.bill_passed = yes > no ? 1 : 0;
+
+!}
+go-to: p_wages_yes if bill_passed = 1; p_wages_no if bill_passed = 0
+
+@p_wages_yes
+on-arrival: unions_dissent -= 6; workers_sdp += 1
+
+**Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+Town employees get the eight-hour day and union wages.
+
+@p_wages_no
+
+**Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The bourgeois majority votes it down. We will try again after the next municipal election.
+

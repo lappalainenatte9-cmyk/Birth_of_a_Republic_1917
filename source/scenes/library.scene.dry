@@ -259,12 +259,12 @@ var municipalModel = function(Q) {
         }
         var s = 0;
         for (var p of parties) { sh[p] /= sum; if (p == 'sdp' || p == 'stp') { s += sh[p]; } }
-        return {soc: s, sdp: sh.sdp, stp: sh.stp || 0};
+        return {soc: s, sdp: sh.sdp, stp: sh.stp || 0, shares: sh};
     };
     var out = {cities: [], rural: {}};
     for (var c of Q.cities) {
         var r = socialist(c.mix);
-        out.cities.push({name: c.name, district: c.district, x: c.x, y: c.y, soc: r.soc, sdp: r.sdp, stp: r.stp});
+        out.cities.push({name: c.name, district: c.district, x: c.x, y: c.y, size: c.size, soc: r.soc, sdp: r.sdp, stp: r.stp, shares: r.shares});
     }
     for (var d of Q.districts) {
         // rural municipalities: fewer industrial workers than the district as a whole
@@ -276,6 +276,53 @@ var municipalModel = function(Q) {
     }
     return out;
 };
+var councilSeats = function(shares, size) {
+    var alloc = {}, ps = Object.keys(shares);
+    for (var p of ps) { alloc[p] = 0; }
+    for (var i = 0; i < size; i++) {
+        var best = null, bv = -1;
+        for (var p of ps) { var v = shares[p]/(alloc[p]+1); if (v > bv) { bv = v; best = p; } }
+        alloc[best] += 1;
+    }
+    return alloc;
+};
+var hemicycle = function(seats, order, colors, w) {
+    // small parliament diagram: seats in rows on a half circle
+    var total = 0; for (var p of order) { total += seats[p] || 0; }
+    var rows = total > 40 ? 4 : 3, pts = [], R0 = 0.45, R1 = 0.95;
+    var perRow = [], rsum = 0;
+    for (var r = 0; r < rows; r++) { var rr = R0 + (R1-R0)*r/(rows-1); perRow.push(rr); rsum += rr; }
+    var counts = perRow.map(function(rr) { return Math.round(total*rr/rsum); });
+    var diff = total - counts.reduce(function(a, b) { return a + b; }, 0); counts[rows-1] += diff;
+    for (var r = 0; r < rows; r++) {
+        for (var i = 0; i < counts[r]; i++) {
+            var a = Math.PI*(counts[r] == 1 ? 0.5 : i/(counts[r]-1));
+            pts.push({a: a, x: 0.5*w - Math.cos(a)*perRow[r]*0.5*w, y: 0.5*w - Math.sin(a)*perRow[r]*0.5*w});
+        }
+    }
+    pts.sort(function(p1, p2) { return p1.a - p2.a; });
+    var out = '<svg viewBox="0 0 ' + w + ' ' + (0.55*w) + '" style="width:' + w + 'px;height:' + (0.55*w) + 'px">', k = 0;
+    for (var p of order) {
+        for (var i = 0; i < (seats[p] || 0); i++) { var pt = pts[k++]; if (!pt) { break; } out += '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + (w/(total > 40 ? 34 : 26)).toFixed(1) + '" fill="' + colors[p] + '"/>'; }
+    }
+    return out + '<text x="' + (0.5*w) + '" y="' + (0.5*w) + '" text-anchor="middle" font-size="' + (w/7) + '" font-weight="bold" font-family="sans-serif" fill="currentColor">' + total + '</text></svg>';
+};
+function renderCouncils(elId, Q) {
+    var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
+    if (!el || !Q.muni) { return; }
+    var order = ['stp', 'sdp', 'ml', 'nsp', 'kp', 'sp', 'rkp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; });
+    var html = '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">';
+    for (var c of Q.muni.cities) {
+        var list = order.filter(function(p) { return c.seats[p]; }).map(function(p) {
+            return '<span style="color:' + Q.party_colors[p] + ';font-weight:bold">&#9679;</span> ' + Q.party_names[p] + ' ' + c.seats[p];
+        }).join('<br>');
+        html += '<div style="width:160px;border:1px solid #9995;border-radius:8px;padding:6px;text-align:center">' +
+            '<div style="font-weight:bold">' + c.name + '</div>' + hemicycle(c.seats, order, Q.party_colors, 140) +
+            '<div style="font-size:0.8em;font-weight:bold;color:' + (c.soc > 0.5 ? '#C0392B' : '#2F5D8C') + '">' + (c.soc > 0.5 ? 'Socialist majority' : 'Bourgeois majority') + '</div>' +
+            '<div style="font-size:0.75em;text-align:left;margin-top:4px">' + list + '</div></div>';
+    }
+    el.innerHTML = html + '</div>';
+}
 function renderMunicipal(elId, Q) {
     var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
     if (!el || !Q.muni) { return; }
@@ -312,6 +359,7 @@ function renderMunicipal(elId, Q) {
 }
 
 renderMunicipal('library_muni_map', Q);
+renderCouncils('library_councils', Q);
 !}
 
 = Municipal Councils
@@ -319,3 +367,5 @@ renderMunicipal('library_muni_map', Q);
 [? if muni_count = 0 : No municipal elections have been held yet. ?]
 
 {!<div id="library_muni_map"></div>!}
+
+{!<div id="library_councils"></div>!}
