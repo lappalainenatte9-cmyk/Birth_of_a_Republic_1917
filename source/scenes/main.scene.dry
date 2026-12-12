@@ -40,6 +40,7 @@ max-cards: 4
 
 @party
 title: Party Affairs
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
 is-deck: true
 
 - #party_affairs

@@ -38,17 +38,17 @@ Senate (government): chaired by [+ senate_chair +], formed by the bourgeois part
 
 Parliament (Eduskunta), elected October 1917:
 
-{!<span class="tooltip-text" title="Social Democratic Party of Finland">SDP</span>!}: [+ sdp_seats +] seats
+{!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#E11931;margin-right:0.3em"></span><span class="tooltip-text" title="Social Democratic Party of Finland">SDP</span>!}: [+ sdp_seats +] seats
 
-{!<span class="tooltip-text" title="Suomalainen puolue - the conservative 'Old Finns'">Finnish Party</span>!}: [+ sp_seats +] seats
+{!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#1F4E8C;margin-right:0.3em"></span><span class="tooltip-text" title="Suomalainen puolue - the conservative 'Old Finns'">Finnish Party</span>!}: [+ sp_seats +] seats
 
-{!<span class="tooltip-text" title="Maalaisliitto - the party of small and middling farmers">Agrarian League</span>!}: [+ ml_seats +] seats
+{!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#3AAD2E;margin-right:0.3em"></span><span class="tooltip-text" title="Maalaisliitto - the party of small and middling farmers">Agrarian League</span>!}: [+ ml_seats +] seats
 
-{!<span class="tooltip-text" title="Nuorsuomalainen puolue - Finnish-speaking liberals">Young Finns</span>!}: [+ nsp_seats +] seats
+{!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#F0A30A;margin-right:0.3em"></span><span class="tooltip-text" title="Nuorsuomalainen puolue - Finnish-speaking liberals">Young Finns</span>!}: [+ nsp_seats +] seats
 
-{!<span class="tooltip-text" title="Ruotsalainen kansanpuolue - the party of the Swedish-speaking minority">Swedish People's Party</span>!}: [+ rkp_seats +] seats
+{!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#E6C700;margin-right:0.3em"></span><span class="tooltip-text" title="Ruotsalainen kansanpuolue - the party of the Swedish-speaking minority">Swedish People's Party</span>!}: [+ rkp_seats +] seats
 
-{!<span class="tooltip-text" title="Kansanpuolue - a small bourgeois party">People's Party</span>!}: [+ kp_seats +] seats
+{!<span class="box" style="display:inline-block;width:0.8em;height:0.8em;background-color:#8B6D3F;margin-right:0.3em"></span><span class="tooltip-text" title="Kansanpuolue - a small bourgeois party">People's Party</span>!}: [+ kp_seats +] seats
 
 Next election: [+ next_election_month : month +] [+ next_election_year +]
 

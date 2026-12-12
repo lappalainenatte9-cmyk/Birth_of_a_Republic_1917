@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="300" viewBox="0 0 240 300">
+<rect width="240" height="300" fill="#B3202A"/><rect x="0" y="228" width="240" height="72" fill="#1E1E1E"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<circle cx="120" cy="104" r="44" fill="#1E1E1E"/>
+<path d="M40 252 Q44 160 120 158 Q196 160 200 252 Z" fill="#1E1E1E"/>
+<path d="M104 160 L120 196 L136 160 Z" fill="#F4F1EA"/>
+<path d="M116 170 L124 170 L126 214 L120 222 L114 214 Z" fill="#B3202A"/>
+<text x="120" y="282" font-family="Georgia,serif" font-size="26" font-weight="bold" text-anchor="middle" fill="#F4F1EA">K. MANNER</text></g>
+<rect x="8" y="8" width="224" height="284" fill="none" stroke="#1E1E1E" stroke-opacity="0.35" stroke-width="2"/>
+</svg>
