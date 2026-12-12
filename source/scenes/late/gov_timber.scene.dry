@@ -1,0 +1,26 @@
+title: Timber and Sawmills
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/fundraising.png
+new-page: true
+subtitle: Politics as usual
+tags: event
+view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 4 and in_cabinet = 1
+on-arrival: dyn_cooldown = 2
+max-visits: 30
+
+= Timber and Sawmills
+
+The sawmill owners ask for state help with freight rates and credit.
+
+- @help: Help the sawmills.
+- @market: Leave it to the market.
+
+@help
+on-arrival: ig_industry += 5; resources -= 1; ig_labour += 1
+
+The state railways lower their rates.
+
+@market
+on-arrival: ig_industry -= 3; ig_labour -= 2
+
+Several mills close.
+

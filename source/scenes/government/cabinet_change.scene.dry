@@ -33,7 +33,14 @@ var CAB_HIST = [
   {ym: 1922*12+11, name: 'Kallio I', pm: 'Kyösti Kallio', pm_party: 'ml', parties: ['ml', 'nsp', 'sp']},
   {ym: 1924*12+1, name: 'Cajander II', pm: 'A. K. Cajander', pm_party: '', parties: [], caretaker: 1},
   {ym: 1924*12+5, name: 'Ingman II', pm: 'Lauri Ingman', pm_party: 'sp', parties: ['sp', 'ml', 'rkp', 'nsp']},
-  {ym: 1925*12+3, name: 'Tulenheimo', pm: 'Antti Tulenheimo', pm_party: 'sp', parties: ['sp', 'ml']}
+  {ym: 1925*12+3, name: 'Tulenheimo', pm: 'Antti Tulenheimo', pm_party: 'sp', parties: ['sp', 'ml']},
+  {ym: 1925*12+12, name: 'Kallio II', pm: 'Kyösti Kallio', pm_party: 'ml', parties: ['ml', 'sp']},
+  {ym: 1926*12+12, name: 'Tanner I', pm: 'Väinö Tanner', pm_party: 'sdp', parties: ['sdp']},
+  {ym: 1927*12+12, name: 'Sunila I', pm: 'J. E. Sunila', pm_party: 'ml', parties: ['ml']},
+  {ym: 1928*12+12, name: 'Mantere', pm: 'Oskari Mantere', pm_party: 'nsp', parties: ['nsp', 'sp']},
+  {ym: 1929*12+8, name: 'Kallio III', pm: 'Kyösti Kallio', pm_party: 'ml', parties: ['ml', 'nsp']},
+  {ym: 1930*12+7, name: 'Svinhufvud II', pm: 'P. E. Svinhufvud', pm_party: 'sp', parties: ['sp', 'ml', 'rkp', 'nsp']},
+  {ym: 1931*12+3, name: 'Sunila II', pm: 'J. E. Sunila', pm_party: 'ml', parties: ['ml', 'sp', 'nsp', 'rkp']}
 ];
 var PM_NAMES = {sdp: 'Tanner', nsp: 'Vennola', sp: 'Ingman', ml: 'Kallio', rkp: 'von Born', stp: 'Sirola'};
 var cabSeats = function(ps) { var n = 0; for (var p of ps) { n += (p == 'sdp' ? (Q.sdp_active_seats !== undefined ? Q.sdp_active_seats : Q.sdp_seats) : (Q[p + '_seats'] || 0)); } return n; };

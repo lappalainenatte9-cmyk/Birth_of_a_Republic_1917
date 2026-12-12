@@ -1,0 +1,34 @@
+title: The Peasant March
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_general.png
+new-page: true
+subtitle: July 1930
+tags: event
+view-if: phase = 4 and war_result != "red" and ym >= 1930*12 + 7 and peasant_march_seen = 0 and lapua >= 20
+on-arrival: peasant_march_seen = 1; lapua += 8
+max-visits: 1
+
+= The Peasant March
+
+Twelve thousand men of the Lapua movement march into Helsinki. President, government and the Civil Guards greet them. They demand laws to ban communism - at once.
+
+- @welcome: Welcome the marchers.
+- @distance: Keep our distance.
+- @counter: Organize a counter-demonstration for democracy.
+
+@welcome
+view-if: player != "sdp"
+on-arrival: lapua += 4; ig_farmers += 4; sdp_relation -= 6; nationalists_dissent -= 6
+
+We greet the march.
+
+@distance
+on-arrival: dem_resolve += 3
+
+We stay away.
+
+@counter
+view-if: player = "sdp"
+on-arrival: dem_resolve += 8; lapua -= 2; tension += 4
+
+Workers fill the squares - and the Lapua men take note of the names.
+

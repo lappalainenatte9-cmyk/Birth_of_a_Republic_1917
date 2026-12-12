@@ -61,7 +61,7 @@ var finnishElectionModel = function(Q, seatScale) {
         var sh = {}, sum = 0;
         for (var p of parties) {
             var v = 0;
-            for (var i = 0; i < classes.length; i++) { v += d.mix[i]*norm[classes[i]][p]; }
+            for (var i = 0; i < classes.length; i++) { v += d.mix[i]*((Q.turnout && Q.turnout[classes[i]]) || 1)*norm[classes[i]][p]; }
             v *= (d.mod[p] || 1);
             sh[p] = v; sum += v;
         }

@@ -261,6 +261,13 @@ Q.cabinet_name = 'Svinhufvud Senate'; Q.cabinet_pm = 'P. E. Svinhufvud'; Q.cabin
 Q.cabinet_seats = 103; Q.cabinet_majority = 1; Q.cabinet_stability = 60; Q.cabinet_stability_display = 60; Q.cabinet_hist = 1;
 Q.next_hist_ym = 0; Q.next_hist_caretaker = 0; Q.form_reason = '';
 Q.next_congress_ym = 1919*12 + 12;
+Q.pres_pending = 0;
+Q.finale_done = 0;
+Q.mantsala_result = 0;
+Q.economy = 100; Q.economy_display = 100; Q.unemployed_k = 30;
+Q.lapua = 0; Q.lapua_display = 0; Q.lapua_banned = 0;
+Q.communist_laws = 0; Q.dyn_cooldown = 2; Q.dyn_roll = 1; Q.dyn_pick = 0; Q.dyn_slot = 0; Q.dem_resolve = 0; Q.econ_policy = 0; Q.left_gold = 0; Q.forest_seen = 0; Q.kidnap_timer = 0; Q.timers.push('kidnap'); Q.nc_lost = 0; Q.communist_laws_vote = 0; Q.mantsala_score = 0; Q.econ_trend = 100; Q.econ_trend_display = 100;
+for (var f of ['lapua_incident_seen', 'peasant_march_seen', 'stahlberg_kidnap_seen', 'communist_laws_seen', 'dissolution_1929_seen', 'mantsala_seen', 'crash_seen', 'gold_seen', 'kidnappings_count']) { Q[f] = 0; }
 for (var t of ['nsp_press', 'nsp_front', 'nsp_business', 'sp_press', 'sp_guards', 'sp_monarchy']) { Q.timers.push(t); Q[t + '_timer'] = 0; }
 for (var a of ['stahlberg', 'vennola', 'erkko', 'ingman', 'setala', 'svinhufvud']) { Q[a + '_advisor'] = 0; }
 Q.congress_open = 1;

@@ -1,0 +1,26 @@
+title: A Local Scandal
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/party_council.png
+new-page: true
+subtitle: Politics as usual
+tags: event
+view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 2 and in_cabinet = 0
+on-arrival: dyn_cooldown = 2
+max-visits: 30
+
+= A Local Scandal
+
+One of our town councillors is accused of corruption.
+
+- @expel: Expel him from the party.
+- @defend: Defend him.
+
+@expel
+on-arrival: {! for (var f of Q.factions) { Q[f + "_dissent"] += 1; } Q.ig_middle += 2; !}
+
+He is expelled.
+
+@defend
+on-arrival: {! Q["middle_" + Q.player] *= 0.97; !}
+
+We stand by him. Voters remember.
+

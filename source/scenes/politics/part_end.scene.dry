@@ -1,7 +1,7 @@
 title: The End of Part Two
 new-page: true
 tags: event
-view-if: phase = 4 and pres_1925_seen = 1 and pres_done_year >= 1925
+view-if: phase = 4 and finale_done = 1
 max-visits: 1
 on-arrival: dissent_percent = dissent*100
 on-display: {!
@@ -10,7 +10,7 @@ function renderWikiEnding(elId, Q) {
     if (!el) { return; }
     var esc = function(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
     var red = Q.war_result == 'red';
-    var title = red ? 'Finnish Socialist Republic' : 'Finland (1917–1925)';
+    var title = red ? 'Finnish Socialist Republic' : 'Finland (1917–1932)';
     var pn = Q.party_names;
     var res = {white: 'White victory', red: 'Red victory', armistice: 'Armistice', peace: 'Avoided'}[Q.war_result] || '—';
     var pres = (Q.president_history || []).map(function(p) { return esc(p.name) + ' (' + p.year + '–' + (p.year + 6) + ')'; }).join('<br>');
@@ -25,7 +25,7 @@ function renderWikiEnding(elId, Q) {
         '<tr><th colspan="2" style="font-size:1.2em;padding:6px;text-align:center">' + esc(title) + '</th></tr>' +
         '<tr><td colspan="2" style="text-align:center;padding:4px;font-style:italic">' + (red ? 'Suomen sosialistinen tasavalta' : 'Suomen tasavalta – Republiken Finland') + '</td></tr>' +
         ib('Capital', 'Helsinki') +
-        ib('Government', red ? 'Socialist parliamentary republic' : 'Semi-presidential republic') +
+        ib('Government', red ? 'Socialist parliamentary republic' : 'Semi-presidential republic') + ib('Last cabinet', esc(Q.cabinet_name || '—')) +
         ib('President', pres || '—') +
         ib('Legislature', 'Eduskunta (200 seats)') +
         ib('Civil war (1918)', res + (Q.civil_war ? '<br>c. ' + Math.round((Q.war_dead || 0)/1000)*1000 + ' dead' : '')) +
@@ -39,7 +39,7 @@ function renderWikiEnding(elId, Q) {
          : (Q.war_result == 'white' ? 'As in our own history, the country was torn apart by a civil war in 1918 that ended in a White victory. '
          : (red ? 'In a reversal of our own history, the Red Guards won the civil war of 1918, and the Social Democrats came to power. '
          : 'The civil war of 1918 ended not in victory for either side, but in an armistice under foreign mediation. '))) +
-        'By 1925 the Social Democratic Party held ' + (Q.sdp_seats || 0) + ' of the 200 seats in Parliament' + (Q.president ? ', and ' + esc(Q.president) + ' was President of the Republic.' : '.') + '</p>');
+        'By 1932 the ' + esc(Q.player_name) + ' held ' + (Q[Q.player + '_seats'] || 0) + ' seats and the Social Democratic Party ' + (Q.sdp_seats || 0) + ' of the 200 seats in Parliament' + (Q.president ? ', and ' + esc(Q.president) + ' was President of the Republic.' : '.') + '</p>');
     p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">Independence and the crisis of 1917–18</h2>');
     p.push('<p>When Parliament voted on independence, the Social Democrats ' + (Q.voted_for_declaration ? 'voted with the bourgeois parties for the Senate\'s declaration.' : 'put forward their own declaration, which was defeated 100 to 88.') +
         ' The winter brought hunger, unemployment and the growth of armed guards on both sides. ' +
@@ -54,7 +54,7 @@ function renderWikiEnding(elId, Q) {
             (Q.leaders_fled ? 'As the front collapsed, most of the Red leaders escaped to Soviet Russia. ' : '') +
             'Terror on both sides claimed thousands of lives' + (Q.red_terror >= 3 ? ', and Red terror in the countryside became a lasting part of White memory' : '') + '.</p>');
     }
-    p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">Politics, 1918–1925</h2>');
+    p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">Politics, 1918–1932</h2>');
     var pol = [];
     if (Q.war_result == 'white') { pol.push('After the war some 80,000 Reds were held in prison camps, where thousands died.'); }
     if (Q.monarchy_question == 2) { pol.push('In October 1918 Parliament elected Prince Friedrich Karl of Hesse as King of Finland; he renounced the throne after Germany\'s defeat.'); }
@@ -62,7 +62,11 @@ function renderWikiEnding(elId, Q) {
     if (Q.crofter_law) { pol.push('A redemption law allowed crofters to buy the land they farmed.'); }
     if (Q.bill_prisoners_passed) { pol.push('An amnesty released most of the Red prisoners.'); }
     if (Q.stp_exists) { pol.push('In 1920 the left wing of the labour movement broke away to form the Socialist Workers\' Party' + (Q.arrests_seen ? ', whose leaders were arrested in 1923' : '') + '.'); }
-    if (Q.sdp_in_government) { pol.push('The Social Democrats entered government.'); }
+    if (Q.crash_seen) { pol.push('The Great Depression hit Finland hard from 1929, and unemployment rose to about ' + (Q.unemployed_k || 0) + ' thousand.'); }
+    if (Q.lapua_incident_seen) { pol.push('From 1929 the anti-communist Lapua movement terrorized the left' + (Q.kidnappings_count ? ', carrying out kidnappings' : '') + (Q.stahlberg_kidnap_seen ? ', and even kidnapped former President Ståhlberg' : '') + '.'); }
+    if (Q.communist_laws) { pol.push('In 1930 the communist organizations were banned.'); }
+    if (Q.mantsala_result == 1) { pol.push('In February 1932 the Lapua movement rose in rebellion at Mäntsälä, but the rebellion collapsed after the President ordered the rebels home, and the movement was banned.'); }
+    if (Q.mantsala_result == 2) { pol.push('In February 1932 the Mäntsälä rebellion forced the government to resign; a cabinet acceptable to the far right took office.'); }
     p.push('<p>' + (pol.join(' ') || 'The young republic consolidated its institutions.') + '</p>');
     // elections table
     var eh = Q.election_history || [];
@@ -83,7 +87,7 @@ function renderWikiEnding(elId, Q) {
     }
     if (Q.muni) {
         p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">Municipal politics</h2><p>Municipal elections by universal suffrage were first held in December 1918. ' +
-            'By 1925 the socialists governed ' + (Q.towns_socialist || 0) + ' of the ten largest towns alone and ' + (Q.towns_coalition || 0) + ' in coalition. ' + esc(Q.gov_summary || '') + '</p>');
+            'By 1932 we governed ' + (Q.towns_socialist || 0) + ' of the ten largest towns alone and ' + (Q.towns_coalition || 0) + ' in coalition. ' + esc(Q.gov_summary || '') + '</p>');
     }
     p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">See also</h2><ul><li>Finnish Civil War</li><li>1919 Finnish parliamentary election</li><li>Social Democratic Party of Finland</li></ul>');
     el.innerHTML = '<div style="background:#fff;color:#202122;padding:14px 16px;border:1px solid #a2a9b1;font-family:sans-serif;line-height:1.5;max-width:760px;margin:0 auto">' +
@@ -98,11 +102,11 @@ renderWikiEnding('wiki_ending', Q);
 
 = The End of Part Two
 
-You have reached the end of the part of *Birth of a Republic* written so far. President [+ president +] has taken office for 1925-31.
+You have reached the end of *Birth of a Republic*. It is the spring of 1932, and [+ president +] is President of the Republic.
 
 The SDP holds [+ sdp_seats +] seats in Parliament. Internal dissent: [+ dissent_percent : dissent +].
 
-Still to come: the late 1920s, the Lapua movement, and the Mäntsälä rebellion.
+[? if mantsala_result = 1 : The Mäntsälä rebellion has failed, and the Lapua movement is banned. The republic has survived its greatest test since 1918. ?][? if mantsala_result = 2 : The Mäntsälä rebellion has forced a right-wing government on the country. Finnish democracy is in grave danger. ?][? if mantsala_result = 3 : The far right never grew strong enough to challenge the republic. ?]
 
 {!<div id="wiki_ending"></div>!}
 

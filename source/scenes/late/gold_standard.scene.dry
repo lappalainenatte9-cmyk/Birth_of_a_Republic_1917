@@ -1,0 +1,27 @@
+title: Off the Gold Standard
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/fundraising.png
+new-page: true
+subtitle: Autumn 1931
+tags: event
+view-if: phase = 4 and ym >= 1931*12 + 10 and gold_seen = 0
+on-arrival: gold_seen = 1
+max-visits: 1
+
+= Off the Gold Standard
+
+Britain abandons the gold standard, and the Finnish markka comes under pressure. The Bank of Finland can defend the currency with high interest rates, or let it fall.
+
+- @leave: Let the markka float.
+- @defend: Defend the markka.
+
+@leave
+on-arrival: {! Q.left_gold = Q.ym; Q.ig_industry += 5; Q.ig_farmers += 4; Q.ig_middle -= 2; !}
+
+The markka falls - and exporters, sawmills and farmers start to recover.
+
+@defend
+view-if: in_cabinet = 1
+on-arrival: {! Q.left_gold = Q.ym + 8; Q.ig_middle += 3; Q.ig_industry -= 4; Q.ig_labour -= 3; !}
+
+The currency holds, for a while. The slump deepens.
+

@@ -1,0 +1,26 @@
+title: A Press War
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/party_press.png
+new-page: true
+subtitle: Politics as usual
+tags: event
+view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 3 and in_cabinet = 0
+on-arrival: dyn_cooldown = 2
+max-visits: 30
+
+= A Press War
+
+A rival newspaper runs a series of attacks on our party.
+
+- @respond: Hit back in our own papers.
+- @ignore: Ignore it.
+
+@respond
+on-arrival: {! Q.resources -= 1; Q["middle_" + Q.player] += 2; Q["workers_" + Q.player] += 1; !}
+
+Our papers answer in kind.
+
+@ignore
+on-arrival: {! Q["middle_" + Q.player] *= 0.98; !}
+
+The attacks go unanswered.
+

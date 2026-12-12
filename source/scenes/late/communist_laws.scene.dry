@@ -1,0 +1,26 @@
+title: The Communist Laws
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_order_authority.png
+new-page: true
+subtitle: Summer 1930
+tags: event
+view-if: phase = 4 and war_result != "red" and stp_exists = 1 and ym >= 1930*12 + 7 and communist_laws_seen = 0
+on-arrival: communist_laws_seen = 1
+max-visits: 1
+
+= The Communist Laws
+
+The government proposes laws to ban communist organizations and their press. As constitutional laws, they need a two-thirds majority - which the bourgeois parties do not have without Social Democratic votes.
+
+- @yes: Vote for the laws.
+- @no: Vote against: the law must apply to all.
+
+@yes
+on-arrival: communist_laws_vote = 1; lapua -= 4; dem_resolve -= 2
+
+We vote yes.
+
+@no
+on-arrival: communist_laws_vote = 2; dem_resolve += 4; lapua += 4
+
+We vote no.
+

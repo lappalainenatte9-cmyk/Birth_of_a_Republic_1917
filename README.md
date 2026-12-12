@@ -4,7 +4,7 @@ A mod of [Social Democracy: An Alternate History](https://red-autumn.itch.io/soc
 
 ## Status
 
-Playable as the **SDP** (from December 1917), the **National Progressive Party** or the **National Coalition Party** (both from December 1918, after a White victory) until the presidential election of January 1925. Each party has its own factions, advisors, party cards and bills.
+Playable as the **SDP** (from December 1917), the **National Progressive Party** or the **National Coalition Party** (both from December 1918, after a White victory) until the Mäntsälä rebellion of February 1932. Each party has its own factions, advisors, party cards and bills.
 
 Also: a Government tab (historical cabinets 1917-1925, coalition talks, cabinet stability, a Government Affairs deck), four interest groups (farmers, industry, labour, middle classes), party congresses that decide the leading wing, and animated seat diagrams for Parliament, the 300 presidential electors, town councils and congress delegates.
 
@@ -13,6 +13,7 @@ The SDP campaign:
 - **Crisis (December 1917 - January 1918):** weekly turns. Party affairs and Parliament decks; avoid the civil war, or prepare for it.
 - **Civil war (February - May 1918):** weekly turns. A separate Civil War deck and an interactive war map (General Staff card): click a district to attack or reinforce. White victory, Red victory or armistice.
 - **Politics (1918 - 1919):** two turns a month. Prison camps or reconstruction, the monarchy question, the parties reorganize, the March 1919 election.
+- **The 1920s and the Depression (1925 - 1932):** historical cabinets to Sunila II, elections in 1927, 1929 and 1930, the 1931 presidential election, the Great Depression (a simple economy model), the Lapua movement, the communist laws, and the Mäntsälä rebellion as the finale. Recurring government and opposition events (strikes, scandals, budget holes, ultimatums, no-confidence motions, interpellations...) keep something happening every few months.
 - **The republic (1919 - 1925):** monthly turns (or skip three months). The 1919 constitution, the first President elected by Parliament, the Left split of 1920, elections every three years (or earlier if Parliament is dissolved), the 1925 electoral college.
 
 Municipal elections: first in December 1918, then every year (a third of each council renewed); socialist town councils give the party resources. Shown on a map with the ten largest towns and the rural councils.

@@ -1,0 +1,50 @@
+title: The Mäntsälä Rebellion
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_red_lantern.png
+new-page: true
+subtitle: February 1932
+tags: event
+view-if: phase = 4 and ym >= 1932*12 + 2 and mantsala_seen = 0
+on-arrival: {! Q.mantsala_seen = 1; Q.mantsala_score = Q.lapua - (Q.dem_resolve || 0)*0.4 + (Q.president_party == 'sp' ? -10 : 5) + (Q.economy < Q.econ_trend - 15 ? 10 : 0); if (Q.lapua_banned || Q.war_result == 'red' || Q.lapua < 20) { Q.mantsala_result = 3; } !}
+max-visits: 1
+
+= The Mäntsälä Rebellion
+
+[? if mantsala_result = 3 : The far right never became strong enough to threaten the republic. In February 1932 the country is poor, tired and anxious - but its democracy is not under armed attack. ?][? if mantsala_result != 3 : At Mäntsälä, north of Helsinki, armed Lapua men and Civil Guards gather and refuse to disperse. They demand the resignation of the government and an end to 'Marxism' in Finland. Civil Guards from across the country begin to move. The President must decide; so must every party. ?]
+
+- @end_quiet: Continue...
+- @defend: Stand with the constitution and the President.
+- @workers: Mobilize the workers to defend the republic.
+- @rebels: Back the rebels' demand for a new government.
+
+@end_quiet
+view-if: mantsala_result = 3
+on-arrival: finale_done = 1
+
+The republic endures.
+
+@defend
+go-to: outcome
+view-if: mantsala_result != 3
+on-arrival: {! Q.dem_resolve += 10; Q.mantsala_score -= 15; !}
+
+We declare that the rebellion must be put down.
+
+@workers
+go-to: outcome
+view-if: mantsala_result != 3 and player = "sdp"
+on-arrival: {! Q.dem_resolve += 6; Q.mantsala_score -= 8; Q.tension += 10; !}
+
+Workers gather in the towns, ready to resist. The risk of civil war is real.
+
+@rebels
+go-to: outcome
+view-if: mantsala_result != 3 and player = "sp"
+on-arrival: {! Q.mantsala_score += 25; Q.sdp_relation -= 20; Q.nationalists_dissent -= 15; !}
+
+We call on the government to resign.
+
+
+@outcome
+on-arrival: {! Q.mantsala_result = Q.mantsala_score >= 55 ? 2 : 1; if (Q.mantsala_result == 1) { Q.lapua_banned = 1; Q.lapua = 0; } Q.finale_done = 1; !}
+
+[? if mantsala_result = 1 : President [+ president +] goes on the radio and orders the rebels home. The Civil Guards obey their commanders, not the rebels. Within a week the rebellion collapses, its leaders are arrested and the Lapua movement is banned. ?][? if mantsala_result = 2 : The President yields. The government resigns, and a cabinet acceptable to the rebels takes office. The republic survives in name, but its democracy has been broken. ?]

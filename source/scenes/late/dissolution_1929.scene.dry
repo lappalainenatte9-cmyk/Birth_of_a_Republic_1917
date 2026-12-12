@@ -1,0 +1,20 @@
+title: Parliament Dissolved
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/parliamentary_tactics.png
+new-page: true
+subtitle: Spring 1929
+tags: event
+view-if: phase = 4 and ym >= 1929*12 + 4 and dissolution_1929_seen = 0 and next_election_ym > 1929*12 + 7
+on-arrival: dissolution_1929_seen = 1
+max-visits: 1
+
+= Parliament Dissolved
+
+Unhappy with the parliamentary deadlock, the President dissolves Parliament. New elections are called for July 1929.
+
+- @ok: To the campaign.
+
+@ok
+on-arrival: next_election_ym = 1929*12 + 7
+
+The parties prepare for an early election.
+

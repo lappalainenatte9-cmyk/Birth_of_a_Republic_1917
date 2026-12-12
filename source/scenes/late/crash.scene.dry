@@ -1,0 +1,35 @@
+title: The Great Crash
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_hunger.png
+new-page: true
+subtitle: Autumn 1929
+tags: event
+view-if: phase = 4 and ym >= 1929*12 + 10 and crash_seen = 0
+on-arrival: crash_seen = 1
+max-visits: 1
+
+= The Great Crash
+
+The New York stock market collapses. Within months, credit dries up across Europe, export markets close and unemployment soars. Finland, which lives from exports, is hit hard.
+
+- @austerity: Balance the budget: cut spending.
+- @relief: Relief works for the unemployed.
+- @opp: Demand action from the government.
+
+@austerity
+view-if: in_cabinet = 1
+on-arrival: econ_policy -= 2; ig_industry += 3; ig_labour -= 5
+
+Spending is cut. The deficit shrinks; unemployment grows.
+
+@relief
+view-if: in_cabinet = 1
+on-arrival: econ_policy += 2; ig_labour += 5; ig_industry -= 2; resources -= 1
+
+Public works employ thousands.
+
+@opp
+view-if: in_cabinet = 0
+on-arrival: ig_labour += 2
+
+We call for action. The government hesitates.
+

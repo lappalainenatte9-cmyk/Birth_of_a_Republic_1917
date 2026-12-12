@@ -1,0 +1,32 @@
+title: A Hole in the Budget
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/fundraising.png
+new-page: true
+subtitle: Politics as usual
+tags: event
+view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 2 and in_cabinet = 1
+on-arrival: dyn_cooldown = 2
+max-visits: 30
+
+= A Hole in the Budget
+
+Tax revenues are lower than expected. The finance minister wants a decision.
+
+- @taxes: Raise taxes.
+- @cuts: Cut spending.
+- @borrow: Borrow abroad.
+
+@taxes
+on-arrival: ig_industry -= 4; ig_middle -= 3; cabinet_stability -= 2
+
+Taxes go up.
+
+@cuts
+on-arrival: ig_labour -= 4; ig_farmers -= 3; cabinet_stability -= 2
+
+Spending is cut.
+
+@borrow
+on-arrival: econ_policy += 1; ig_industry += 1
+
+A loan is raised in London.
+

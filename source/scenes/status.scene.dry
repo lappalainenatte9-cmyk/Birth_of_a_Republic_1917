@@ -42,6 +42,10 @@ Internal dissent: [+ dissent_percent : dissent +] ([+ dissent_percent +]%)
 
 [? if war_active = 1 : **The war:** balance [+ war_balance_display +] (0 = White victory, 100 = Red victory). About [+ war_dead_display +] dead so far. Mediation: [+ mediation_progress : progress +]. ?]
 
+[? if phase = 4 : **Economy:** [+ economy_display +] (trend [+ econ_trend_display +]). Unemployed: about [+ unemployed_k +] thousand. ?]
+
+[? if lapua_display > 0 : **Lapua movement:** strength [+ lapua_display +]/100. ?]
+
 = The Crisis
 
 Civil war tension: **[+ tension_display +]/100** - the country is [+ tension : tension +].

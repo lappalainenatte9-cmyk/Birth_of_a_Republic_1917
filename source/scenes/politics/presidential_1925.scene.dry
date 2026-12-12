@@ -1,11 +1,11 @@
 title: The Presidential Electors
 face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_independence.png
 new-page: true
-subtitle: January 1925
+subtitle: January [+ year +]
 tags: event
-view-if: phase = 4 and ym >= next_presidential_ym and next_presidential_ym > 0 and pres_1925_seen = 0
-on-arrival: pres_1925_seen = 1; pres_mode = "college"; resources += 1
-max-visits: 1
+view-if: phase = 4 and ym >= next_presidential_ym and next_presidential_ym > 0 and pres_pending = 0
+on-arrival: pres_1925_seen = 1; pres_pending = 1; pres_mode = "college"; resources += 1
+max-visits: 5
 
 = The Presidential Electors
 

@@ -69,7 +69,7 @@ var finnishElectionModel = function(Q, seatScale) {
         var sh = {}, sum = 0;
         for (var p of parties) {
             var v = 0;
-            for (var i = 0; i < classes.length; i++) { v += d.mix[i]*norm[classes[i]][p]; }
+            for (var i = 0; i < classes.length; i++) { v += d.mix[i]*((Q.turnout && Q.turnout[classes[i]]) || 1)*norm[classes[i]][p]; }
             v *= (d.mod[p] || 1);
             sh[p] = v; sum += v;
         }
@@ -277,6 +277,40 @@ clamp('mediation_progress', 0, 10);
 Q.war_balance_display = Math.round(Q.war_balance);
 Q.war_dead_display = Math.round(Q.war_dead/100)*100;
 Q.ym = Q.year*12 + Q.month;
+// ---------------- economy and the far right (1919-1932) ----------------
+if (Q.town_tick && Q.phase >= 4) {
+    var ym = Q.ym;
+    var trend = 100 + Math.max(0, (ym - (1919*12 + 6)))/12*1.5;
+    var target = trend;
+    if (ym >= 1928*12 + 6) { target -= Math.min(6, (ym - (1928*12 + 6))*0.4); }
+    if (ym >= 1929*12 + 10) { target -= Math.min(22, (ym - (1929*12 + 10))*1.1); }
+    if (Q.left_gold && ym >= Q.left_gold) { target += Math.min(20, (ym - Q.left_gold)*1.2); }
+    target += Q.econ_policy || 0;
+    Q.economy += (target - Q.economy)*0.25;
+    Q.econ_trend = trend;
+    Q.unemployed_k = Math.round(30 + Math.max(0, trend - Q.economy)*4);
+    var slump = Math.max(0, trend - Q.economy);
+    if (slump > 5) {
+        Q.ig_labour -= 0.3; Q.ig_farmers -= 0.3;
+        if (Q.in_cabinet) { Q.cabinet_stability -= 0.5; for (var c of ['workers', 'farmers', 'middle']) { Q[c + '_' + Q.player] *= 0.997; } }
+        if (Q.parties.indexOf('stp') >= 0) { Q.workers_stp *= 1.004; }
+    }
+    // campaign gains wear off slowly (voter fatigue), so support has to be maintained
+    for (var c of Q.classes) { Q[c + '_' + Q.player] *= 0.996; }
+    // the anti-communist swing of 1929-30
+    if (Q.lapua > 20) { for (var c of Q.classes) { Q[c + '_sp'] *= 1.006; Q[c + '_ml'] *= 1.004; Q[c + '_sdp'] *= 0.997; } Q.turnout = Q.turnout || {}; for (var c of ['farmers', 'middle', 'swedes']) { Q.turnout[c] = Math.min(1.25, (Q.turnout[c] || 1)*1.004); } }
+    // the Lapua movement grows with the slump and with fear of communism
+    if (ym >= 1929*12 + 12 && !Q.lapua_banned && Q.war_result != 'red') {
+        var lg = 0.6 + slump/12;
+        if (Q.parties.indexOf('stp') >= 0) { lg += 0.4; }
+        if (Q.communist_laws) { lg -= 0.8; }
+        if (Q.president_party == 'sp') { lg -= 0.3; }
+        Q.lapua = Math.max(0, Math.min(100, Q.lapua + lg - (Q.dem_resolve || 0)*0.05));
+    }
+}
+Q.economy_display = Math.round(Q.economy || 100);
+Q.econ_trend_display = Math.round(Q.econ_trend || 100);
+Q.lapua_display = Math.round(Q.lapua || 0);
 var CAB_HIST = [
   {ym: 1917*12+11, name: 'Svinhufvud Senate', pm: 'P. E. Svinhufvud', pm_party: 'sp', parties: ['sp', 'nsp', 'ml', 'rkp']},
   {ym: 1918*12+5, name: 'Paasikivi I', pm: 'J. K. Paasikivi', pm_party: 'sp', parties: ['sp', 'nsp', 'ml', 'rkp']},
@@ -289,7 +323,14 @@ var CAB_HIST = [
   {ym: 1922*12+11, name: 'Kallio I', pm: 'Kyösti Kallio', pm_party: 'ml', parties: ['ml', 'nsp', 'sp']},
   {ym: 1924*12+1, name: 'Cajander II', pm: 'A. K. Cajander', pm_party: '', parties: [], caretaker: 1},
   {ym: 1924*12+5, name: 'Ingman II', pm: 'Lauri Ingman', pm_party: 'sp', parties: ['sp', 'ml', 'rkp', 'nsp']},
-  {ym: 1925*12+3, name: 'Tulenheimo', pm: 'Antti Tulenheimo', pm_party: 'sp', parties: ['sp', 'ml']}
+  {ym: 1925*12+3, name: 'Tulenheimo', pm: 'Antti Tulenheimo', pm_party: 'sp', parties: ['sp', 'ml']},
+  {ym: 1925*12+12, name: 'Kallio II', pm: 'Kyösti Kallio', pm_party: 'ml', parties: ['ml', 'sp']},
+  {ym: 1926*12+12, name: 'Tanner I', pm: 'Väinö Tanner', pm_party: 'sdp', parties: ['sdp']},
+  {ym: 1927*12+12, name: 'Sunila I', pm: 'J. E. Sunila', pm_party: 'ml', parties: ['ml']},
+  {ym: 1928*12+12, name: 'Mantere', pm: 'Oskari Mantere', pm_party: 'nsp', parties: ['nsp', 'sp']},
+  {ym: 1929*12+8, name: 'Kallio III', pm: 'Kyösti Kallio', pm_party: 'ml', parties: ['ml', 'nsp']},
+  {ym: 1930*12+7, name: 'Svinhufvud II', pm: 'P. E. Svinhufvud', pm_party: 'sp', parties: ['sp', 'ml', 'rkp', 'nsp']},
+  {ym: 1931*12+3, name: 'Sunila II', pm: 'J. E. Sunila', pm_party: 'ml', parties: ['ml', 'sp', 'nsp', 'rkp']}
 ];
 var PM_NAMES = {sdp: 'Tanner', nsp: 'Vennola', sp: 'Ingman', ml: 'Kallio', rkp: 'von Born', stp: 'Sirola'};
 var cabSeats = function(ps) { var n = 0; for (var p of ps) { n += (p == 'sdp' ? (Q.sdp_active_seats !== undefined ? Q.sdp_active_seats : Q.sdp_seats) : (Q[p + '_seats'] || 0)); } return n; };
@@ -387,6 +428,12 @@ Q.red_guard_display = Math.round(Q.red_guard_strength);
 Q.white_guard_display = Math.round(Q.white_guard_strength);
 Q.russian_display = Math.round(Q.russian_troops);
 
+if (Q.town_tick) {
+    if (Q.dyn_cooldown > 0) { Q.dyn_cooldown -= 1; }
+    Q.dyn_roll = Math.random();
+    Q.dyn_pick = Math.floor(Math.random()*1000);
+    Q.dyn_slot = Q.dyn_pick % 8;
+}
 Q.has_event = 0;
 // check if there are any cards in #event, and then go to main if not.
 var scene = this.game.scenes['post_event.events_choice'];

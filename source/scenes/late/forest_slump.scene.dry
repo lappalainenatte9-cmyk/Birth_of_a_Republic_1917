@@ -1,0 +1,20 @@
+title: The Timber Slump
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/fundraising.png
+new-page: true
+subtitle: Summer 1928
+tags: event
+view-if: phase = 4 and ym >= 1928*12 + 6 and forest_seen = 0
+on-arrival: forest_seen = 1
+max-visits: 1
+
+= The Timber Slump
+
+Prices for sawn timber and pulp, Finland's main exports, begin to fall. Sawmills lay off workers along the coast, and farmers who sell timber from their forests feel the pinch.
+
+- @note: We must prepare for harder times.
+
+@note
+on-arrival: ig_farmers -= 2
+
+The economic boom of the 1920s is over.
+

@@ -61,7 +61,7 @@ var finnishElectionModel = function(Q, seatScale) {
         var sh = {}, sum = 0;
         for (var p of parties) {
             var v = 0;
-            for (var i = 0; i < classes.length; i++) { v += d.mix[i]*norm[classes[i]][p]; }
+            for (var i = 0; i < classes.length; i++) { v += d.mix[i]*((Q.turnout && Q.turnout[classes[i]]) || 1)*norm[classes[i]][p]; }
             v *= (d.mod[p] || 1);
             sh[p] = v; sum += v;
         }
@@ -78,12 +78,16 @@ var finnishElectionModel = function(Q, seatScale) {
 
 // Q.pres_mode is 'parliament' (1919) or 'college' (300 electors, 1925 onwards)
 var cands = {};
-if (Q.year == 1919) {
-    cands = {nsp: 'K. J. Ståhlberg', sp: 'C. G. E. Mannerheim', sdp: 'Väinö Tanner'};
+if (Q.pres_mode == 'parliament') {
+    cands = {nsp: 'K. J. Ståhlberg', sp: 'C. G. E. Mannerheim'};
+    if (Q.player == 'sdp') { cands.sdp = 'Väinö Tanner'; }
     if (Q.war_result == 'red') { cands = {sdp: 'Otto Wille Kuusinen', nsp: 'K. J. Ståhlberg', ml: 'Santeri Alkio'}; }
+} else if (Q.year < 1931) {
+    // Ståhlberg did not seek a second term in 1925
+    cands = {sdp: 'Väinö Tanner', ml: 'Lauri Kristian Relander', nsp: 'Risto Ryti', sp: 'Hugo Suolahti', rkp: 'Söderholm'};
+    if (Q.parties.indexOf('stp') >= 0) { cands.stp = 'Väisänen'; }
 } else {
-    cands = {sdp: 'Väinö Tanner', ml: 'Lauri Kristian Relander', nsp: 'K. J. Ståhlberg', sp: 'Hugo Suolahti', rkp: "Swedish People's Party candidate"};
-    if (Q.parties.indexOf('stp') >= 0) { cands.stp = "Workers' candidate"; }
+    cands = {sdp: 'Väinö Tanner', ml: 'Kyösti Kallio', nsp: 'K. J. Ståhlberg', sp: 'P. E. Svinhufvud'};
 }
 Q.pres_cands = cands;
 var electors = {};
@@ -289,6 +293,7 @@ if (winner == 'sp' || winner == 'rkp') { Q.tension += 5; }
 Q.next_presidential_ym = (Q.year + 6)*12 + 1;
 Q.pres_mode_last = Q.pres_mode;
 Q.pres_done_year = Q.year;
+Q.pres_pending = 0;
 Q.president_history = Q.president_history || [];
 Q.president_history.push({year: Q.year, name: Q.president, party: winner, mode: Q.pres_mode, ballots: Q.pres_text});
 !}
