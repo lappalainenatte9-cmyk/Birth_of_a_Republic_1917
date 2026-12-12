@@ -5,6 +5,16 @@ Birth of a Republic phase 1:
 - Status, Defense, Polls and Library screens rewritten for Finland.
 - German content moved to weimar_legacy/ (not built).
 
+Sandbox update:
+
+- Party Headquarters: choose the party chairman, a three-plank programme (16 planks), expand the party newspaper, run membership drives.
+- Cabinet Office (when in government): portfolio talks for the ten ministries, and 30 ministerial initiatives.
+- Drafting Office: write any of 16 bills, count votes, buy support with concessions, and put them to Parliament.
+- Rival parties act on their own: campaigns, laws, press attacks, overtures, and offers of electoral pacts.
+- Voters move: parties drift towards their historical results unless someone changes it, public mood shifts, and governing parties pay for slumps.
+- Polls tab restored, with projected seats, a poll trend chart and support by group.
+- Images are embedded in the mod file; charts wait for the page to be ready; party names in black for readability.
+
 Town halls and party fixes:
 
 - Playing as the Progressives or the National Coalition no longer runs SDP logic: the election campaign, presidential bargaining, municipal campaigning and the start screen now use the player's own party.

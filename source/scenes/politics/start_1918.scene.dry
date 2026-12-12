@@ -27,7 +27,7 @@ for (var f of ['independence_vote_seen', 'soviet_recognition_seen', 'order_autho
 Q.skp_founded = 1;
 // no SDP advisors
 for (var a of ['manner', 'kuusinen', 'tanner', 'tokoi']) { Q[a + '_advisor'] = 0; }
-Q.resources = 3; Q.dues = 2; Q.tension = 30; Q.food_supply = 45;
+Q.resources = Q.difficulty < 0 ? 5 : (Q.difficulty > 0 ? 1 : 3); Q.dues = Q.difficulty < 0 ? 3 : (Q.difficulty > 0 ? 1 : 2); Q.tension = 30; Q.food_supply = 45;
 if (Q.player == 'nsp') {
     Q.factions = ['republicans', 'social_liberals', 'business_liberals', 'rural_progressives'];
     Q.republicans_strength = 35; Q.republicans_dissent = 5;

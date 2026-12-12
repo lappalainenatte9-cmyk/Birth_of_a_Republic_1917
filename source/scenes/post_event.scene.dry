@@ -277,6 +277,106 @@ clamp('mediation_progress', 0, 10);
 Q.war_balance_display = Math.round(Q.war_balance);
 Q.war_dead_display = Math.round(Q.war_dead/100)*100;
 Q.ym = Q.year*12 + Q.month;
+// BEGIN SANDBOX
+
+var SB_PN = {sdp: 'Social Democrats', ml: 'Agrarians', nsp: 'Progressives', sp: 'National Coalition', rkp: "Swedish People's Party", stp: 'Socialist Workers', kp: "People's Party"};
+var sbCabParts = function(Q) { return (Q.cabinet && Q.cabinet.parties) ? Q.cabinet.parties : []; };
+var sbSeats = function(Q, p) { return (p == 'sdp' && Q.sdp_active_seats !== undefined && Q.phase < 4) ? Q.sdp_active_seats : (Q[p + '_seats'] || 0); };
+var SB_CHAIRS = {"sdp": {"tanner": {"name": "V\u00e4in\u00f6 Tanner", "desc": "A moderate and a cooperative-movement man. Opens doors to the Progressives and Agrarians.", "fx": {"cls": {"middle": 0.002, "workers": 0.001}, "rel": {"nsp": 0.15, "ml": 0.1}, "dis": {"revolutionary": 0.1, "moderate": -0.2}}}, "harvala": {"name": "Kaarlo Harvala", "desc": "A tireless organiser. Steady growth among workers and the landless.", "fx": {"cls": {"workers": 0.003, "landless": 0.002}, "dis": {"center": -0.2}}}, "paasivuori": {"name": "Matti Paasivuori", "desc": "A trade unionist. The unions trust him; the bourgeois parties less so.", "fx": {"cls": {"workers": 0.002}, "ig": {"labour": 0.2}, "rel": {"stp": 0.1}, "dis": {"unions": -0.3}}}}, "nsp": {"ryti": {"name": "Risto Ryti", "desc": "A brilliant financier. Business and the professions listen to him.", "fx": {"cls": {"middle": 0.003}, "ig": {"industry": 0.2}, "dis": {"business_liberals": -0.3}}}, "erkko": {"name": "Eero Erkko", "desc": "The newspaper publisher. Our campaigns reach every reading household.", "fx": {"cls": {"middle": 0.0015, "farmers": 0.0015, "workers": 0.001}, "dis": {"social_liberals": -0.2}}}, "vennola": {"name": "Juho Vennola", "desc": "A rural progressive. Strong among farmers and close to the Agrarians.", "fx": {"cls": {"farmers": 0.003}, "rel": {"ml": 0.15}, "dis": {"rural_progressives": -0.3}}}}, "sp": {"ingman": {"name": "Lauri Ingman", "desc": "A churchman and coalition builder. Keeps the party in the centre-right mainstream.", "fx": {"cls": {"middle": 0.002}, "rel": {"nsp": 0.12, "rkp": 0.12}, "dis": {"moderates": -0.3}}}, "suolahti": {"name": "Hugo Suolahti", "desc": "A Finnish nationalist scholar. Popular with Finnish-speaking farmers and townsfolk.", "fx": {"cls": {"farmers": 0.002, "middle": 0.0015}, "rel": {"rkp": -0.1}, "dis": {"nationalists": -0.3}}}, "virkkunen": {"name": "Paavo Virkkunen", "desc": "A fiery pastor close to the civil guards. Rouses the countryside, alarms the left.", "fx": {"cls": {"farmers": 0.003}, "ig": {"farmers": 0.15}, "rel": {"sdp": -0.15}, "dis": {"legitimists": -0.2, "nationalists": -0.2}, "lapua": 0.02}}}};
+var SB_PLANKS = {"eight_hours": {"title": "The eight-hour day and labour protection", "cls": {"workers": 1}, "ig": {"labour": 1, "industry": -1}, "rel": {"sp": -1}, "like": ["unions", "moderate", "social_liberals"], "dislike": ["business_liberals"]}, "social_insurance": {"title": "Social insurance and old-age pensions", "cls": {"workers": 1, "middle": 0.5}, "ig": {"labour": 1, "middle": 0.5, "industry": -0.5}, "rel": {}, "like": ["moderate", "center", "social_liberals", "moderates"], "dislike": ["industrialists", "business_liberals"]}, "land_reform": {"title": "Land for the crofters and the landless", "cls": {"landless": 1.5, "farmers": 0.3}, "ig": {"farmers": 0.5}, "rel": {"ml": 1, "rkp": -1}, "like": ["center", "rural_progressives"], "dislike": []}, "amnesty": {"title": "Amnesty for the Reds of 1918", "cls": {"workers": 1, "landless": 0.8, "middle": -0.4}, "ig": {"labour": 0.5}, "rel": {"sdp": 1, "sp": -1}, "like": ["revolutionary", "center", "republicans", "social_liberals"], "dislike": []}, "socialisation": {"title": "Socialisation of the key industries", "cls": {"workers": 1, "middle": -0.8}, "ig": {"industry": -1.5}, "rel": {"stp": 1, "nsp": -1}, "like": ["revolutionary"], "dislike": ["moderate"]}, "cooperatives": {"title": "Cooperatives and municipal enterprise", "cls": {"workers": 0.6, "landless": 0.6, "farmers": 0.3}, "ig": {"labour": 0.5}, "rel": {"ml": 0.5}, "like": ["moderate", "center", "rural_progressives"], "dislike": []}, "republic": {"title": "Defend the republic and the rule of law", "cls": {"middle": 0.8}, "ig": {"middle": 0.5}, "rel": {"nsp": 0.5}, "like": ["republicans", "moderate", "moderates"], "dislike": ["legitimists", "revolutionary"]}, "free_trade": {"title": "Free trade and cheap bread", "cls": {"workers": 0.8, "middle": 0.4, "farmers": -0.6}, "ig": {"labour": 0.5, "farmers": -1}, "rel": {"ml": -1}, "like": ["business_liberals", "unions"], "dislike": ["rural_progressives"]}, "tariffs": {"title": "Protective tariffs for farm and factory", "cls": {"farmers": 1, "workers": -0.4}, "ig": {"farmers": 1, "industry": 0.5, "labour": -0.5}, "rel": {"ml": 1, "sdp": -0.5}, "like": ["industrialists", "rural_progressives", "nationalists"], "dislike": ["business_liberals"]}, "low_taxes": {"title": "Low taxes and a balanced budget", "cls": {"middle": 1, "swedes": 0.3}, "ig": {"industry": 1, "middle": 0.5, "labour": -0.5}, "rel": {"rkp": 0.5}, "like": ["industrialists", "business_liberals", "moderates"], "dislike": ["social_liberals"]}, "defence": {"title": "A strong army and the civil guards", "cls": {"farmers": 0.8, "middle": 0.5}, "ig": {"farmers": 0.5}, "rel": {"sdp": -1}, "like": ["nationalists", "legitimists"], "dislike": ["social_liberals"]}, "anticommunism": {"title": "Stamp out communism", "cls": {"middle": 0.8, "farmers": 0.8}, "ig": {"industry": 0.5}, "rel": {"sdp": -0.5, "stp": -2}, "like": ["nationalists", "legitimists", "industrialists"], "dislike": ["republicans", "social_liberals"]}, "finnish": {"title": "A Finnish-language university and civil service", "cls": {"farmers": 0.8, "middle": 0.5, "swedes": -1}, "ig": {}, "rel": {"rkp": -1.5}, "like": ["nationalists", "rural_progressives"], "dislike": ["moderates"]}, "church": {"title": "Church, home and Christian schools", "cls": {"farmers": 0.8, "middle": 0.3, "workers": -0.3}, "ig": {"farmers": 0.3}, "rel": {"sdp": -0.5}, "like": ["legitimists", "moderates"], "dislike": []}, "prohibition": {"title": "Enforce prohibition", "cls": {"farmers": 0.5, "workers": 0.3, "swedes": -0.5}, "ig": {"middle": -0.3}, "rel": {"ml": 0.5}, "like": ["rural_progressives", "center"], "dislike": ["business_liberals"]}, "repeal": {"title": "Repeal prohibition", "cls": {"middle": 0.6, "swedes": 0.8, "farmers": -0.4}, "ig": {"middle": 0.5, "industry": 0.3}, "rel": {"rkp": 1, "ml": -1}, "like": ["business_liberals", "industrialists", "moderate"], "dislike": ["rural_progressives"]}};
+
+if (!Q.sb_init && Q.player) {
+    Q.sb_init = 1;
+    var dflt = {sdp: 'tanner', nsp: 'ryti', sp: 'ingman'};
+    Q.sb_chair = dflt[Q.player] || 'tanner';
+    Q.sb_planks = ({"sdp": ["eight_hours", "land_reform", "amnesty"], "nsp": ["republic", "social_insurance", "prohibition"], "sp": ["defence", "low_taxes", "anticommunism"]})[Q.player] || [];
+    Q.sb_paper = 1; Q.sb_members = Q.player == 'sdp' ? 30 : (Q.player == 'nsp' ? 12 : 25);
+    Q.sb_chair_next_ym = 0; Q.sb_plank_next_ym = 0; Q.sb_recruit_next_ym = 0; Q.sb_draft_next_ym = 0;
+    Q.sb_min_next = {}; Q.sb_laws = []; Q.sb_ministries = {}; Q.sb_alloc_for = '';
+    Q.rival_log = []; Q.rival_done = {}; Q.rival_offer_on = 0; Q.pact_party = '';
+}
+var SB_AIBILLS = {ml: [{id: 'lex_kallio', text: "The Agrarians push through a land-purchase law for the landless.", fx: function() { Q.ig_farmers += 3; Q.landless_ml *= 1.04; }}, {id: 'ml_tariff', text: "The Agrarians win a higher duty on imported butter and grain.", fx: function() { Q.ig_farmers += 3; Q.ig_labour -= 2; }}], sdp: [{id: 'sdp_hours', text: "The Social Democrats win better enforcement of the eight-hour day.", fx: function() { Q.ig_labour += 3; Q.workers_sdp *= 1.03; }}, {id: 'sdp_relief', text: "The Social Democrats force a vote on unemployment relief.", fx: function() { Q.ig_labour += 2; Q.workers_sdp *= 1.02; }}], sp: [{id: 'sp_defence', text: "The National Coalition wins a bigger defence budget.", fx: function() { Q.ig_farmers += 2; Q.sdp_relation -= 1; }}, {id: 'sp_tax', text: "The National Coalition wins a cut in business taxes.", fx: function() { Q.ig_industry += 3; Q.ig_labour -= 1; }}], nsp: [{id: 'nsp_schools', text: "The Progressives push through a compulsory schooling law.", fx: function() { Q.ig_middle += 2; }}, {id: 'nsp_courts', text: "The Progressives reform the administrative courts.", fx: function() { Q.ig_middle += 1; }}], rkp: [{id: 'rkp_lang', text: "The Swedish People's Party secures Swedish-language rights in the bilingual towns.", fx: function() { Q.swedes_rkp *= 1.03; }}], stp: [{id: 'stp_strike', text: "The Socialist Workers call a strike wave in the sawmills.", fx: function() { Q.ig_industry -= 2; Q.workers_stp *= 1.03; Q.tension += 2; }}]};
+
+var SB_CORE = {"sdp": ["workers", "landless"], "ml": ["farmers", "landless"], "sp": ["middle", "farmers"], "nsp": ["middle"], "rkp": ["swedes"], "stp": ["workers"]};
+if (Q.town_tick && typeof proj !== 'undefined') {
+    Q.poll_hist = Q.poll_hist || [];
+    var pv = {}; for (var party of Q.parties) { pv[party] = Math.round(1000*proj.votes[party])/10; }
+    Q.poll_hist.push({ym: Q.year*12 + Q.month, v: pv});
+    if (Q.poll_hist.length > 36) { Q.poll_hist = Q.poll_hist.slice(-36); }
+}
+var clampQ = function(k, lo, hi) { if (Q[k] !== undefined) { Q[k] = Math.max(lo, Math.min(hi, Q[k])); } };
+if (Q.town_tick && Q.phase >= 3 && !Q.war_active && Q.sb_init) {
+    var P = Q.player;
+    // chairman
+    var chf = ((SB_CHAIRS[P] || {})[Q.sb_chair] || {}).fx || {};
+    for (var c in chf.cls || {}) { Q[c + '_' + P] *= 1 + chf.cls[c]; }
+    for (var g in chf.ig || {}) { Q['ig_' + g] += chf.ig[g]; }
+    for (var r in chf.rel || {}) { if (Q[r + '_relation'] !== undefined) { Q[r + '_relation'] += chf.rel[r]; } }
+    for (var f in chf.dis || {}) { if (Q[f + '_dissent'] !== undefined) { Q[f + '_dissent'] += chf.dis[f]; } }
+    if (chf.lapua) { Q.lapua = (Q.lapua || 0) + chf.lapua; }
+    // programme planks
+    for (var k of Q.sb_planks || []) {
+        var pl = SB_PLANKS[k]; if (!pl) { continue; }
+        for (var c in pl.cls) { Q[c + '_' + P] *= 1 + 0.0025*pl.cls[c]; }
+        for (var g in pl.ig) { Q['ig_' + g] += 0.3*pl.ig[g]; }
+        for (var r in pl.rel) { if (r != P && Q[r + '_relation'] !== undefined) { Q[r + '_relation'] += 0.25*pl.rel[r]; } }
+        for (var f of pl.like) { if (Q[f + '_dissent'] !== undefined) { Q[f + '_dissent'] -= 0.25; } }
+        for (var f of pl.dislike) { if (Q[f + '_dissent'] !== undefined) { Q[f + '_dissent'] += 0.35; } }
+    }
+    if ((Q.sb_planks || []).indexOf('amnesty') >= 0) { Q.lapua = (Q.lapua || 0) + 0.01; }
+    if ((Q.sb_planks || []).indexOf('republic') >= 0) { Q.dem_resolve = (Q.dem_resolve || 0) + 0.1; }
+    if ((Q.sb_planks || []).indexOf('defence') >= 0) { Q.tension = (Q.tension || 0) + 0.02; }
+    if ((Q.sb_planks || []).indexOf('anticommunism') >= 0) { Q.lapua = (Q.lapua || 0) + 0.03; }
+    // the newspaper slows the erosion of support
+    for (var c of Q.classes) { Q[c + '_' + P] *= 1 + 0.0012*(Q.sb_paper || 0); }
+    for (var g of ['farmers', 'industry', 'labour', 'middle']) { clampQ('ig_' + g, 0, 100); }
+    for (var f of Q.factions || []) { clampQ(f + '_dissent', 0, 100); }
+    // ---------------- rival parties act on their own ----------------
+    if (Q.phase >= 4 && Math.random() < 0.45) {
+        var ai = Q.parties.filter(function(p) { return p != P && p != 'kp' && sbSeats(Q, p) > 0; });
+        var wsum = 0; for (var p of ai) { wsum += sbSeats(Q, p) + 10; }
+        var pick = Math.random()*wsum, rp = ai[0];
+        for (var p of ai) { pick -= sbSeats(Q, p) + 10; if (pick <= 0) { rp = p; break; } }
+        var rel = Q[rp + '_relation'] || 40, nm = SB_PN[rp] || rp, roll = Math.random(), msg = '';
+        var mon = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Q.month - 1] + ' ' + Q.year + ': ';
+        var bills = (SB_AIBILLS[rp] || []).filter(function(b) { return !Q.rival_done[b.id]; });
+        if (roll < 0.3) {
+            for (var c of SB_CORE[rp] || []) { Q[c + '_' + rp] *= 1.012; }
+            msg = 'The ' + nm + ' campaign hard among their voters.';
+        } else if (roll < 0.45 && bills.length && (Q.cabinet && Q.cabinet.parties || []).indexOf(rp) >= 0) {
+            var b = bills[0]; Q.rival_done[b.id] = 1; b.fx(); msg = b.text;
+        } else if (roll < 0.62 && rel < 40) {
+            var mine = (SB_CORE[P] || ['middle']);
+            for (var c of mine) { Q[c + '_' + P] *= 0.985; }
+            Q[rp + '_relation'] -= 1;
+            msg = 'The ' + nm + ' attack us in their press, and win over some of our voters.';
+        } else if (roll < 0.75) {
+            var overlap = (SB_CORE[rp] || []).filter(function(c) { return (SB_CORE[P] || []).indexOf(c) >= 0 || c == 'farmers' || c == 'middle'; });
+            for (var c of overlap) { Q[c + '_' + rp] *= 1.02; Q[c + '_' + P] *= 0.99; }
+            msg = overlap.length ? 'The ' + nm + ' court voters we count as ours.' : 'The ' + nm + ' hold a well-attended party congress.';
+        } else if (roll < 0.87 && rel >= 55 && !Q.rival_offer_on && !Q.pact_party) {
+            Q.rival_offer_on = 1; Q.rival_offer_party = rp; Q.rival_offer_name = nm;
+            var kinds = ['pact', 'joint', 'money'];
+            Q.rival_offer_kind = kinds[Math.floor(Math.random()*kinds.length)];
+            if (Q.rival_offer_kind == 'pact') { Q.rival_offer_text = 'The ' + nm + ' propose an electoral alliance: joint lists in every district at the next parliamentary election.'; }
+            else if (Q.rival_offer_kind == 'joint') { Q.rival_offer_text = 'The ' + nm + ' propose a joint campaign on a cause we share - meetings, petitions and a united front in the press.'; }
+            else { Q.rival_offer_text = 'The ' + nm + ' quietly offer to cover some of our campaign debts, in return for our goodwill on a bill they care about. Some of our members will call it a sell-out.'; }
+            msg = 'The ' + nm + ' make overtures to us.';
+        } else if (rel >= 60) {
+            Q[rp + '_relation'] += 2;
+            msg = 'The ' + nm + ' speak warmly of us in Parliament.';
+        } else {
+            Q[rp + '_relation'] -= 1;
+            msg = 'The ' + nm + ' quarrel with us over the budget.';
+        }
+        Q.rival_log = Q.rival_log || []; Q.rival_log.push(mon + msg);
+        if (Q.rival_log.length > 12) { Q.rival_log = Q.rival_log.slice(-12); }
+    }
+}
+var rl = Q.rival_log || [];
+for (var ri = 0; ri < 6; ri++) { Q['rival_log_' + ri] = rl[rl.length - 1 - ri] || 0; }
+
+// END SANDBOX
 // ---------------- economy and the far right (1919-1932) ----------------
 if (Q.town_tick && Q.phase >= 4) {
     var ym = Q.ym;
@@ -297,6 +397,39 @@ if (Q.town_tick && Q.phase >= 4) {
     }
     // campaign gains wear off slowly (voter fatigue), so support has to be maintained
     for (var c of Q.classes) { Q[c + '_' + Q.player] *= 0.996; }
+    // historical currents: parties the player does not lead drift towards their real 1919-1930 results;
+    // the player's own party feels the same currents, but much more weakly
+    if (Q.war_result == 'white' || Q.player != 'sdp') {
+        var HV = [[1919, {sdp: 38.0, ml: 19.7, sp: 15.7, nsp: 12.8, rkp: 12.1, stp: 0}], [1922, {sdp: 25.1, stp: 14.8, ml: 20.3, sp: 18.1, nsp: 9.2, rkp: 12.4}],
+                  [1924, {sdp: 29.0, stp: 10.4, ml: 20.3, sp: 19.0, nsp: 9.1, rkp: 12.0}], [1927, {sdp: 28.3, stp: 12.1, ml: 22.6, sp: 17.7, nsp: 6.8, rkp: 12.2}],
+                  [1929, {sdp: 27.4, stp: 13.5, ml: 26.2, sp: 14.5, nsp: 5.6, rkp: 11.4}], [1930.75, {sdp: 34.2, stp: 0, ml: 27.3, sp: 18.1, nsp: 5.8, rkp: 10.0}],
+                  [1933, {sdp: 37.0, stp: 0, ml: 23.0, sp: 17.0, nsp: 7.0, rkp: 10.5}]];
+        var yf = Q.year + (Q.month - 1)/12, a0 = HV[0], a1 = HV[HV.length - 1];
+        for (var hi = 0; hi < HV.length - 1; hi++) { if (yf >= HV[hi][0] && yf < HV[hi + 1][0]) { a0 = HV[hi]; a1 = HV[hi + 1]; } }
+        var tt = a1[0] > a0[0] ? Math.max(0, Math.min(1, (yf - a0[0])/(a1[0] - a0[0]))) : 0;
+        var hasStp = Q.parties.indexOf('stp') >= 0;
+        for (var p of ['sdp', 'ml', 'sp', 'nsp', 'rkp', 'stp']) {
+            if (Q.parties.indexOf(p) < 0) { continue; }
+            var tg = a0[1][p]*(1 - tt) + a1[1][p]*tt;
+            if (p == 'sdp' && !hasStp) { tg += a0[1].stp*(1 - tt) + a1[1].stp*tt; }
+            var cur = 100*(proj.votes[p] || 0);
+            if (!(tg > 0) || !(cur > 0)) { continue; }
+            var k = (p == Q.player) ? 0.045 : 0.05;
+            var fct = Math.max(0.97, Math.min(1.03, Math.pow(tg/cur, k)));
+            for (var c of Q.classes) { Q[c + '_' + p] *= fct; }
+        }
+    }
+    // public mood: every party's support wanders a little from month to month, and governing parties
+    // are punished in a slump and rewarded in good times
+    var cabP = (Q.cabinet && Q.cabinet.parties) || [];
+    var econGap = (Q.economy || 100) - (Q.econ_trend || 100);
+    for (var p of Q.parties) {
+        var swing = 1 + (Math.random() - 0.5)*0.035 + (Q.mood_drift && Q.mood_drift[p] || 0);
+        if (cabP.indexOf(p) >= 0) { swing *= 1 + Math.max(-0.006, Math.min(0.003, econGap*0.0006)) - 0.0015; }
+        for (var c of Q.classes) { Q[c + '_' + p] *= swing; }
+    }
+    // a slowly changing mood: some parties are in fashion for a while, then fall out of it
+    if (!Q.mood_drift || Math.random() < 1/9) { Q.mood_drift = {}; for (var p of Q.parties) { Q.mood_drift[p] = (Math.random() - 0.5)*0.012; } }
     // the anti-communist swing of 1929-30
     if (Q.lapua > 20) { for (var c of Q.classes) { Q[c + '_sp'] *= 1.006; Q[c + '_ml'] *= 1.004; Q[c + '_sdp'] *= 0.997; } Q.turnout = Q.turnout || {}; for (var c of ['farmers', 'middle', 'swedes']) { Q.turnout[c] = Math.min(1.25, (Q.turnout[c] || 1)*1.004); } }
     // the Lapua movement grows with the slump and with fear of communism

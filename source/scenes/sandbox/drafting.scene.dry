@@ -1,0 +1,369 @@
+title: The Drafting Office
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/drafting.png
+new-page: true
+on-arrival: {!
+
+var SB_PN = {sdp: 'Social Democrats', ml: 'Agrarians', nsp: 'Progressives', sp: 'National Coalition', rkp: "Swedish People's Party", stp: 'Socialist Workers', kp: "People's Party"};
+var sbCabParts = function(Q) { return (Q.cabinet && Q.cabinet.parties) ? Q.cabinet.parties : []; };
+var sbSeats = function(Q, p) { return (p == 'sdp' && Q.sdp_active_seats !== undefined && Q.phase < 4) ? Q.sdp_active_seats : (Q[p + '_seats'] || 0); };
+
+if (!Q.sb_init && Q.player) {
+    Q.sb_init = 1;
+    var dflt = {sdp: 'tanner', nsp: 'ryti', sp: 'ingman'};
+    Q.sb_chair = dflt[Q.player] || 'tanner';
+    Q.sb_planks = ({"sdp": ["eight_hours", "land_reform", "amnesty"], "nsp": ["republic", "social_insurance", "prohibition"], "sp": ["defence", "low_taxes", "anticommunism"]})[Q.player] || [];
+    Q.sb_paper = 1; Q.sb_members = Q.player == 'sdp' ? 30 : (Q.player == 'nsp' ? 12 : 25);
+    Q.sb_chair_next_ym = 0; Q.sb_plank_next_ym = 0; Q.sb_recruit_next_ym = 0; Q.sb_draft_next_ym = 0;
+    Q.sb_min_next = {}; Q.sb_laws = []; Q.sb_ministries = {}; Q.sb_alloc_for = '';
+    Q.rival_log = []; Q.rival_done = {}; Q.rival_offer_on = 0; Q.pact_party = '';
+}
+
+Q.sb_draft_ok = Q.ym >= (Q.sb_draft_next_ym || 0) ? 1 : 0;
+Q.sb_draft_wait = Math.max(0, (Q.sb_draft_next_ym || 0) - Q.ym);
+Q.sb_laws = Q.sb_laws || [];
+Q.law_pensions = Q.sb_laws.indexOf('pensions') >= 0 ? 1 : 0;
+Q.law_unemployment = Q.sb_laws.indexOf('unemployment') >= 0 ? 1 : 0;
+Q.law_collective = Q.sb_laws.indexOf('collective') >= 0 ? 1 : 0;
+Q.law_settlement = Q.sb_laws.indexOf('settlement') >= 0 ? 1 : 0;
+Q.law_grain_tariff = Q.sb_laws.indexOf('grain_tariff') >= 0 ? 1 : 0;
+Q.law_university = Q.sb_laws.indexOf('university') >= 0 ? 1 : 0;
+Q.law_guards_law = Q.sb_laws.indexOf('guards_law') >= 0 ? 1 : 0;
+Q.law_service = Q.sb_laws.indexOf('service') >= 0 ? 1 : 0;
+Q.law_republic_act = Q.sb_laws.indexOf('republic_act') >= 0 ? 1 : 0;
+Q.law_voting_age = Q.sb_laws.indexOf('voting_age') >= 0 ? 1 : 0;
+Q.law_housing = Q.sb_laws.indexOf('housing') >= 0 ? 1 : 0;
+Q.law_forest_tax = Q.sb_laws.indexOf('forest_tax') >= 0 ? 1 : 0;
+Q.law_strikebreakers = Q.sb_laws.indexOf('strikebreakers') >= 0 ? 1 : 0;
+Q.law_hydro = Q.sb_laws.indexOf('hydro') >= 0 ? 1 : 0;
+Q.law_repeal = Q.sb_laws.indexOf('repeal') >= 0 ? 1 : 0;
+Q.law_women = Q.sb_laws.indexOf('women') >= 0 ? 1 : 0;
+!}
+
+= The Drafting Office
+
+Our lawyers can draft a bill on almost any subject. Then the real work begins: counting votes, and buying the ones we lack with concessions. [? if in_cabinet = 1 : As a government party, our coalition partners will usually vote with us - unless they truly hate the bill. ?][? if in_cabinet = 0 : As an opposition party, the government parties will be reluctant to hand us a victory. ?] A bill takes 1 resource to draft, and we can bring one bill every four months.
+
+[? if sb_draft_ok = 0 : *Our last bill was only just debated; the next can come in [+ sb_draft_wait +] months.* ?]
+
+- @law_pensions
+- @law_unemployment
+- @law_collective
+- @law_settlement
+- @law_grain_tariff
+- @law_university
+- @law_guards_law
+- @law_service
+- @law_republic_act
+- @law_voting_age
+- @law_housing
+- @law_forest_tax
+- @law_strikebreakers
+- @law_hydro
+- @law_repeal
+- @law_women
+- @root: Return.
+
+@law_pensions
+title: National Pensions Act
+subtitle: A state pension for all the old and disabled. For: Social Democrats, Socialist Workers, Progressives. Against: National Coalition, Swedish People's Party.
+view-if: law_pensions = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'pensions'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_unemployment
+title: Unemployment Insurance Act
+subtitle: State support for union unemployment funds. For: Social Democrats, Socialist Workers, Progressives. Against: Agrarians, National Coalition.
+view-if: law_unemployment = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'unemployment'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_collective
+title: Collective Agreements Act
+subtitle: Wage agreements between unions and employers become legally binding. For: Social Democrats, Socialist Workers, Progressives. Against: National Coalition.
+view-if: law_collective = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'collective'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_settlement
+title: Land Settlement Act
+subtitle: State credit to buy land for the landless (a new Lex Kallio). For: Social Democrats, Socialist Workers, Agrarians, Progressives. Against: Swedish People's Party.
+view-if: law_settlement = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'settlement'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_grain_tariff
+title: Grain Tariff Act
+subtitle: A protective duty on imported grain. For: Agrarians, National Coalition. Against: Social Democrats, Socialist Workers, Progressives.
+view-if: law_grain_tariff = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'grain_tariff'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_university
+title: University Language Act
+subtitle: Finnish to be the main language of the University of Helsinki. For: Agrarians, Progressives, National Coalition. Against: Swedish People's Party.
+view-if: law_university = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'university'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_guards_law
+title: Civil Guards Act
+subtitle: The civil guards become a state-funded part of national defence. For: Agrarians, National Coalition, Swedish People's Party. Against: Social Democrats, Socialist Workers.
+view-if: law_guards_law = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'guards_law'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_service
+title: Conscription Act (12 months)
+subtitle: Shorter military service for conscripts. For: Social Democrats, Socialist Workers. Against: National Coalition, Swedish People's Party.
+view-if: law_service = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'service'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_republic_act
+title: Protection of the Republic Act
+subtitle: Penalties for political violence and incitement against the constitution, from left or right. For: Social Democrats, Agrarians, Progressives, Swedish People's Party. Against: Socialist Workers, National Coalition.
+view-if: law_republic_act = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'republic_act'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_voting_age
+title: Voting Age Act
+subtitle: Lower the voting age from 24 to 21. For: Social Democrats, Socialist Workers, Progressives. Against: National Coalition, Swedish People's Party.
+view-if: law_voting_age = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'voting_age'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_housing
+title: Housing Loans Act
+subtitle: Cheap state loans for workers' and families' homes. For: Social Democrats, Socialist Workers, Progressives. Against: nobody in particular.
+view-if: law_housing = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'housing'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_forest_tax
+title: Forest Profits Tax
+subtitle: A tax on the profits of the big timber and paper companies. For: Social Democrats, Socialist Workers, Agrarians. Against: Progressives, National Coalition, Swedish People's Party.
+view-if: law_forest_tax = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'forest_tax'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_strikebreakers
+title: Freedom of Work Act
+subtitle: State protection for strike-breakers. For: Agrarians, National Coalition, Swedish People's Party. Against: Social Democrats, Socialist Workers, Progressives.
+view-if: law_strikebreakers = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'strikebreakers'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_hydro
+title: Imatra Power Act
+subtitle: The state builds and owns a great hydropower station at Imatra. For: Social Democrats, Agrarians, Progressives, National Coalition. Against: nobody in particular.
+view-if: law_hydro = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'hydro'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_repeal
+title: Repeal of Prohibition
+subtitle: End the ban on alcohol: state stores will sell it instead. For: National Coalition, Swedish People's Party. Against: Agrarians, Progressives.
+view-if: law_repeal = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'repeal'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@law_women
+title: Equal Pay in the Civil Service Act
+subtitle: Women in state service to be paid as men are. For: Social Democrats, Socialist Workers, Progressives. Against: Agrarians, National Coalition.
+view-if: law_women = 0
+choose-if: sb_draft_ok = 1 and resources >= 1
+unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
+on-arrival: {! Q.draft_id = 'women'; Q.draft_conc = {}; Q.resources -= 1; !}
+go-to: lobby
+
+@lobby
+new-page: true
+on-arrival: {!
+
+var SB_PN = {sdp: 'Social Democrats', ml: 'Agrarians', nsp: 'Progressives', sp: 'National Coalition', rkp: "Swedish People's Party", stp: 'Socialist Workers', kp: "People's Party"};
+var sbCabParts = function(Q) { return (Q.cabinet && Q.cabinet.parties) ? Q.cabinet.parties : []; };
+var sbSeats = function(Q, p) { return (p == 'sdp' && Q.sdp_active_seats !== undefined && Q.phase < 4) ? Q.sdp_active_seats : (Q[p + '_seats'] || 0); };
+var SB_LAWS = {"pensions": {"title": "National Pensions Act", "stance": {"sdp": 2, "stp": 2, "ml": 0, "nsp": 1, "sp": -1, "rkp": -1}}, "unemployment": {"title": "Unemployment Insurance Act", "stance": {"sdp": 2, "stp": 1, "ml": -1, "nsp": 1, "sp": -1, "rkp": 0}}, "collective": {"title": "Collective Agreements Act", "stance": {"sdp": 2, "stp": 1, "ml": 0, "nsp": 1, "sp": -1, "rkp": 0}}, "settlement": {"title": "Land Settlement Act", "stance": {"sdp": 1, "stp": 1, "ml": 2, "nsp": 1, "sp": 0, "rkp": -2}}, "grain_tariff": {"title": "Grain Tariff Act", "stance": {"sdp": -2, "stp": -2, "ml": 2, "nsp": -1, "sp": 1, "rkp": 0}}, "university": {"title": "University Language Act", "stance": {"sdp": 0, "stp": 0, "ml": 1, "nsp": 1, "sp": 2, "rkp": -2}}, "guards_law": {"title": "Civil Guards Act", "stance": {"sdp": -2, "stp": -2, "ml": 1, "nsp": 0, "sp": 2, "rkp": 1}}, "service": {"title": "Conscription Act (12 months)", "stance": {"sdp": 2, "stp": 2, "ml": 0, "nsp": 0, "sp": -2, "rkp": -1}}, "republic_act": {"title": "Protection of the Republic Act", "stance": {"sdp": 1, "stp": -2, "ml": 1, "nsp": 2, "sp": -1, "rkp": 1}}, "voting_age": {"title": "Voting Age Act", "stance": {"sdp": 2, "stp": 2, "ml": 0, "nsp": 1, "sp": -1, "rkp": -1}}, "housing": {"title": "Housing Loans Act", "stance": {"sdp": 2, "stp": 2, "ml": 0, "nsp": 1, "sp": 0, "rkp": 0}}, "forest_tax": {"title": "Forest Profits Tax", "stance": {"sdp": 2, "stp": 2, "ml": 1, "nsp": -1, "sp": -2, "rkp": -2}}, "strikebreakers": {"title": "Freedom of Work Act", "stance": {"sdp": -2, "stp": -2, "ml": 1, "nsp": -1, "sp": 2, "rkp": 1}}, "hydro": {"title": "Imatra Power Act", "stance": {"sdp": 1, "stp": 0, "ml": 1, "nsp": 1, "sp": 1, "rkp": 0}}, "repeal": {"title": "Repeal of Prohibition", "stance": {"sdp": 0, "stp": 0, "ml": -2, "nsp": -1, "sp": 1, "rkp": 2}}, "women": {"title": "Equal Pay in the Civil Service Act", "stance": {"sdp": 2, "stp": 2, "ml": -1, "nsp": 1, "sp": -1, "rkp": 0}}};
+
+var d = SB_LAWS[Q.draft_id];
+var parts = sbCabParts(Q), inGov = Q.in_cabinet ? 1 : 0;
+var yes = 0, no = 0, rows = [];
+Q.draft_conc = Q.draft_conc || {};
+for (var p of Q.parties) {
+    var n = sbSeats(Q, p); if (!n) { continue; }
+    var st = (d.stance[p] || 0) + (Q.draft_conc[p] || 0);
+    var y;
+    if (p == Q.player) { y = n; }
+    else if (inGov && parts.indexOf(p) >= 0) { y = st >= 0 ? n : (st == -1 ? Math.round(n*(0.65 + ((Q[p + '_relation'] || 40) - 50)*0.005)) : Math.round(n*0.2)); }
+    else {
+        var pr = 0.5 + st*0.28 + (((Q[p + '_relation'] || 40) - 50)*0.006) - (!inGov && parts.indexOf(p) >= 0 ? 0.12 : 0);
+        y = Math.round(n*Math.max(0, Math.min(1, pr)));
+    }
+    yes += y; no += n - y;
+    rows.push(SB_PN[p] + ' ' + y + '/' + n);
+    Q['draft_can_' + p] = (p != Q.player && !(Q.draft_conc[p]) && st < 2) ? 1 : 0;
+}
+Q.draft_yes = yes; Q.draft_no = no; Q.draft_rows = rows.join(', ');
+Q.draft_title = d.title;
+Q.draft_majority = yes > no ? 1 : 0;
+
+!}
+
+= [+ draft_title +]
+
+**Whip count:** [+ draft_yes +] for, [+ draft_no +] against. ([+ draft_rows +])
+
+[? if draft_majority = 1 : We have the votes - for now. ?][? if draft_majority = 0 : We are short of a majority. ?]
+
+- @conc_sdp
+- @conc_ml
+- @conc_nsp
+- @conc_sp
+- @conc_rkp
+- @conc_stp
+- @vote: Put the bill to a vote.
+- @withdraw: Withdraw the bill.
+
+@conc_sdp
+title: Offer the Social Democrats a concession
+subtitle: -1 resource: we amend the bill to suit them, and promise them a favour.
+view-if: draft_can_sdp = 1
+choose-if: resources >= 1
+unavailable-subtitle: Needs 1 resource.
+on-arrival: {! Q.draft_conc['sdp'] = 1; Q.resources -= 1; for (var f of Q.factions) { Q[f + '_dissent'] += 0.5; } !}
+go-to: lobby
+
+@conc_ml
+title: Offer the Agrarians a concession
+subtitle: -1 resource: we amend the bill to suit them, and promise them a favour.
+view-if: draft_can_ml = 1
+choose-if: resources >= 1
+unavailable-subtitle: Needs 1 resource.
+on-arrival: {! Q.draft_conc['ml'] = 1; Q.resources -= 1; for (var f of Q.factions) { Q[f + '_dissent'] += 0.5; } !}
+go-to: lobby
+
+@conc_nsp
+title: Offer the Progressives a concession
+subtitle: -1 resource: we amend the bill to suit them, and promise them a favour.
+view-if: draft_can_nsp = 1
+choose-if: resources >= 1
+unavailable-subtitle: Needs 1 resource.
+on-arrival: {! Q.draft_conc['nsp'] = 1; Q.resources -= 1; for (var f of Q.factions) { Q[f + '_dissent'] += 0.5; } !}
+go-to: lobby
+
+@conc_sp
+title: Offer the National Coalition a concession
+subtitle: -1 resource: we amend the bill to suit them, and promise them a favour.
+view-if: draft_can_sp = 1
+choose-if: resources >= 1
+unavailable-subtitle: Needs 1 resource.
+on-arrival: {! Q.draft_conc['sp'] = 1; Q.resources -= 1; for (var f of Q.factions) { Q[f + '_dissent'] += 0.5; } !}
+go-to: lobby
+
+@conc_rkp
+title: Offer the Swedish People's Party a concession
+subtitle: -1 resource: we amend the bill to suit them, and promise them a favour.
+view-if: draft_can_rkp = 1
+choose-if: resources >= 1
+unavailable-subtitle: Needs 1 resource.
+on-arrival: {! Q.draft_conc['rkp'] = 1; Q.resources -= 1; for (var f of Q.factions) { Q[f + '_dissent'] += 0.5; } !}
+go-to: lobby
+
+@conc_stp
+title: Offer the Socialist Workers a concession
+subtitle: -1 resource: we amend the bill to suit them, and promise them a favour.
+view-if: draft_can_stp = 1
+choose-if: resources >= 1
+unavailable-subtitle: Needs 1 resource.
+on-arrival: {! Q.draft_conc['stp'] = 1; Q.resources -= 1; for (var f of Q.factions) { Q[f + '_dissent'] += 0.5; } !}
+go-to: lobby
+
+@vote
+new-page: true
+on-arrival: {!
+
+var SB_PN = {sdp: 'Social Democrats', ml: 'Agrarians', nsp: 'Progressives', sp: 'National Coalition', rkp: "Swedish People's Party", stp: 'Socialist Workers', kp: "People's Party"};
+var sbCabParts = function(Q) { return (Q.cabinet && Q.cabinet.parties) ? Q.cabinet.parties : []; };
+var sbSeats = function(Q, p) { return (p == 'sdp' && Q.sdp_active_seats !== undefined && Q.phase < 4) ? Q.sdp_active_seats : (Q[p + '_seats'] || 0); };
+var SB_LAWS = {"pensions": {"title": "National Pensions Act", "stance": {"sdp": 2, "stp": 2, "ml": 0, "nsp": 1, "sp": -1, "rkp": -1}}, "unemployment": {"title": "Unemployment Insurance Act", "stance": {"sdp": 2, "stp": 1, "ml": -1, "nsp": 1, "sp": -1, "rkp": 0}}, "collective": {"title": "Collective Agreements Act", "stance": {"sdp": 2, "stp": 1, "ml": 0, "nsp": 1, "sp": -1, "rkp": 0}}, "settlement": {"title": "Land Settlement Act", "stance": {"sdp": 1, "stp": 1, "ml": 2, "nsp": 1, "sp": 0, "rkp": -2}}, "grain_tariff": {"title": "Grain Tariff Act", "stance": {"sdp": -2, "stp": -2, "ml": 2, "nsp": -1, "sp": 1, "rkp": 0}}, "university": {"title": "University Language Act", "stance": {"sdp": 0, "stp": 0, "ml": 1, "nsp": 1, "sp": 2, "rkp": -2}}, "guards_law": {"title": "Civil Guards Act", "stance": {"sdp": -2, "stp": -2, "ml": 1, "nsp": 0, "sp": 2, "rkp": 1}}, "service": {"title": "Conscription Act (12 months)", "stance": {"sdp": 2, "stp": 2, "ml": 0, "nsp": 0, "sp": -2, "rkp": -1}}, "republic_act": {"title": "Protection of the Republic Act", "stance": {"sdp": 1, "stp": -2, "ml": 1, "nsp": 2, "sp": -1, "rkp": 1}}, "voting_age": {"title": "Voting Age Act", "stance": {"sdp": 2, "stp": 2, "ml": 0, "nsp": 1, "sp": -1, "rkp": -1}}, "housing": {"title": "Housing Loans Act", "stance": {"sdp": 2, "stp": 2, "ml": 0, "nsp": 1, "sp": 0, "rkp": 0}}, "forest_tax": {"title": "Forest Profits Tax", "stance": {"sdp": 2, "stp": 2, "ml": 1, "nsp": -1, "sp": -2, "rkp": -2}}, "strikebreakers": {"title": "Freedom of Work Act", "stance": {"sdp": -2, "stp": -2, "ml": 1, "nsp": -1, "sp": 2, "rkp": 1}}, "hydro": {"title": "Imatra Power Act", "stance": {"sdp": 1, "stp": 0, "ml": 1, "nsp": 1, "sp": 1, "rkp": 0}}, "repeal": {"title": "Repeal of Prohibition", "stance": {"sdp": 0, "stp": 0, "ml": -2, "nsp": -1, "sp": 1, "rkp": 2}}, "women": {"title": "Equal Pay in the Civil Service Act", "stance": {"sdp": 2, "stp": 2, "ml": -1, "nsp": 1, "sp": -1, "rkp": 0}}};
+
+var d = SB_LAWS[Q.draft_id];
+var parts = sbCabParts(Q), inGov = Q.in_cabinet ? 1 : 0;
+var yes = 0, no = 0, rows = [];
+Q.draft_conc = Q.draft_conc || {};
+for (var p of Q.parties) {
+    var n = sbSeats(Q, p); if (!n) { continue; }
+    var st = (d.stance[p] || 0) + (Q.draft_conc[p] || 0);
+    var y;
+    if (p == Q.player) { y = n; }
+    else if (inGov && parts.indexOf(p) >= 0) { y = st >= 0 ? n : (st == -1 ? Math.round(n*(0.65 + ((Q[p + '_relation'] || 40) - 50)*0.005)) : Math.round(n*0.2)); }
+    else {
+        var pr = 0.5 + st*0.28 + (((Q[p + '_relation'] || 40) - 50)*0.006) - (!inGov && parts.indexOf(p) >= 0 ? 0.12 : 0);
+        y = Math.round(n*Math.max(0, Math.min(1, pr)));
+    }
+    yes += y; no += n - y;
+    rows.push(SB_PN[p] + ' ' + y + '/' + n);
+    Q['draft_can_' + p] = (p != Q.player && !(Q.draft_conc[p]) && st < 2) ? 1 : 0;
+}
+Q.draft_yes = yes; Q.draft_no = no; Q.draft_rows = rows.join(', ');
+Q.draft_title = d.title;
+Q.draft_majority = yes > no ? 1 : 0;
+
+var SB_LAWFX = {'pensions': function() { Q.ig_labour += 6; Q.ig_middle += 2; Q.ig_industry -= 4; }, 'unemployment': function() { Q.ig_labour += 6; Q.ig_industry -= 3; }, 'collective': function() { Q.ig_labour += 7; Q.ig_industry -= 5; }, 'settlement': function() { Q.ig_farmers += 6; Q.landless_ml *= 1.03; }, 'grain_tariff': function() { Q.ig_farmers += 7; Q.ig_labour -= 5; }, 'university': function() { Q.rkp_relation -= 10; Q.ig_middle += 2; }, 'guards_law': function() { Q.ig_farmers += 4; Q.sdp_relation -= 5; Q.tension += 3; }, 'service': function() { Q.ig_labour += 4; Q.econ_policy += 0.5; Q.sp_relation -= 3; }, 'republic_act': function() { Q.lapua = Math.max(0, (Q.lapua || 0) - 10); Q.dem_resolve = (Q.dem_resolve || 0) + 10; }, 'voting_age': function() { Q.turnout = Q.turnout || {}; Q.turnout.workers = (Q.turnout.workers || 1)*1.05; Q.turnout.landless = (Q.turnout.landless || 1)*1.04; }, 'housing': function() { Q.ig_labour += 4; Q.ig_middle += 3; }, 'forest_tax': function() { Q.ig_labour += 4; Q.ig_industry -= 7; Q.resources += 2; }, 'strikebreakers': function() { Q.ig_industry += 7; Q.ig_labour -= 7; Q.sdp_relation -= 4; }, 'hydro': function() { Q.econ_policy += 1.5; Q.ig_industry += 3; }, 'repeal': function() { Q.ig_middle += 4; Q.econ_policy += 0.5; Q.ml_relation -= 3; }, 'women': function() { Q.ig_middle += 3; Q.ig_labour += 2; }};
+
+Q.sb_draft_next_ym = Q.ym + 4; Q.month_actions += 1;
+Q.draft_passed = Q.draft_yes > Q.draft_no ? 1 : 0;
+if (Q.draft_passed) {
+    Q.sb_laws.push(Q.draft_id); SB_LAWFX[Q.draft_id]();
+    for (var c of Q.classes) { Q[c + '_' + Q.player] *= 1.01; }
+    for (var f of Q.factions) { Q[f + '_dissent'] -= 1; }
+} else {
+    for (var f of Q.factions) { Q[f + '_dissent'] += 2; }
+    if (Q.in_cabinet) { Q.cabinet_stability -= 5; }
+}
+for (var p in Q.draft_conc) { Q[p + '_relation'] += 2; }
+Q.rival_log = Q.rival_log || []; Q.rival_log.push((Q.draft_passed ? 'Parliament passed our ' : 'Parliament rejected our ') + Q.draft_title + '.');
+!}
+
+= [+ draft_title +]
+
+[? if draft_passed = 1 : **Passed, [+ draft_yes +] to [+ draft_no +].** The law will carry our name in the history books. ?][? if draft_passed = 0 : **Rejected, [+ draft_yes +] to [+ draft_no +].** A defeat, and the party knows it. ?]
+
+([+ draft_rows +])
+
+- @root: Continue.
+
+@withdraw
+on-arrival: {! for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: root

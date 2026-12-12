@@ -49,3 +49,10 @@ In the original game, open Options -> Mods and enter the URL of this mod's `game
 2. Run `dendrynexus make-html` in this folder.
 
 To update dendrynexus in `package-lock.json`, run `npm install --upgrade https://github.com/aucchen/dendrynexus`
+
+## Sandbox
+
+- **Party Headquarters** (pinned card): chairman (three historical candidates per party, each with lasting effects), a programme of up to three planks, the party newspaper, membership drives, and a news feed of what the other parties are doing.
+- **Cabinet Office** (pinned card, when in government): claim ministries in portfolio talks, then launch initiatives from each ministry you hold.
+- **Drafting Office**: draft one of 16 laws, see the whip count party by party, offer concessions, and put it to a vote.
+- **Rival parties** campaign, pass their own laws, attack or court you, and sometimes offer pacts.

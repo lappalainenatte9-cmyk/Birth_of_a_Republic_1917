@@ -126,7 +126,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -390,7 +390,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -606,7 +606,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -850,7 +850,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -1101,7 +1101,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -1352,7 +1352,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -1603,7 +1603,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -1854,7 +1854,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -2105,7 +2105,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -2356,7 +2356,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -2607,7 +2607,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -2858,7 +2858,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
@@ -3109,7 +3109,7 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
     var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');

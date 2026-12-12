@@ -1,0 +1,655 @@
+title: Cabinet Office
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/cabinet_office.png
+is-pinned-card: true
+tags: advisor
+view-if: phase >= 3 and war_active = 0 and in_cabinet = 1
+new-page: true
+on-arrival: {!
+
+var SB_PN = {sdp: 'Social Democrats', ml: 'Agrarians', nsp: 'Progressives', sp: 'National Coalition', rkp: "Swedish People's Party", stp: 'Socialist Workers', kp: "People's Party"};
+var sbCabParts = function(Q) { return (Q.cabinet && Q.cabinet.parties) ? Q.cabinet.parties : []; };
+var sbSeats = function(Q, p) { return (p == 'sdp' && Q.sdp_active_seats !== undefined && Q.phase < 4) ? Q.sdp_active_seats : (Q[p + '_seats'] || 0); };
+
+var MINS = ["pm", "finance", "interior", "foreign", "defence", "justice", "education", "agriculture", "social", "trade"];
+var key = (Q.cabinet && Q.cabinet.name || '') + '|' + (Q.cabinet && Q.cabinet.parties || []).join(',');
+if (Q.sb_alloc_for != key) {
+    Q.sb_alloc_for = key; Q.sb_ministries = {};
+    var parts = sbCabParts(Q), seats = {}, tot = 0;
+    for (var p of parts) { seats[p] = Math.max(1, sbSeats(Q, p)); tot += seats[p]; }
+    var quota = {}, given = {};
+    for (var p of parts) { quota[p] = 0; given[p] = 0; }
+    for (var i = 0; i < MINS.length; i++) {
+        var best = null, bv = -1;
+        for (var p of parts) { var v = seats[p]/(quota[p] + 1); if (v > bv) { bv = v; best = p; } }
+        if (best) { quota[best] += 1; }
+    }
+    if (Q.cabinet && Q.cabinet.pm_party && quota[Q.cabinet.pm_party] !== undefined) { Q.sb_ministries.pm = Q.cabinet.pm_party; given[Q.cabinet.pm_party] = 1; }
+    Q.sb_picks_left = Math.max(0, (quota[Q.player] || 0) - (given[Q.player] || 0));
+    Q.sb_quota = quota; Q.sb_given = given;
+    // partners pick their usual portfolios in this order
+    Q.sb_partner_order = {ml: ['agriculture', 'interior', 'education', 'social', 'defence', 'trade', 'justice', 'finance', 'foreign'],
+        sp: ['finance', 'defence', 'foreign', 'trade', 'education', 'justice', 'interior', 'social', 'agriculture'],
+        nsp: ['justice', 'foreign', 'education', 'trade', 'finance', 'social', 'interior', 'defence', 'agriculture'],
+        rkp: ['trade', 'finance', 'justice', 'foreign', 'education', 'defence', 'social', 'interior', 'agriculture'],
+        sdp: ['social', 'finance', 'interior', 'education', 'agriculture', 'trade', 'justice', 'foreign', 'defence'],
+        stp: ['social', 'interior', 'education', 'agriculture', 'trade', 'justice', 'finance', 'foreign', 'defence']};
+}
+var fillPartners = function() {
+    var parts = sbCabParts(Q);
+    var free = MINS.filter(function(m) { return !Q.sb_ministries[m]; });
+    var guard = 0;
+    while (free.length && guard++ < 40) {
+        var progressed = false;
+        for (var p of parts) {
+            if (p == Q.player) { continue; }
+            if ((Q.sb_given[p] || 0) >= (Q.sb_quota[p] || 0)) { continue; }
+            var ord = Q.sb_partner_order[p] || MINS;
+            for (var m of ord) { if (!Q.sb_ministries[m]) { Q.sb_ministries[m] = p; Q.sb_given[p] = (Q.sb_given[p] || 0) + 1; progressed = true; break; } }
+            free = MINS.filter(function(m) { return !Q.sb_ministries[m]; });
+            if (!free.length) { break; }
+        }
+        if (!progressed) { for (var m of free) { Q.sb_ministries[m] = Q.player; } break; }
+    }
+};
+if (!Q.sb_picks_left) { fillPartners(); }
+Q.sb_need_picks = Q.sb_picks_left > 0 ? 1 : 0;
+var held = [];
+for (var m of MINS) {
+    var who = Q.sb_ministries[m] || '';
+    Q['sb_min_' + m] = who == Q.player ? 1 : 0;
+    Q['sb_free_' + m] = who ? 0 : 1;
+    Q['sb_holder_' + m] = who ? (SB_PN[who] || who) : 'undecided';
+    Q['sb_min_ok_' + m] = Q.ym >= ((Q.sb_min_next || {})[m] || 0) ? 1 : 0;
+    Q['sb_min_wait_' + m] = Math.max(0, ((Q.sb_min_next || {})[m] || 0) - Q.ym);
+    if (who == Q.player) { held.push(m); }
+}
+Q.sb_held_n = held.length;
+
+!}
+
+= The Cabinet Office: [+ cabinet_name +]
+
+[? if sb_need_picks = 1 : **Portfolio talks.** Our share of the cabinet entitles us to [+ sb_picks_left +] more ministries. Which do we claim? ?][? if sb_need_picks = 0 : Our party holds [+ sb_held_n +] of the ten ministries. Each of our ministers can launch one initiative every four months; measures our partners dislike will strain the cabinet. ?]
+
+- @claim_pm
+- @claim_finance
+- @claim_interior
+- @claim_foreign
+- @claim_defence
+- @claim_justice
+- @claim_education
+- @claim_agriculture
+- @claim_social
+- @claim_trade
+- @go_pm
+- @go_finance
+- @go_interior
+- @go_foreign
+- @go_defence
+- @go_justice
+- @go_education
+- @go_agriculture
+- @go_social
+- @go_trade
+- @draft
+- @root: Return.
+
+@claim_pm
+title: Claim the Prime Minister's Office
+view-if: sb_need_picks = 1 and sb_free_pm = 1
+on-arrival: {! Q.sb_ministries['pm'] = Q.player; Q.sb_given[Q.player] = (Q.sb_given[Q.player] || 0) + 1; Q.sb_picks_left -= 1; !}
+go-to: cabinet_office
+
+@go_pm
+title: Prime Minister's Office
+subtitle: [? if sb_min_pm = 1 : Our minister. ?][? if sb_min_pm = 0 : Held by the [+ sb_holder_pm +]. ?][? if sb_min_pm = 1 and sb_min_ok_pm = 0 : Next initiative in [+ sb_min_wait_pm +] months. ?]
+view-if: sb_need_picks = 0
+choose-if: sb_min_pm = 1 and sb_min_ok_pm = 1
+unavailable-subtitle: [? if sb_min_pm = 0 : Held by the [+ sb_holder_pm +]. ?][? if sb_min_pm = 1 : Our minister is busy with the last initiative ([+ sb_min_wait_pm +] months). ?]
+go-to: m_pm
+
+@m_pm
+new-page: true
+
+= Prime Minister's Office
+
+What should our minister do?
+
+- @a_pm_retreat
+- @a_pm_broadcast
+- @cabinet_office: Back.
+
+@a_pm_retreat
+title: Hold a cabinet retreat
+subtitle: Raises cabinet stability; partners appreciate being heard.
+view-if: player_pm = 1
+on-arrival: {! Q.cabinet_stability += 12; for (var p of (Q.cabinet && Q.cabinet.parties) || []) { if (p != Q.player) { Q[p + '_relation'] += 3; } }  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['pm'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Two days at a manor outside Helsinki. The ministers leave as colleagues, if not friends. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_pm_broadcast
+title: Address the nation
+subtitle: Raises our support everywhere, a little.
+view-if: player_pm = 1
+on-arrival: {! for (var c of Q.classes) { Q[c + '_' + Q.player] *= 1.02; }  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['pm'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+The Prime Minister speaks to the country. The newspapers print the speech in full. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@claim_finance
+title: Claim the Ministry of Finance
+view-if: sb_need_picks = 1 and sb_free_finance = 1
+on-arrival: {! Q.sb_ministries['finance'] = Q.player; Q.sb_given[Q.player] = (Q.sb_given[Q.player] || 0) + 1; Q.sb_picks_left -= 1; !}
+go-to: cabinet_office
+
+@go_finance
+title: Ministry of Finance
+subtitle: [? if sb_min_finance = 1 : Our minister. ?][? if sb_min_finance = 0 : Held by the [+ sb_holder_finance +]. ?][? if sb_min_finance = 1 and sb_min_ok_finance = 0 : Next initiative in [+ sb_min_wait_finance +] months. ?]
+view-if: sb_need_picks = 0
+choose-if: sb_min_finance = 1 and sb_min_ok_finance = 1
+unavailable-subtitle: [? if sb_min_finance = 0 : Held by the [+ sb_holder_finance +]. ?][? if sb_min_finance = 1 : Our minister is busy with the last initiative ([+ sb_min_wait_finance +] months). ?]
+go-to: m_finance
+
+@m_finance
+new-page: true
+
+= Ministry of Finance
+
+What should our minister do?
+
+- @a_finance_austerity
+- @a_finance_expansion
+- @a_finance_tax_cut
+- @a_finance_wealth_tax
+- @cabinet_office: Back.
+
+@a_finance_austerity
+title: An austerity budget
+subtitle: Industry pleased, labour angry. Slows the economy. Our partners will not like it.
+on-arrival: ig_industry += 5; ig_labour -= 5; econ_policy -= 1
+go-to: a_finance_austerity_r
+
+@a_finance_austerity_r
+on-arrival: {! Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['finance'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+The budget is balanced, and every department must cut. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_finance_expansion
+title: Public works and investment
+subtitle: Labour pleased; boosts the economy for now. Our partners will not like it.
+on-arrival: ig_labour += 5; ig_industry -= 2; econ_policy += 1
+go-to: a_finance_expansion_r
+
+@a_finance_expansion_r
+on-arrival: {! Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['finance'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+Roads, railways and harbours: the state puts men to work. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_finance_tax_cut
+title: Cut income taxes
+subtitle: Middle classes and industry pleased.
+on-arrival: {! Q.ig_middle += 4; Q.ig_industry += 3; Q.ig_labour -= 2; Q['middle_' + Q.player] *= 1.03;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['finance'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Taxes come down, and the treasury tightens its belt. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_finance_wealth_tax
+title: Tax wealth and large incomes
+subtitle: Labour pleased, industry furious. Our partners will not like it.
+on-arrival: {! Q.ig_labour += 5; Q.ig_industry -= 6; Q['workers_' + Q.player] *= 1.03; Q.resources += 1;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['finance'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+The rich will pay more. The employers' federation protests loudly. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@claim_interior
+title: Claim the Ministry of the Interior
+view-if: sb_need_picks = 1 and sb_free_interior = 1
+on-arrival: {! Q.sb_ministries['interior'] = Q.player; Q.sb_given[Q.player] = (Q.sb_given[Q.player] || 0) + 1; Q.sb_picks_left -= 1; !}
+go-to: cabinet_office
+
+@go_interior
+title: Ministry of the Interior
+subtitle: [? if sb_min_interior = 1 : Our minister. ?][? if sb_min_interior = 0 : Held by the [+ sb_holder_interior +]. ?][? if sb_min_interior = 1 and sb_min_ok_interior = 0 : Next initiative in [+ sb_min_wait_interior +] months. ?]
+view-if: sb_need_picks = 0
+choose-if: sb_min_interior = 1 and sb_min_ok_interior = 1
+unavailable-subtitle: [? if sb_min_interior = 0 : Held by the [+ sb_holder_interior +]. ?][? if sb_min_interior = 1 : Our minister is busy with the last initiative ([+ sb_min_wait_interior +] months). ?]
+go-to: m_interior
+
+@m_interior
+new-page: true
+
+= Ministry of the Interior
+
+What should our minister do?
+
+- @a_interior_far_right
+- @a_interior_far_left
+- @a_interior_police_reform
+- @cabinet_office: Back.
+
+@a_interior_far_right
+title: Act against the far right
+subtitle: Weakens the Lapua movement; the right grumbles. Our partners will not like it.
+on-arrival: {! Q.lapua = Math.max(0, (Q.lapua || 0) - 6); Q.dem_resolve = (Q.dem_resolve || 0) + 6; Q.sp_relation -= 2; Q.ig_farmers -= 2;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['interior'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+Governors are told to enforce the law against vigilantes, whoever they are. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_interior_far_left
+title: Act against communist agitation
+subtitle: Weakens the communists; the left protests. Our partners will not like it.
+on-arrival: {! if (Q.parties.indexOf('stp') >= 0) { for (var c of Q.classes) { Q[c + '_stp'] *= 0.94; } } Q.tension -= 3; Q.sdp_relation -= 2; Q.ig_industry += 2;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['interior'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+The security police raid communist printing shops. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_interior_police_reform
+title: Professionalise the police
+subtitle: Less tension; a little more trust in the state.
+on-arrival: tension -= 4; ig_middle += 2
+go-to: a_interior_police_reform_r
+
+@a_interior_police_reform_r
+on-arrival: {! Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['interior'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+The police get better pay, training and a code of conduct. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@claim_foreign
+title: Claim the Ministry for Foreign Affairs
+view-if: sb_need_picks = 1 and sb_free_foreign = 1
+on-arrival: {! Q.sb_ministries['foreign'] = Q.player; Q.sb_given[Q.player] = (Q.sb_given[Q.player] || 0) + 1; Q.sb_picks_left -= 1; !}
+go-to: cabinet_office
+
+@go_foreign
+title: Ministry for Foreign Affairs
+subtitle: [? if sb_min_foreign = 1 : Our minister. ?][? if sb_min_foreign = 0 : Held by the [+ sb_holder_foreign +]. ?][? if sb_min_foreign = 1 and sb_min_ok_foreign = 0 : Next initiative in [+ sb_min_wait_foreign +] months. ?]
+view-if: sb_need_picks = 0
+choose-if: sb_min_foreign = 1 and sb_min_ok_foreign = 1
+unavailable-subtitle: [? if sb_min_foreign = 0 : Held by the [+ sb_holder_foreign +]. ?][? if sb_min_foreign = 1 : Our minister is busy with the last initiative ([+ sb_min_wait_foreign +] months). ?]
+go-to: m_foreign
+
+@m_foreign
+new-page: true
+
+= Ministry for Foreign Affairs
+
+What should our minister do?
+
+- @a_foreign_nordic
+- @a_foreign_league
+- @a_foreign_border_states
+- @cabinet_office: Back.
+
+@a_foreign_nordic
+title: A Scandinavian orientation
+subtitle: Pleases the Swedish People's Party.
+on-arrival: {! Q.rkp_relation += 5; Q['swedes_' + Q.player] *= 1.03;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['foreign'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Finland seeks closer ties with Sweden and the Nordic countries. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_foreign_league
+title: Work through the League of Nations
+subtitle: Pleases liberals; settles disputes peacefully.
+on-arrival: {! Q.nsp_relation += 3; Q['middle_' + Q.player] *= 1.02; Q.tension -= 2;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['foreign'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Finnish diplomats make their name in Geneva. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_foreign_border_states
+title: A border-state alliance with Estonia, Latvia and Poland
+subtitle: Pleases nationalists, worries the left. Our partners will not like it.
+on-arrival: {! Q.sp_relation += 3; Q.sdp_relation -= 2; Q.soviet_relation -= 5;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['foreign'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+Talks begin in Warsaw on a defensive pact against Soviet Russia. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@claim_defence
+title: Claim the Ministry of Defence
+view-if: sb_need_picks = 1 and sb_free_defence = 1
+on-arrival: {! Q.sb_ministries['defence'] = Q.player; Q.sb_given[Q.player] = (Q.sb_given[Q.player] || 0) + 1; Q.sb_picks_left -= 1; !}
+go-to: cabinet_office
+
+@go_defence
+title: Ministry of Defence
+subtitle: [? if sb_min_defence = 1 : Our minister. ?][? if sb_min_defence = 0 : Held by the [+ sb_holder_defence +]. ?][? if sb_min_defence = 1 and sb_min_ok_defence = 0 : Next initiative in [+ sb_min_wait_defence +] months. ?]
+view-if: sb_need_picks = 0
+choose-if: sb_min_defence = 1 and sb_min_ok_defence = 1
+unavailable-subtitle: [? if sb_min_defence = 0 : Held by the [+ sb_holder_defence +]. ?][? if sb_min_defence = 1 : Our minister is busy with the last initiative ([+ sb_min_wait_defence +] months). ?]
+go-to: m_defence
+
+@m_defence
+new-page: true
+
+= Ministry of Defence
+
+What should our minister do?
+
+- @a_defence_fund_guards
+- @a_defence_cut_defence
+- @a_defence_fortify
+- @cabinet_office: Back.
+
+@a_defence_fund_guards
+title: Fund the civil guards
+subtitle: Farmers and the right pleased; the left angry. Our partners will not like it.
+on-arrival: ig_farmers += 4; sdp_relation -= 4; sp_relation += 3; tension += 1
+go-to: a_defence_fund_guards_r
+
+@a_defence_fund_guards_r
+on-arrival: {! Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['defence'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+The civil guards receive state money for rifles and training. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_defence_cut_defence
+title: Shorten military service
+subtitle: Labour pleased; the right angry. Our partners will not like it.
+on-arrival: ig_labour += 3; sp_relation -= 4; sdp_relation += 2; econ_policy += 0.5
+go-to: a_defence_cut_defence_r
+
+@a_defence_cut_defence_r
+on-arrival: {! Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['defence'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+Conscripts will serve twelve months instead of eighteen. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_defence_fortify
+title: Fortify the Karelian Isthmus
+subtitle: National security; costs money.
+on-arrival: resources -= 1; ig_industry += 2; sp_relation += 2
+go-to: a_defence_fortify_r
+
+@a_defence_fortify_r
+on-arrival: {! Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['defence'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Engineers begin work on a fortified line across the Isthmus. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@claim_justice
+title: Claim the Ministry of Justice
+view-if: sb_need_picks = 1 and sb_free_justice = 1
+on-arrival: {! Q.sb_ministries['justice'] = Q.player; Q.sb_given[Q.player] = (Q.sb_given[Q.player] || 0) + 1; Q.sb_picks_left -= 1; !}
+go-to: cabinet_office
+
+@go_justice
+title: Ministry of Justice
+subtitle: [? if sb_min_justice = 1 : Our minister. ?][? if sb_min_justice = 0 : Held by the [+ sb_holder_justice +]. ?][? if sb_min_justice = 1 and sb_min_ok_justice = 0 : Next initiative in [+ sb_min_wait_justice +] months. ?]
+view-if: sb_need_picks = 0
+choose-if: sb_min_justice = 1 and sb_min_ok_justice = 1
+unavailable-subtitle: [? if sb_min_justice = 0 : Held by the [+ sb_holder_justice +]. ?][? if sb_min_justice = 1 : Our minister is busy with the last initiative ([+ sb_min_wait_justice +] months). ?]
+go-to: m_justice
+
+@m_justice
+new-page: true
+
+= Ministry of Justice
+
+What should our minister do?
+
+- @a_justice_pardon
+- @a_justice_courts
+- @cabinet_office: Back.
+
+@a_justice_pardon
+title: Pardon the remaining 1918 prisoners
+subtitle: The left grateful; the right furious. Our partners will not like it.
+on-arrival: {! Q.sdp_relation += 5; Q.sp_relation -= 4; Q['workers_' + Q.player] *= 1.03; Q['landless_' + Q.player] *= 1.03; Q.lapua = (Q.lapua || 0) + 1;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['justice'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+The last prisoners of 1918 walk free. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_justice_courts
+title: Speed up the courts
+subtitle: Middle classes pleased.
+on-arrival: {! Q.ig_middle += 3; Q['middle_' + Q.player] *= 1.02;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['justice'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+New judges and simpler procedures cut the backlog of cases. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@claim_education
+title: Claim the Ministry of Education
+view-if: sb_need_picks = 1 and sb_free_education = 1
+on-arrival: {! Q.sb_ministries['education'] = Q.player; Q.sb_given[Q.player] = (Q.sb_given[Q.player] || 0) + 1; Q.sb_picks_left -= 1; !}
+go-to: cabinet_office
+
+@go_education
+title: Ministry of Education
+subtitle: [? if sb_min_education = 1 : Our minister. ?][? if sb_min_education = 0 : Held by the [+ sb_holder_education +]. ?][? if sb_min_education = 1 and sb_min_ok_education = 0 : Next initiative in [+ sb_min_wait_education +] months. ?]
+view-if: sb_need_picks = 0
+choose-if: sb_min_education = 1 and sb_min_ok_education = 1
+unavailable-subtitle: [? if sb_min_education = 0 : Held by the [+ sb_holder_education +]. ?][? if sb_min_education = 1 : Our minister is busy with the last initiative ([+ sb_min_wait_education +] months). ?]
+go-to: m_education
+
+@m_education
+new-page: true
+
+= Ministry of Education
+
+What should our minister do?
+
+- @a_education_schooling
+- @a_education_university
+- @a_education_adult_ed
+- @cabinet_office: Back.
+
+@a_education_schooling
+title: Build folk schools in every parish
+subtitle: Farmers and middle classes pleased.
+on-arrival: {! Q.ig_middle += 3; Q.ig_farmers += 2; Q['farmers_' + Q.player] *= 1.02;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['education'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Hundreds of new schools open across the countryside. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_education_university
+title: A Finnish-language university
+subtitle: Finnish nationalists cheer; the Swedish People's Party protests. Our partners will not like it.
+on-arrival: {! Q.rkp_relation -= 7; Q['farmers_' + Q.player] *= 1.02; Q['middle_' + Q.player] *= 1.02; Q['swedes_' + Q.player] *= 0.95;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['education'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+The University of Helsinki is to teach mainly in Finnish. The language war flares up. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_education_adult_ed
+title: Workers' institutes and libraries
+subtitle: Labour pleased.
+on-arrival: {! Q.ig_labour += 3; Q['workers_' + Q.player] *= 1.02;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['education'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Evening classes and lending libraries open in the industrial towns. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@claim_agriculture
+title: Claim the Ministry of Agriculture
+view-if: sb_need_picks = 1 and sb_free_agriculture = 1
+on-arrival: {! Q.sb_ministries['agriculture'] = Q.player; Q.sb_given[Q.player] = (Q.sb_given[Q.player] || 0) + 1; Q.sb_picks_left -= 1; !}
+go-to: cabinet_office
+
+@go_agriculture
+title: Ministry of Agriculture
+subtitle: [? if sb_min_agriculture = 1 : Our minister. ?][? if sb_min_agriculture = 0 : Held by the [+ sb_holder_agriculture +]. ?][? if sb_min_agriculture = 1 and sb_min_ok_agriculture = 0 : Next initiative in [+ sb_min_wait_agriculture +] months. ?]
+view-if: sb_need_picks = 0
+choose-if: sb_min_agriculture = 1 and sb_min_ok_agriculture = 1
+unavailable-subtitle: [? if sb_min_agriculture = 0 : Held by the [+ sb_holder_agriculture +]. ?][? if sb_min_agriculture = 1 : Our minister is busy with the last initiative ([+ sb_min_wait_agriculture +] months). ?]
+go-to: m_agriculture
+
+@m_agriculture
+new-page: true
+
+= Ministry of Agriculture
+
+What should our minister do?
+
+- @a_agriculture_settlement
+- @a_agriculture_grain
+- @a_agriculture_dairy
+- @cabinet_office: Back.
+
+@a_agriculture_settlement
+title: Land settlement for the landless
+subtitle: Landless and Agrarians pleased.
+on-arrival: {! Q.ml_relation += 3; Q.ig_farmers += 3; Q['landless_' + Q.player] *= 1.04; Q.rkp_relation -= 2;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['agriculture'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+State land is parcelled out to new smallholders. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_agriculture_grain
+title: A grain tariff
+subtitle: Farmers pleased; townspeople pay more for bread. Our partners will not like it.
+on-arrival: {! Q.ig_farmers += 5; Q.ig_labour -= 4; Q['farmers_' + Q.player] *= 1.03; Q['workers_' + Q.player] *= 0.98;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['agriculture'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+Imported grain will carry a duty. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_agriculture_dairy
+title: Support dairy cooperatives
+subtitle: Farmers pleased.
+on-arrival: {! Q.ig_farmers += 3; Q['farmers_' + Q.player] *= 1.02;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['agriculture'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Valio and the dairy cooperatives get cheap state loans. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@claim_social
+title: Claim the Ministry of Social Affairs
+view-if: sb_need_picks = 1 and sb_free_social = 1
+on-arrival: {! Q.sb_ministries['social'] = Q.player; Q.sb_given[Q.player] = (Q.sb_given[Q.player] || 0) + 1; Q.sb_picks_left -= 1; !}
+go-to: cabinet_office
+
+@go_social
+title: Ministry of Social Affairs
+subtitle: [? if sb_min_social = 1 : Our minister. ?][? if sb_min_social = 0 : Held by the [+ sb_holder_social +]. ?][? if sb_min_social = 1 and sb_min_ok_social = 0 : Next initiative in [+ sb_min_wait_social +] months. ?]
+view-if: sb_need_picks = 0
+choose-if: sb_min_social = 1 and sb_min_ok_social = 1
+unavailable-subtitle: [? if sb_min_social = 0 : Held by the [+ sb_holder_social +]. ?][? if sb_min_social = 1 : Our minister is busy with the last initiative ([+ sb_min_wait_social +] months). ?]
+go-to: m_social
+
+@m_social
+new-page: true
+
+= Ministry of Social Affairs
+
+What should our minister do?
+
+- @a_social_relief
+- @a_social_housing
+- @a_social_child_welfare
+- @cabinet_office: Back.
+
+@a_social_relief
+title: Relief work for the unemployed
+subtitle: Labour pleased; costs money.
+on-arrival: {! Q.ig_labour += 5; Q.econ_policy += 0.5; Q['workers_' + Q.player] *= 1.03; Q.resources -= 1;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['social'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Thousands are put to work on roads and drainage. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_social_housing
+title: Housing loans for families
+subtitle: Middle classes and labour pleased.
+on-arrival: {! Q.ig_middle += 3; Q.ig_labour += 2; Q['middle_' + Q.player] *= 1.02;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['social'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Cheap state loans help families build their own homes. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_social_child_welfare
+title: Child welfare and maternity clinics
+subtitle: A broad, popular reform.
+on-arrival: {! Q.ig_middle += 2; Q.ig_labour += 2; for (var c of Q.classes) { Q[c + '_' + Q.player] *= 1.01; }  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['social'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Clinics for mothers and infants open in every town. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@claim_trade
+title: Claim the Ministry of Trade and Industry
+view-if: sb_need_picks = 1 and sb_free_trade = 1
+on-arrival: {! Q.sb_ministries['trade'] = Q.player; Q.sb_given[Q.player] = (Q.sb_given[Q.player] || 0) + 1; Q.sb_picks_left -= 1; !}
+go-to: cabinet_office
+
+@go_trade
+title: Ministry of Trade and Industry
+subtitle: [? if sb_min_trade = 1 : Our minister. ?][? if sb_min_trade = 0 : Held by the [+ sb_holder_trade +]. ?][? if sb_min_trade = 1 and sb_min_ok_trade = 0 : Next initiative in [+ sb_min_wait_trade +] months. ?]
+view-if: sb_need_picks = 0
+choose-if: sb_min_trade = 1 and sb_min_ok_trade = 1
+unavailable-subtitle: [? if sb_min_trade = 0 : Held by the [+ sb_holder_trade +]. ?][? if sb_min_trade = 1 : Our minister is busy with the last initiative ([+ sb_min_wait_trade +] months). ?]
+go-to: m_trade
+
+@m_trade
+new-page: true
+
+= Ministry of Trade and Industry
+
+What should our minister do?
+
+- @a_trade_timber
+- @a_trade_hydro
+- @a_trade_cartels
+- @cabinet_office: Back.
+
+@a_trade_timber
+title: Support timber exports
+subtitle: Industry pleased.
+on-arrival: ig_industry += 5; econ_policy += 0.5
+go-to: a_trade_timber_r
+
+@a_trade_timber_r
+on-arrival: {! Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['trade'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Export credits and new harbour cranes for the timber trade. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_trade_hydro
+title: State hydropower at Imatra
+subtitle: A long-term boost to the economy. Costs money.
+on-arrival: resources -= 2; econ_policy += 1.5; ig_industry += 3; ig_labour += 2
+go-to: a_trade_hydro_r
+
+@a_trade_hydro_r
+on-arrival: {! Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['trade'] = Q.ym + 4; Q.month_actions += 1; Q.sb_strained = 0; !}
+
+Work begins on the great power station at Imatra. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@a_trade_cartels
+title: Break up the cartels
+subtitle: Consumers and labour pleased; industry angry. Our partners will not like it.
+on-arrival: {! Q.ig_labour += 3; Q.ig_middle += 2; Q.ig_industry -= 5; Q['middle_' + Q.player] *= 1.02;  Q.sb_min_next = Q.sb_min_next || {}; Q.sb_min_next['trade'] = Q.ym + 4; Q.month_actions += 1; Q.cabinet_stability -= 6; for (var p of ((Q.cabinet && Q.cabinet.parties) || [])) { if (p != Q.player) { Q[p + '_relation'] -= 1; } } Q.sb_strained = 1; !}
+
+Price rings in sugar and paper face prosecution. [? if sb_strained = 1 : Our coalition partners complain that they were not consulted. ?]
+
+- @cabinet_office: Back to the Cabinet Office.
+
+@draft
+title: The drafting office
+subtitle: Write a government bill, win votes for it and put it before Parliament.
+view-if: phase >= 4 and sb_need_picks = 0
+go-to: drafting
