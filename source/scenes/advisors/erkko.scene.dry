@@ -1,0 +1,33 @@
+title: Eero Erkko
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/advisor_erkko.png
+is-pinned-card: true
+tags: advisor, social_liberals
+view-if: erkko_advisor = 1 and player = "nsp"
+new-page: true
+
+= Eero Erkko
+
+Founder of Helsingin Sanomat, the country's largest liberal newspaper.
+
+- @press
+- @reform
+- @root: Return to main
+
+@press
+title: Helsingin Sanomat campaigns for us
+subtitle: Raises our support in the middle classes.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; middle_nsp += 4; swedes_nsp += 1
+
+The paper runs a series of editorials in our favour.
+
+@reform
+title: Social reform editorials
+subtitle: Improves our standing with labour.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; ig_labour += 5; workers_nsp += 2; sp_relation -= 2
+
+The paper calls for social insurance and better housing.
+

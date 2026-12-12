@@ -17,6 +17,52 @@ Q.parliament_open = (Q.war_result == 'red') ? 0 : 1;
 Q.sdp_active_seats = (Q.war_result == 'white') ? 1 : Q.sdp_seats;
 if (Q.war_result == 'white') { Q.senate_hardline = 9; }
 Q.ym = Q.year*12 + Q.month;
+var CAB_HIST = [
+  {ym: 1917*12+11, name: 'Svinhufvud Senate', pm: 'P. E. Svinhufvud', pm_party: 'sp', parties: ['sp', 'nsp', 'ml', 'rkp']},
+  {ym: 1918*12+5, name: 'Paasikivi I', pm: 'J. K. Paasikivi', pm_party: 'sp', parties: ['sp', 'nsp', 'ml', 'rkp']},
+  {ym: 1918*12+11, name: 'Ingman I', pm: 'Lauri Ingman', pm_party: 'sp', parties: ['sp', 'nsp', 'rkp']},
+  {ym: 1919*12+4, name: 'Castrén', pm: 'Kaarlo Castrén', pm_party: 'nsp', parties: ['nsp', 'ml', 'rkp']},
+  {ym: 1919*12+8, name: 'Vennola I', pm: 'Juho Vennola', pm_party: 'nsp', parties: ['nsp', 'ml']},
+  {ym: 1920*12+3, name: 'Erich', pm: 'Rafael Erich', pm_party: 'sp', parties: ['sp', 'nsp', 'ml', 'rkp']},
+  {ym: 1921*12+4, name: 'Vennola II', pm: 'Juho Vennola', pm_party: 'nsp', parties: ['nsp', 'ml']},
+  {ym: 1922*12+6, name: 'Cajander I', pm: 'A. K. Cajander', pm_party: '', parties: [], caretaker: 1},
+  {ym: 1922*12+11, name: 'Kallio I', pm: 'Kyösti Kallio', pm_party: 'ml', parties: ['ml', 'nsp', 'sp']},
+  {ym: 1924*12+1, name: 'Cajander II', pm: 'A. K. Cajander', pm_party: '', parties: [], caretaker: 1},
+  {ym: 1924*12+5, name: 'Ingman II', pm: 'Lauri Ingman', pm_party: 'sp', parties: ['sp', 'ml', 'rkp', 'nsp']},
+  {ym: 1925*12+3, name: 'Tulenheimo', pm: 'Antti Tulenheimo', pm_party: 'sp', parties: ['sp', 'ml']}
+];
+var PM_NAMES = {sdp: 'Tanner', nsp: 'Vennola', sp: 'Ingman', ml: 'Kallio', rkp: 'von Born', stp: 'Sirola'};
+var cabSeats = function(ps) { var n = 0; for (var p of ps) { n += (p == 'sdp' ? (Q.sdp_active_seats !== undefined ? Q.sdp_active_seats : Q.sdp_seats) : (Q[p + '_seats'] || 0)); } return n; };
+var setCabinet = function(c, hist) {
+    Q.cabinet_count = (Q.cabinet_count || 0) + 1;
+    Q.cabinet = {name: c.name, pm: c.pm, pm_party: c.pm_party, parties: c.parties.slice(), caretaker: c.caretaker || 0, historical: hist ? 1 : 0, ym: Q.ym};
+    Q.in_cabinet = c.parties.indexOf(Q.player) >= 0 ? 1 : 0;
+    Q.player_pm = c.pm_party == Q.player ? 1 : 0;
+    var s = cabSeats(c.parties);
+    Q.cabinet_seats = s;
+    Q.cabinet_majority = s >= 101 ? 1 : 0;
+    Q.cabinet_stability = c.caretaker ? 60 : (s >= 101 ? 70 : 50);
+    Q.cabinet_name = c.name; Q.cabinet_pm = c.pm;
+    Q.cabinet_parties_text = c.caretaker ? 'Caretaker cabinet of officials' : c.parties.map(function(p) { return Q.party_names[p]; }).join(', ');
+    Q.cabinet_history = Q.cabinet_history || [];
+    Q.cabinet_history.push({name: c.name, pm: c.pm, ym: Q.ym, parties: c.parties.slice()});
+};
+var histCabinetFor = function(ym) {
+    var best = null;
+    for (var c of CAB_HIST) { if (c.ym <= ym) { best = c; } }
+    return best;
+};
+var aiCabinet = function() {
+    // the bourgeois centre forms a government: Agrarians and Progressives first, then the others until a majority
+    var order = ['ml', 'nsp', 'sp', 'rkp'].filter(function(p) { return Q.parties.indexOf(p) >= 0 && p != Q.player; });
+    if (Q.war_result == 'red') { order = ['sdp', 'nsp', 'ml'].filter(function(p) { return p != Q.player; }); }
+    var ps = [];
+    for (var p of order) { ps.push(p); if (cabSeats(ps) >= 101) { break; } }
+    var big = ps.slice().sort(function(a, b) { return cabSeats([b]) - cabSeats([a]); })[0];
+    return {name: PM_NAMES[big] + ' ' + ((Q.cabinet_count || 0) % 2 ? 'I' : 'II'), pm: PM_NAMES[big], pm_party: big, parties: ps};
+};
+
+if (Q.war_result == 'white') { setCabinet(histCabinetFor(Q.ym), true); } else { setCabinet(aiCabinet(), false); }
 !}
 
 = [? if war_result = "peace" : A Republic Without War ?][? if war_result != "peace" : After the War ?]

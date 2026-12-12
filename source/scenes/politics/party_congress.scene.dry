@@ -1,0 +1,270 @@
+title: Party Congress
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/party_council.png
+new-page: true
+subtitle: The party decides its course
+tags: event
+view-if: phase >= 3 and war_active = 0 and ym >= next_congress_ym
+max-visits: 20
+on-arrival: {!
+Q.congress_lobby = '';
+var wings = {sdp: ['revolutionary', 'center', 'moderate', 'unions'], nsp: ['republicans', 'social_liberals', 'business_liberals', 'rural_progressives'], sp: ['legitimists', 'moderates', 'industrialists', 'nationalists']};
+Q.congress_wings = wings[Q.player];
+for (var w of Q.congress_wings) { Q['has_wing_' + w] = 1; }
+!}
+
+= Party Congress, [+ month : month +] [+ year +]
+
+Delegates from every branch of the [+ player_name +] gather for the party congress. They will elect the party leadership - and with it, decide which wing sets the party's course. [? if leading_wing != 0 : Until now, the party has been led by its [+ leading_wing_name +]. ?]
+
+Before the vote, we can work the delegates.
+
+- @lobby_revolutionary
+- @lobby_center
+- @lobby_moderate
+- @lobby_unions
+- @lobby_republicans
+- @lobby_social_liberals
+- @lobby_business_liberals
+- @lobby_rural_progressives
+- @lobby_legitimists
+- @lobby_moderates
+- @lobby_industrialists
+- @lobby_nationalists
+- @no_lobby: Let the delegates decide.
+
+@lobby_revolutionary
+title: Rally the delegates behind the Revolutionaries
+subtitle: -1 resources
+view-if: has_wing_revolutionary = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "revolutionary"
+go-to: vote
+
+@lobby_center
+title: Rally the delegates behind the Center
+subtitle: -1 resources
+view-if: has_wing_center = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "center"
+go-to: vote
+
+@lobby_moderate
+title: Rally the delegates behind the Moderates
+subtitle: -1 resources
+view-if: has_wing_moderate = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "moderate"
+go-to: vote
+
+@lobby_unions
+title: Rally the delegates behind the Unions
+subtitle: -1 resources
+view-if: has_wing_unions = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "unions"
+go-to: vote
+
+@lobby_republicans
+title: Rally the delegates behind the Ståhlberg republicans
+subtitle: -1 resources
+view-if: has_wing_republicans = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "republicans"
+go-to: vote
+
+@lobby_social_liberals
+title: Rally the delegates behind the Social liberals
+subtitle: -1 resources
+view-if: has_wing_social_liberals = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "social_liberals"
+go-to: vote
+
+@lobby_business_liberals
+title: Rally the delegates behind the Business liberals
+subtitle: -1 resources
+view-if: has_wing_business_liberals = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "business_liberals"
+go-to: vote
+
+@lobby_rural_progressives
+title: Rally the delegates behind the Rural progressives
+subtitle: -1 resources
+view-if: has_wing_rural_progressives = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "rural_progressives"
+go-to: vote
+
+@lobby_legitimists
+title: Rally the delegates behind the Monarchists
+subtitle: -1 resources
+view-if: has_wing_legitimists = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "legitimists"
+go-to: vote
+
+@lobby_moderates
+title: Rally the delegates behind the Moderate conservatives
+subtitle: -1 resources
+view-if: has_wing_moderates = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "moderates"
+go-to: vote
+
+@lobby_industrialists
+title: Rally the delegates behind the Industrialists
+subtitle: -1 resources
+view-if: has_wing_industrialists = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "industrialists"
+go-to: vote
+
+@lobby_nationalists
+title: Rally the delegates behind the Nationalists
+subtitle: -1 resources
+view-if: has_wing_nationalists = 1 and congress_open = 1
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; congress_lobby = "nationalists"
+go-to: vote
+
+@no_lobby
+go-to: vote
+
+@vote
+new-page: true
+on-arrival: {!
+var ws = Q.congress_wings, tot = 0, sh = {};
+for (var w of ws) { sh[w] = Math.max(1, Q[w + '_strength'] + (Q.congress_lobby == w ? 10 : 0) + (Math.random()*8 - 4) - Q[w + '_dissent']*0.05); tot += sh[w]; }
+var delegates = {}, acc = 0, n = 300;
+for (var i = 0; i < ws.length; i++) {
+    var w = ws[i];
+    delegates[w] = (i == ws.length - 1) ? n - acc : Math.round(n*sh[w]/tot);
+    acc += delegates[w];
+}
+var winner = ws.slice().sort(function(a, b) { return delegates[b] - delegates[a]; })[0];
+Q.congress_delegates = delegates;
+Q.congress_winner = winner;
+Q.leading_wing = winner;
+var NAMES = {revolutionary: 'Revolutionaries', center: 'Center', moderate: 'Moderates', unions: 'Unions', republicans: 'Ståhlberg republicans', social_liberals: 'Social liberals', business_liberals: 'Business liberals', rural_progressives: 'Rural progressives', legitimists: 'Monarchists', moderates: 'Moderate conservatives', industrialists: 'Industrialists', nationalists: 'Nationalists'};
+var COLS = {revolutionary: '#8B0000', center: '#D9534F', moderate: '#F08080', unions: '#C0392B', republicans: '#F0A30A', social_liberals: '#F7C873', business_liberals: '#B8860B', rural_progressives: '#8DB600', legitimists: '#0B2A4A', moderates: '#5B8BC5', industrialists: '#1F4E8C', nationalists: '#2D5F2E'};
+Q.congress_names = NAMES; Q.congress_cols = COLS;
+Q.leading_wing_name = NAMES[winner];
+Q.party_leader = Q.player == 'sdp' && winner == 'moderate' ? 'Väinö Tanner' : 'a leader from the ' + NAMES[winner];
+for (var w of ws) {
+    if (w == winner) { Q[w + '_dissent'] = Math.max(0, Q[w + '_dissent'] - 15); Q[w + '_strength'] += 4; }
+    else { Q[w + '_dissent'] += (delegates[w] > 80 ? 8 : 4); }
+}
+Q.next_congress_ym = Q.ym + 24;
+Q.congress_count = (Q.congress_count || 0) + 1;
+!}
+on-display: {!
+// Shared infographics: animated hemicycle + result bars (no libraries).
+var vizHemicycle = function(seats, order, colors, opts) {
+    opts = opts || {};
+    var w = opts.width || 460, total = 0;
+    for (var p of order) { total += seats[p] || 0; }
+    if (total <= 0) { return ''; }
+    var rows = total > 250 ? 10 : (total > 150 ? 8 : (total > 60 ? 6 : (total > 30 ? 4 : 3)));
+    var R1 = 0.48*w, R0 = R1*(total > 60 ? 0.38 : 0.45), radii = [], rsum = 0;
+    for (var r = 0; r < rows; r++) { var rr = R0 + (R1 - R0)*r/(rows - 1); radii.push(rr); rsum += rr; }
+    var counts = radii.map(function(rr) { return Math.floor(total*rr/rsum); });
+    var left = total - counts.reduce(function(a, b) { return a + b; }, 0);
+    for (var r = rows - 1; left > 0; r = (r + rows - 1) % rows) { counts[r] += 1; left -= 1; }
+    var pts = [];
+    for (var r = 0; r < rows; r++) {
+        for (var i = 0; i < counts[r]; i++) {
+            var a = Math.PI*(counts[r] == 1 ? 0.5 : i/(counts[r] - 1));
+            pts.push({a: a, x: w/2 - Math.cos(a)*radii[r], y: R1 + 6 - Math.sin(a)*radii[r]});
+        }
+    }
+    pts.sort(function(p1, p2) { return p1.a - p2.a || p2.y - p1.y; });
+    var dot = Math.max(2, Math.min(9, (R1 - R0)/rows*0.42));
+    var uid = 'h' + Math.floor(Math.random()*1e9);
+    var out = '<svg viewBox="0 0 ' + w + ' ' + (R1 + 14) + '" style="width:100%;max-width:' + w + 'px;height:auto;display:block;margin:0 auto">' +
+        '<style>.' + uid + '{opacity:0;animation:' + uid + 'in 0.35s ease-out forwards}@keyframes ' + uid + 'in{from{opacity:0;transform:scale(0.2)}to{opacity:1;transform:scale(1)}}</style>';
+    var k = 0, dur = opts.duration || 1.6;
+    for (var p of order) {
+        for (var i = 0; i < (seats[p] || 0); i++) {
+            var pt = pts[k]; if (!pt) { break; }
+            var delay = (k/total*dur).toFixed(3);
+            out += '<circle class="' + uid + '" style="animation-delay:' + delay + 's;transform-origin:' + pt.x.toFixed(1) + 'px ' + pt.y.toFixed(1) + 'px" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + dot.toFixed(1) + '" fill="' + (colors[p] || '#999') + '"><title>' + (opts.names ? opts.names[p] : p) + '</title></circle>';
+            k += 1;
+        }
+    }
+    out += '<text x="' + (w/2) + '" y="' + (R1 - 6) + '" text-anchor="middle" font-size="' + Math.round(w/9) + '" font-weight="bold" font-family="sans-serif" fill="currentColor">' + total + '</text>';
+    if (opts.majority) {
+        out += '<text x="' + (w/2) + '" y="' + (R1 + 10) + '" text-anchor="middle" font-size="' + Math.round(w/30) + '" font-family="sans-serif" fill="currentColor" opacity="0.7">majority ' + opts.majority + '</text>';
+    }
+    return out + '</svg>';
+};
+var vizBars = function(rows, opts) {
+    // rows: [{key, name, sub, color, value (0-1), seats, change, light}]
+    opts = opts || {};
+    var maxv = 0.01; for (var r of rows) { maxv = Math.max(maxv, r.value || 0); }
+    var html = '<div style="display:flex;font-size:0.75em;padding:0 12px;opacity:0.8"><div style="flex:1">' + (opts.label || 'Party') + '</div>' +
+        (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
+        '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
+    rows.forEach(function(r, idx) {
+        var fg = r.light ? '#111' : '#fff';
+        var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
+        html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
+            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
+            (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
+            '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
+            '<div style="width:2.6em;text-align:right;font-size:0.8em">' + ch + '</div></div>' +
+            '<div style="height:6px;margin:3px 12px 0 12px;background:repeating-linear-gradient(45deg,#ccc 0 3px,#eee 3px 6px);border-radius:3px">' +
+            '<div style="height:6px;width:' + (100*(r.value || 0)/maxv).toFixed(1) + '%;background:' + r.color + ';border-radius:3px"></div></div></div>';
+    });
+    return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
+};
+var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+var el = (typeof document !== 'undefined') ? document.getElementById('congress_viz') : null;
+if (el) {
+    var ws = Q.congress_wings, d = Q.congress_delegates;
+    var rows = ws.slice().sort(function(a, b) { return d[b] - d[a]; }).map(function(w) {
+        return {name: Q.congress_names[w], color: Q.congress_cols[w], value: d[w]/300, seats: d[w], change: null, light: false};
+    });
+    el.innerHTML = vizHemicycle(d, ws, Q.congress_cols, {width: 440, majority: 151, names: Q.congress_names}) +
+        vizBars(rows, {label: 'Faction', valueLabel: 'Share', seatLabel: 'Delegates', changeLabel: ''});
+}
+!}
+
+= The Vote Concludes
+
+{!<div id="congress_viz"></div>!}
+
+The congress elects a leadership from the **[+ leading_wing_name +]**. [? if congress_lobby != 0 and congress_lobby = congress_winner : Our work among the delegates paid off. ?]
+
+- @accept: The party has spoken.
+
+@accept
+on-arrival: {!
+if (Q.player == 'sdp' && Q.congress_winner == 'revolutionary') { Q.stp_relation += 10; Q.ig_labour += 4; Q.middle_sdp -= 3; Q.nsp_relation -= 5; }
+if (Q.player == 'sdp' && Q.congress_winner == 'center') { Q.ig_labour += 2; }
+if (Q.player == 'sdp' && Q.congress_winner == 'moderate') { Q.nsp_relation += 5; Q.ml_relation += 4; Q.middle_sdp += 2; }
+if (Q.player == 'sdp' && Q.congress_winner == 'unions') { Q.ig_labour += 6; Q.ig_industry -= 3; }
+if (Q.player == 'nsp' && Q.congress_winner == 'republicans') { Q.ig_middle += 4; Q.sdp_relation += 3; }
+if (Q.player == 'nsp' && Q.congress_winner == 'social_liberals') { Q.ig_labour += 5; Q.sdp_relation += 5; Q.sp_relation -= 3; }
+if (Q.player == 'nsp' && Q.congress_winner == 'business_liberals') { Q.ig_industry += 6; Q.sp_relation += 4; Q.sdp_relation -= 3; }
+if (Q.player == 'nsp' && Q.congress_winner == 'rural_progressives') { Q.ig_farmers += 6; Q.ml_relation += 5; }
+if (Q.player == 'sp' && Q.congress_winner == 'legitimists') { Q.ig_middle -= 2; Q.rkp_relation += 3; Q.nsp_relation -= 4; }
+if (Q.player == 'sp' && Q.congress_winner == 'moderates') { Q.nsp_relation += 5; Q.ml_relation += 4; Q.ig_middle += 3; }
+if (Q.player == 'sp' && Q.congress_winner == 'industrialists') { Q.ig_industry += 7; Q.ig_labour -= 3; }
+if (Q.player == 'sp' && Q.congress_winner == 'nationalists') { Q.ig_farmers += 4; Q.sdp_relation -= 5; Q.tension += 2; }
+!}
+go-to: root

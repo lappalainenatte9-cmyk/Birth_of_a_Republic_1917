@@ -1,7 +1,7 @@
 title: The Party Council
 card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/party_council.png
 new-page: true
-view-if: party_council_timer <= 0
+view-if: party_council_timer <= 0 and player = "sdp"
 on-arrival: party_council_timer = 4; month_actions += 1
 frequency: 100
 is-card: true

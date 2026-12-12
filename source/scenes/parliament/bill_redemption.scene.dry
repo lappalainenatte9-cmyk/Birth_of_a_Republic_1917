@@ -1,7 +1,7 @@
 title: Crofters' Redemption Act
 card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/crofter_question.png
 new-page: true
-view-if: parliament_open = 1 and bill_redemption_timer <= 0 and bill_redemption_passed = 0 and (phase >= 3 and war_result != "red" and crofter_law = 0)
+view-if: parliament_open = 1 and bill_redemption_timer <= 0 and bill_redemption_passed = 0 and (phase >= 3 and war_result != "red" and crofter_law = 0) and (player = "sdp")
 on-arrival: bill_redemption_timer = 6; month_actions += 1
 frequency: 100
 is-card: true
@@ -11,7 +11,7 @@ tags: parliament
 
 A law letting crofters and cottagers buy the land they farm, at prices set before the war's inflation, with state loans.
 
-Our deputies present in Parliament: [+ sdp_active_seats +] of 200. [? if needed_two_thirds = 1 : This needs a two-thirds majority. ?]
+[? if player = "sdp" : Our deputies present in Parliament: [+ sdp_active_seats +] of 200. ?][? if player != "sdp" : Our deputies: [+ player_seats +] of 200. ?] [? if in_cabinet = 1 : As a government party, our coalition partners are expected to vote with us. ?] [? if needed_two_thirds = 1 : This needs a two-thirds majority. ?]
 
 - @vote: Put the bill to a vote.
 - @root: Withdraw the bill for now.
@@ -21,20 +21,34 @@ Our deputies present in Parliament: [+ sdp_active_seats +] of 200. [? if needed_
 on-arrival: {!
 var stance = {ml: 2, sp: 0, nsp: 1, kp: 1, rkp: -1};
 var needed = 0.5;
-var yes = Q.sdp_active_seats, no = Q.sdp_seats - Q.sdp_active_seats >= 0 ? 0 : 0;
-if (Q.dissent > 0.45 && 1) { var lost = Math.round(Q.sdp_active_seats*(Q.dissent - 0.45)); yes -= lost; no += lost; }
-var detail = ['SDP ' + yes + '/' + Q.sdp_active_seats];
-var label = {ml: 'Agrarians', sp: Q.sp_name, nsp: Q.nsp_name, kp: "People's Party", rkp: 'Swedish People\'s Party', stp: 'Socialist Workers'};
+var P = Q.player;
+var present = function(p) { return p == 'sdp' ? (Q.sdp_active_seats !== undefined ? Q.sdp_active_seats : Q.sdp_seats) : (Q[p + '_seats'] || 0); };
+var against = false;
+var mine = present(P);
+var yes = against ? 0 : mine, no = against ? mine : 0;
+if (Q.dissent > 0.45 && 1) { var lost = Math.round(mine*(Q.dissent - 0.45)); if (against) { yes += lost; no -= lost; } else { yes -= lost; no += lost; } }
+var detail = [Q.party_names[P] + ' ' + (against ? 0 : yes) + '/' + mine];
+var cab = (Q.cabinet && Q.cabinet.parties) ? Q.cabinet.parties : [];
+var inCab = cab.indexOf(P) >= 0;
+Q.cab_strain = 0;
 for (var p of Q.parties) {
-    if (p == 'sdp') { continue; }
-    var seats = Q[p + '_seats'] || 0;
+    if (p == P) { continue; }
+    var seats = present(p);
     if (!seats) { continue; }
-    var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (Q.lobby_target == p ? 18 : 0);
-    var frac = Math.max(0, Math.min(1, 0.5 + score/40));
-    var y = Math.round(seats*frac);
+    var st = stance[p] || 0;
+    var y;
+    if (inCab && cab.indexOf(p) >= 0 && st >= -1 && !against) {
+        // government discipline: coalition partners vote for the government's bills they can live with
+        y = seats; if (st < 0) { Q.cab_strain += 1; }
+    } else {
+        var score = st*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (Q.lobby_target == p ? 18 : 0);
+        y = Math.round(seats*Math.max(0, Math.min(1, 0.5 + score/40)));
+        if (inCab && cab.indexOf(p) >= 0 && !against) { Q.cab_strain += 3; }
+    }
     yes += y; no += seats - y;
-    detail.push(label[p] + ' ' + y + '/' + seats);
+    detail.push(Q.party_names[p] + ' ' + y + '/' + seats);
 }
+if (inCab && Q.cab_strain) { Q.cabinet_stability -= 6*Q.cab_strain; }
 Q.vote_yes = yes; Q.vote_no = no;
 Q.vote_detail = detail.join(', ');
 Q.bill_passed = (yes > needed*(yes + no)) ? 1 : 0;

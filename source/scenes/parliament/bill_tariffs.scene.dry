@@ -1,0 +1,80 @@
+title: Protective Tariffs
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/fundraising.png
+new-page: true
+view-if: parliament_open = 1 and bill_tariffs_timer <= 0 and bill_tariffs_passed = 0 and (phase >= 4) and (player = "sp")
+on-arrival: bill_tariffs_timer = 6; month_actions += 1
+frequency: 100
+is-card: true
+tags: parliament
+
+= Protective Tariffs
+
+Higher tariffs to protect Finnish industry and agriculture against foreign competition.
+
+[? if player = "sdp" : Our deputies present in Parliament: [+ sdp_active_seats +] of 200. ?][? if player != "sdp" : Our deputies: [+ player_seats +] of 200. ?] [? if in_cabinet = 1 : As a government party, our coalition partners are expected to vote with us. ?] [? if needed_two_thirds = 1 : This needs a two-thirds majority. ?]
+
+- @vote: Put the bill to a vote.
+- @lobby: Lobby the Agrarians first.
+- @root: Withdraw the bill for now.
+- @easy_discard
+
+@lobby
+subtitle: -1 resources. Wins over some of their deputies.
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; lobby_target = "ml"; ml_relation += 2
+go-to: vote
+
+@vote
+on-arrival: {!
+var stance = {sdp: -1, ml: 2, nsp: -1, rkp: 0, stp: -1};
+var needed = 0.5;
+var P = Q.player;
+var present = function(p) { return p == 'sdp' ? (Q.sdp_active_seats !== undefined ? Q.sdp_active_seats : Q.sdp_seats) : (Q[p + '_seats'] || 0); };
+var against = false;
+var mine = present(P);
+var yes = against ? 0 : mine, no = against ? mine : 0;
+if (Q.dissent > 0.45 && 1) { var lost = Math.round(mine*(Q.dissent - 0.45)); if (against) { yes += lost; no -= lost; } else { yes -= lost; no += lost; } }
+var detail = [Q.party_names[P] + ' ' + (against ? 0 : yes) + '/' + mine];
+var cab = (Q.cabinet && Q.cabinet.parties) ? Q.cabinet.parties : [];
+var inCab = cab.indexOf(P) >= 0;
+Q.cab_strain = 0;
+for (var p of Q.parties) {
+    if (p == P) { continue; }
+    var seats = present(p);
+    if (!seats) { continue; }
+    var st = stance[p] || 0;
+    var y;
+    if (inCab && cab.indexOf(p) >= 0 && st >= -1 && !against) {
+        // government discipline: coalition partners vote for the government's bills they can live with
+        y = seats; if (st < 0) { Q.cab_strain += 1; }
+    } else {
+        var score = st*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (Q.lobby_target == p ? 18 : 0);
+        y = Math.round(seats*Math.max(0, Math.min(1, 0.5 + score/40)));
+        if (inCab && cab.indexOf(p) >= 0 && !against) { Q.cab_strain += 3; }
+    }
+    yes += y; no += seats - y;
+    detail.push(Q.party_names[p] + ' ' + y + '/' + seats);
+}
+if (inCab && Q.cab_strain) { Q.cabinet_stability -= 6*Q.cab_strain; }
+Q.vote_yes = yes; Q.vote_no = no;
+Q.vote_detail = detail.join(', ');
+Q.bill_passed = (yes > needed*(yes + no)) ? 1 : 0;
+Q.lobby_target = '';
+
+!}
+go-to: passed if bill_passed = 1; failed if bill_passed = 0
+
+@passed
+on-arrival: bill_tariffs_passed = 1; ig_industry += 6; ig_farmers += 4; ig_labour -= 4
+
+**Passed: [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The tariffs are raised.
+
+@failed
+on-arrival: ig_industry -= 2
+
+**Defeated: [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The tariff bill fails.

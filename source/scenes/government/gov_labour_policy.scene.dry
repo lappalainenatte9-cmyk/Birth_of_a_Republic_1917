@@ -1,0 +1,35 @@
+title: Labour Disputes
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/campaigning.png
+new-page: true
+view-if: in_cabinet = 1 and war_active = 0 and gov_labour_policy_timer <= 0
+on-arrival: gov_labour_policy_timer = 4; month_actions += 1
+frequency: 120
+is-card: true
+tags: govt_affairs
+
+= Labour Disputes
+
+A wave of strikes hits the sawmills and the docks. Employers want the government to protect strike-breakers; the unions want arbitration.
+
+The government: [+ cabinet_name +] ([+ cabinet_parties_text +]). Stability: [+ cabinet_stability_display +]/100.
+
+- @arbitrate: Set up state arbitration.
+- @order: Protect the right to work.
+- @stay_out: Stay out of it.
+- @root: Postpone.
+
+@arbitrate
+on-arrival: ig_labour += 5; ig_industry -= 3; sdp_relation += 2
+
+An arbitration board is created.
+
+@order
+on-arrival: ig_industry += 5; ig_labour -= 6; sp_relation += 2
+
+The police protect strike-breakers.
+
+@stay_out
+on-arrival: ig_labour -= 1; ig_industry -= 1
+
+The government watches.
+

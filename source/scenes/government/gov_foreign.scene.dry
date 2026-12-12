@@ -1,0 +1,35 @@
+title: Foreign Policy
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_diplomacy.png
+new-page: true
+view-if: in_cabinet = 1 and war_active = 0 and gov_foreign_timer <= 0
+on-arrival: gov_foreign_timer = 4; month_actions += 1
+frequency: 120
+is-card: true
+tags: govt_affairs
+
+= Foreign Policy
+
+Finland must find its place in Europe: between Sweden, Germany, the Western powers and Soviet Russia.
+
+The government: [+ cabinet_name +] ([+ cabinet_parties_text +]). Stability: [+ cabinet_stability_display +]/100.
+
+- @league: Rely on the League of Nations.
+- @border_states: Cooperate with Estonia, Latvia and Poland.
+- @scandinavia: Seek closer ties with Sweden and Scandinavia.
+- @root: Postpone.
+
+@league
+on-arrival: ig_middle += 2; nsp_relation += 3; sdp_relation += 2
+
+Finland puts its trust in collective security.
+
+@border_states
+on-arrival: sp_relation += 3; ig_industry += 1
+
+A border-states policy is pursued.
+
+@scandinavia
+on-arrival: rkp_relation += 5; ml_relation -= 1
+
+Relations with Stockholm warm.
+

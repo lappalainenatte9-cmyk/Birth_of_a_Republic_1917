@@ -1,22 +1,24 @@
-title: Agitation
+title: Campaigning
 card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/campaigning.png
 new-page: true
 on-arrival: month_actions += 1; campaigning_timer = 2
 view-if: campaigning_timer <= 0 and war_active = 0
-max-visits: 36
+max-visits: 60
 is-card: true
 frequency: 100
 tags: party_affairs
 
-= Agitation
+= Campaigning
 
-Whether or not an election is near, the party is always trying to broaden its base. Where should our agitators and newspapers concentrate their efforts?
+Whether or not an election is near, the party is always trying to broaden its base. Where should our speakers and newspapers concentrate their efforts?
 
-- @workers: The industrial workers, our traditional support base.
-- @landless: The crofters and the landless rural poor.
-- @farmers: The landowning farmers, who mostly vote Agrarian.
+Our support: workers [+ workers_player_display +]%, landless [+ landless_player_display +]%, farmers [+ farmers_player_display +]%, middle class [+ middle_player_display +]%, Swedish speakers [+ swedes_player_display +]%.
+
+- @workers: The urban and industrial workers.
+- @landless: Crofters and the landless rural poor.
+- @farmers: The landowning farmers.
 - @middle: The Finnish-speaking middle class and intelligentsia.
-- @swedes: Swedish-speaking workers and fishermen along the coast.
+- @swedes: Swedish speakers.
 - @root: We either don't want to or cannot campaign right now.
 - @easy_discard
 
@@ -24,38 +26,79 @@ Whether or not an election is near, the party is always trying to broaden its ba
 subtitle: -1 resources
 choose-if: resources >= 1
 unavailable-subtitle: Not enough resources.
-on-arrival: resources -= 1; workers_sdp += 5*(1-dissent); workers_sdp -= 2 if food_supply < 20
+on-arrival: {!
+Q.resources -= 1;
+var k = 'workers_' + Q.player;
+var base = Q.player == 'sdp' ? 5 : 4;
+if (Q.tension >= 70 && (('workers' == 'farmers' || 'workers' == 'middle') && Q.player == 'sdp')) { base -= 2; }
+Q[k] += base*(1 - Q.dissent);
+if (Q.crofter_promise && 'workers' == 'landless' && Q.player == 'sdp') { Q[k] += 3*(1 - Q.dissent); }
+Q.ig_labour += 2;
+!}
 
-Our agitators work the factory floors and workers' halls. [? if food_supply < 20 : Hungry workers are in no mood for speeches; many say the party should be doing more than talking. ?]
+Our speakers tour the country, and our papers print special editions.
 
 @landless
 subtitle: -1 resources
 choose-if: resources >= 1
 unavailable-subtitle: Not enough resources.
-on-arrival: resources -= 1; landless_sdp += 5*(1-dissent); landless_sdp += 3*(1-dissent) if crofter_promise = 1; farmers_sdp -= 1
+on-arrival: {!
+Q.resources -= 1;
+var k = 'landless_' + Q.player;
+var base = Q.player == 'sdp' ? 5 : 4;
+if (Q.tension >= 70 && (('landless' == 'farmers' || 'landless' == 'middle') && Q.player == 'sdp')) { base -= 2; }
+Q[k] += base*(1 - Q.dissent);
+if (Q.crofter_promise && 'landless' == 'landless' && Q.player == 'sdp') { Q[k] += 3*(1 - Q.dissent); }
+Q.ig_labour += 2;
+!}
 
-We send speakers to the villages and crofts. [? if crofter_promise = 1 : Our promise to free the crofters from their landlords is well received. ?]
+Our speakers tour the country, and our papers print special editions.
 
 @farmers
 subtitle: -1 resources
 choose-if: resources >= 1
 unavailable-subtitle: Not enough resources.
-on-arrival: resources -= 1; farmers_sdp += 3*(1-dissent); farmers_sdp -= 2 if tension >= 70; ml_relation -= 2; revolutionary_dissent += 2
+on-arrival: {!
+Q.resources -= 1;
+var k = 'farmers_' + Q.player;
+var base = Q.player == 'sdp' ? 5 : 4;
+if (Q.tension >= 70 && (('farmers' == 'farmers' || 'farmers' == 'middle') && Q.player == 'sdp')) { base -= 2; }
+Q[k] += base*(1 - Q.dissent);
+if (Q.crofter_promise && 'farmers' == 'landless' && Q.player == 'sdp') { Q[k] += 3*(1 - Q.dissent); }
+Q.ig_farmers += 2;
+!}
 
-We try to convince independent farmers that the party is not their enemy. [? if tension >= 70 : With armed guards on the streets, few farmers believe us. ?]
+Our speakers tour the country, and our papers print special editions.
 
 @middle
 subtitle: -1 resources
 choose-if: resources >= 1
 unavailable-subtitle: Not enough resources.
-on-arrival: resources -= 1; middle_sdp += 3*(1-dissent); middle_sdp -= 2 if tension >= 70; revolutionary_dissent += 2; moderate_dissent -= 3
+on-arrival: {!
+Q.resources -= 1;
+var k = 'middle_' + Q.player;
+var base = Q.player == 'sdp' ? 5 : 4;
+if (Q.tension >= 70 && (('middle' == 'farmers' || 'middle' == 'middle') && Q.player == 'sdp')) { base -= 2; }
+Q[k] += base*(1 - Q.dissent);
+if (Q.crofter_promise && 'middle' == 'landless' && Q.player == 'sdp') { Q[k] += 3*(1 - Q.dissent); }
+Q.ig_middle += 2;
+!}
 
-We appeal to teachers, officials and students in the name of democracy and Finnish national culture.
+Our speakers tour the country, and our papers print special editions.
 
 @swedes
 subtitle: -1 resources
 choose-if: resources >= 1
 unavailable-subtitle: Not enough resources.
-on-arrival: resources -= 1; swedes_sdp += 4*(1-dissent)
+on-arrival: {!
+Q.resources -= 1;
+var k = 'swedes_' + Q.player;
+var base = Q.player == 'sdp' ? 5 : 4;
+if (Q.tension >= 70 && (('swedes' == 'farmers' || 'swedes' == 'middle') && Q.player == 'sdp')) { base -= 2; }
+Q[k] += base*(1 - Q.dissent);
+if (Q.crofter_promise && 'swedes' == 'landless' && Q.player == 'sdp') { Q[k] += 3*(1 - Q.dissent); }
+Q.ig_middle += 2;
+!}
 
-Our Swedish-language papers campaign among workers and fishermen on the coast.
+Our speakers tour the country, and our papers print special editions.
+

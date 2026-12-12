@@ -57,6 +57,13 @@ var finnishElectionModel = function(Q, seatScale) {
         return alloc;
     };
     var votes = {}, seats = {}, results = [], totalWeight = 0;
+    // seats (or presidential electors) per district: largest remainder, so the total is exact (200 or 300)
+    var dsz = {}, target = 0, floors = 0, rems = [];
+    for (var d of Q.districts) { target += d.seats; }
+    target = Math.round(target*seatScale);
+    for (var d of Q.districts) { var raw = d.seats*seatScale; dsz[d.id] = Math.floor(raw); floors += dsz[d.id]; rems.push([raw - Math.floor(raw), d.id]); }
+    rems.sort(function(a, b) { return b[0] - a[0]; });
+    for (var i = 0; i < target - floors; i++) { dsz[rems[i][1]] += 1; }
     for (var p of parties) { votes[p] = 0; seats[p] = 0; }
     for (var d of Q.districts) {
         var sh = {}, sum = 0;
@@ -68,7 +75,7 @@ var finnishElectionModel = function(Q, seatScale) {
         }
         for (var p of parties) { sh[p] = sh[p]/sum; votes[p] += sh[p]*d.seats; }
         totalWeight += d.seats;
-        var dseats = Math.round(d.seats*seatScale);
+        var dseats = dsz[d.id];
         var alloc = allianceAlloc(sh, dseats);
         for (var p of parties) { seats[p] += alloc[p]; }
         results.push({id: d.id, name: d.name, seats: dseats, shares: sh, alloc: alloc});
@@ -83,11 +90,15 @@ for (var c of Q.classes) {
     for (var party of Q.parties) { tot += Q[c+'_'+party]; }
     for (var party of Q.parties) { Q[c+'_'+party+'_display'] = tot > 0 ? Math.round(100*Q[c+'_'+party]/tot) : 0; }
 }
+for (var c of Q.classes) { Q[c + '_player_display'] = Q[c + '_' + Q.player + '_display'] || 0; }
 for (var party of Q.parties) {
     Q[party+'_normalized'] = proj.votes[party];
     Q[party+'_votes'] = (100*proj.votes[party]).toFixed(1);
     Q[party+'_proj_seats'] = proj.seats[party];
 }
+Q.player_votes = Q[Q.player + '_votes'];
+Q.player_proj_seats = Q[Q.player + '_proj_seats'];
+Q.player_seats = Q[Q.player + '_seats'];
 
 // ------------------------------------------------------------------
 // Party factions and dissent
@@ -266,16 +277,105 @@ clamp('mediation_progress', 0, 10);
 Q.war_balance_display = Math.round(Q.war_balance);
 Q.war_dead_display = Math.round(Q.war_dead/100)*100;
 Q.ym = Q.year*12 + Q.month;
+var CAB_HIST = [
+  {ym: 1917*12+11, name: 'Svinhufvud Senate', pm: 'P. E. Svinhufvud', pm_party: 'sp', parties: ['sp', 'nsp', 'ml', 'rkp']},
+  {ym: 1918*12+5, name: 'Paasikivi I', pm: 'J. K. Paasikivi', pm_party: 'sp', parties: ['sp', 'nsp', 'ml', 'rkp']},
+  {ym: 1918*12+11, name: 'Ingman I', pm: 'Lauri Ingman', pm_party: 'sp', parties: ['sp', 'nsp', 'rkp']},
+  {ym: 1919*12+4, name: 'Castrén', pm: 'Kaarlo Castrén', pm_party: 'nsp', parties: ['nsp', 'ml', 'rkp']},
+  {ym: 1919*12+8, name: 'Vennola I', pm: 'Juho Vennola', pm_party: 'nsp', parties: ['nsp', 'ml']},
+  {ym: 1920*12+3, name: 'Erich', pm: 'Rafael Erich', pm_party: 'sp', parties: ['sp', 'nsp', 'ml', 'rkp']},
+  {ym: 1921*12+4, name: 'Vennola II', pm: 'Juho Vennola', pm_party: 'nsp', parties: ['nsp', 'ml']},
+  {ym: 1922*12+6, name: 'Cajander I', pm: 'A. K. Cajander', pm_party: '', parties: [], caretaker: 1},
+  {ym: 1922*12+11, name: 'Kallio I', pm: 'Kyösti Kallio', pm_party: 'ml', parties: ['ml', 'nsp', 'sp']},
+  {ym: 1924*12+1, name: 'Cajander II', pm: 'A. K. Cajander', pm_party: '', parties: [], caretaker: 1},
+  {ym: 1924*12+5, name: 'Ingman II', pm: 'Lauri Ingman', pm_party: 'sp', parties: ['sp', 'ml', 'rkp', 'nsp']},
+  {ym: 1925*12+3, name: 'Tulenheimo', pm: 'Antti Tulenheimo', pm_party: 'sp', parties: ['sp', 'ml']}
+];
+var PM_NAMES = {sdp: 'Tanner', nsp: 'Vennola', sp: 'Ingman', ml: 'Kallio', rkp: 'von Born', stp: 'Sirola'};
+var cabSeats = function(ps) { var n = 0; for (var p of ps) { n += (p == 'sdp' ? (Q.sdp_active_seats !== undefined ? Q.sdp_active_seats : Q.sdp_seats) : (Q[p + '_seats'] || 0)); } return n; };
+var setCabinet = function(c, hist) {
+    Q.cabinet_count = (Q.cabinet_count || 0) + 1;
+    Q.cabinet = {name: c.name, pm: c.pm, pm_party: c.pm_party, parties: c.parties.slice(), caretaker: c.caretaker || 0, historical: hist ? 1 : 0, ym: Q.ym};
+    Q.in_cabinet = c.parties.indexOf(Q.player) >= 0 ? 1 : 0;
+    Q.player_pm = c.pm_party == Q.player ? 1 : 0;
+    var s = cabSeats(c.parties);
+    Q.cabinet_seats = s;
+    Q.cabinet_majority = s >= 101 ? 1 : 0;
+    Q.cabinet_stability = c.caretaker ? 60 : (s >= 101 ? 70 : 50);
+    Q.cabinet_name = c.name; Q.cabinet_pm = c.pm;
+    Q.cabinet_parties_text = c.caretaker ? 'Caretaker cabinet of officials' : c.parties.map(function(p) { return Q.party_names[p]; }).join(', ');
+    Q.cabinet_history = Q.cabinet_history || [];
+    Q.cabinet_history.push({name: c.name, pm: c.pm, ym: Q.ym, parties: c.parties.slice()});
+};
+var histCabinetFor = function(ym) {
+    var best = null;
+    for (var c of CAB_HIST) { if (c.ym <= ym) { best = c; } }
+    return best;
+};
+var aiCabinet = function() {
+    // the bourgeois centre forms a government: Agrarians and Progressives first, then the others until a majority
+    var order = ['ml', 'nsp', 'sp', 'rkp'].filter(function(p) { return Q.parties.indexOf(p) >= 0 && p != Q.player; });
+    if (Q.war_result == 'red') { order = ['sdp', 'nsp', 'ml'].filter(function(p) { return p != Q.player; }); }
+    var ps = [];
+    for (var p of order) { ps.push(p); if (cabSeats(ps) >= 101) { break; } }
+    var big = ps.slice().sort(function(a, b) { return cabSeats([b]) - cabSeats([a]); })[0];
+    return {name: PM_NAMES[big] + ' ' + ((Q.cabinet_count || 0) % 2 ? 'I' : 'II'), pm: PM_NAMES[big], pm_party: big, parties: ps};
+};
+
+if (Q.cabinet) {
+    Q.cabinet_hist = Q.cabinet.historical ? 1 : 0;
+    Q.next_hist_ym = 0; Q.next_hist_caretaker = 0;
+    for (var hc of CAB_HIST) { if (hc.ym > Q.cabinet.ym) { Q.next_hist_ym = hc.ym; Q.next_hist_caretaker = hc.caretaker ? 1 : 0; break; } }
+    Q.in_cabinet = Q.cabinet.parties.indexOf(Q.player) >= 0 ? 1 : 0;
+    if (Q.town_tick && Q.phase >= 3) {
+        // monthly drift in cabinet stability
+        var cs = Q.cabinet_majority ? 0.5 : -1.5;
+        for (var cp of Q.cabinet.parties) { if (cp != Q.player && (Q[cp + '_relation'] || 50) < 40) { cs -= 1.5; } }
+        Q.cabinet_stability = Math.max(-10, Math.min(100, Q.cabinet_stability + cs));
+        if (Q.in_cabinet && Q.month % 3 == 0) { Q.resources += 1; }
+    }
+    Q.cabinet_stability_display = Math.round(Q.cabinet_stability);
+}
+// interest groups: farmers, industry, labour, middle classes
+if (Q.ig_farmers !== undefined) {
+    for (var g of ['farmers', 'industry', 'labour', 'middle']) {
+        Q['ig_' + g] = Math.max(0, Math.min(100, Q['ig_' + g]));
+    }
+    if (Q.town_tick && Q.phase >= 3) {
+        var P = Q.player;
+        var eff = function(g) { return (Q['ig_' + g] - 50)/100; };
+        Q['farmers_' + P] = Math.max(0, Q['farmers_' + P]*(1 + 0.01*eff('farmers')));
+        Q['workers_' + P] = Math.max(0, Q['workers_' + P]*(1 + 0.01*eff('labour')));
+        Q['landless_' + P] = Math.max(0, Q['landless_' + P]*(1 + 0.01*eff('labour')));
+        Q['middle_' + P] = Math.max(0, Q['middle_' + P]*(1 + 0.01*eff('middle')));
+        if (Q.ig_industry >= 60 && Q.month % 4 == 0) { Q.resources += 1; }
+        // satisfaction slowly returns towards the party's natural level
+        var base = {sdp: {farmers: 25, industry: 10, labour: 70, middle: 30}, nsp: {farmers: 45, industry: 45, labour: 35, middle: 60}, sp: {farmers: 50, industry: 65, labour: 15, middle: 55}}[P];
+        for (var g of ['farmers', 'industry', 'labour', 'middle']) { Q['ig_' + g] += (base[g] - Q['ig_' + g])*0.04; }
+    }
+    for (var g of ['farmers', 'industry', 'labour', 'middle']) { Q['ig_' + g + '_display'] = Math.round(Q['ig_' + g]); }
+}
 if (Q.muni) {
-    for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
+var blocSeats = function(c) { return (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0); };
+var partnerSeats = function(c, ps) { var n = 0; for (var pp of ps || []) { n += c.seats[pp] || 0; } return n; };
+for (var gi = 0; gi < 10; gi++) {
+    var gv = Q.city_gov[gi], gps = Q.city_partners[gi] || [];
+    Q['gov_label_' + gi] = gv == 'ours' ? 'Governed by us' : (gv == 'coalition' ? 'Our coalition with ' + gps.map(function(x) { return Q.party_names[x]; }).join(' and ') : 'In opposition');
+    if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; }
+}
+Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)];
+var wk = -1, ws = 999;
+for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } }
+Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : '';
+Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
+var nO = 0, nC = 0; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'ours') { nO += 1; } if (Q.city_gov[gi] == 'coalition') { nC += 1; } }
+Q.towns_socialist = nO; Q.towns_coalition = nC;
 }
 if (Q.city_gov && Q.town_tick && Q.muni) {
-    var socT = 0, coalT = 0;
     for (var gi = 0; gi < 10; gi++) {
-        if (Q.city_gov[gi] == 'socialist') { socT += 1; }
-        if (Q.city_gov[gi] == 'coalition') { coalT += 1; var pp = Q.city_partner[gi]; if (Q[pp + '_relation'] < 70) { Q[pp + '_relation'] += 0.15; } Q.city_stability[gi] = Math.min(100, Q.city_stability[gi] + 0.5); }
+        if (Q.city_gov[gi] == 'ours') { Q['workers_' + Q.player] += 0.05; }
+        if (Q.city_gov[gi] == 'coalition') { for (var pp of Q.city_partners[gi]) { if (Q[pp + '_relation'] < 70) { Q[pp + '_relation'] += 0.15; } } Q.city_stability[gi] = Math.min(100, Q.city_stability[gi] + 0.5); }
     }
-    Q.towns_socialist = socT; Q.towns_coalition = coalT;
 }
 Q.red_supplies = Math.round(Q.red_supplies);
 if (Q.red_supplies < 0) { Q.red_supplies = 0; }

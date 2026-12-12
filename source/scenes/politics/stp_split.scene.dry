@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: A new socialist party
 tags: event
-view-if: phase = 4 and war_result != "red" and year >= 1920 and month >= 5 and stp_split_seen = 0
+view-if: phase = 4 and war_result != "red" and year >= 1920 and month >= 5 and stp_split_seen = 0 and player = "sdp"
 on-arrival: {!
 Q.stp_split_seen = 1;
 var share = 0.15 + Q.revolutionary_dissent/250 + Q.revolutionary_strength/250;

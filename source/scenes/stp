@@ -1,0 +1,147 @@
+title: Election Campaign
+new-page: true
+on-arrival: {!
+Q.election_pending = 1;
+Q.alliances = [];
+Q.alliance_partner = '';
+Q.stp_in_parties = Q.parties.indexOf('stp') >= 0 ? 1 : 0;
+for (var p of ['sdp', 'ml', 'nsp', 'sp', 'rkp', 'stp']) { Q['has_' + p] = Q.parties.indexOf(p) >= 0 ? 1 : 0; }
+!}
+
+= Election Campaign
+
+The parliamentary election is coming. Under Finnish election law, parties may form electoral alliances (vaaliliitot) in each district: allied parties pool their votes when seats are allocated, which helps the partners - especially the smaller one - win seats they would otherwise lose.
+
+Projected result if we run alone: [+ player_name +] [+ player_votes +]%, [+ player_proj_seats +] seats.
+
+- @alone: Run alone.
+- @with_sdp: Propose an electoral alliance with the Social Democrats.
+- @with_ml: Propose an electoral alliance with the Agrarian League.
+- @with_nsp: Propose an electoral alliance with the [+ nsp_name +].
+- @with_sp: Propose an electoral alliance with the [+ sp_name +].
+- @with_rkp: Propose an electoral alliance with the Swedish People's Party.
+- @with_stp: Propose an electoral alliance with the Socialist Workers.
+
+@alone
+on-arrival: {! for (var f of Q.factions) { Q[f + '_dissent'] -= 1; } !}
+go-to: focus
+
+@with_sdp
+view-if: player != "sdp" and has_sdp = 1
+subtitle: Requires warm relations (55+). Some of our members will object.
+choose-if: sdp_relation >= 55
+unavailable-subtitle: They are not interested ([+ sdp_relation : relationships +]).
+on-arrival: {! Q.alliance_partner = 'sdp'; Q['sdp_relation'] += 3; for (var f of Q.factions) { Q[f + '_dissent'] += 4; } !}
+go-to: focus
+
+@with_ml
+view-if: player != "ml" and has_ml = 1
+subtitle: Requires warm relations (55+). Some of our members will object.
+choose-if: ml_relation >= 55
+unavailable-subtitle: They are not interested ([+ ml_relation : relationships +]).
+on-arrival: {! Q.alliance_partner = 'ml'; Q['ml_relation'] += 3; for (var f of Q.factions) { Q[f + '_dissent'] += 4; } !}
+go-to: focus
+
+@with_nsp
+view-if: player != "nsp" and has_nsp = 1
+subtitle: Requires warm relations (55+). Some of our members will object.
+choose-if: nsp_relation >= 55
+unavailable-subtitle: They are not interested ([+ nsp_relation : relationships +]).
+on-arrival: {! Q.alliance_partner = 'nsp'; Q['nsp_relation'] += 3; for (var f of Q.factions) { Q[f + '_dissent'] += 4; } !}
+go-to: focus
+
+@with_sp
+view-if: player != "sp" and has_sp = 1
+subtitle: Requires warm relations (55+). Some of our members will object.
+choose-if: sp_relation >= 55
+unavailable-subtitle: They are not interested ([+ sp_relation : relationships +]).
+on-arrival: {! Q.alliance_partner = 'sp'; Q['sp_relation'] += 3; for (var f of Q.factions) { Q[f + '_dissent'] += 4; } !}
+go-to: focus
+
+@with_rkp
+view-if: player != "rkp" and has_rkp = 1
+subtitle: Requires warm relations (55+). Some of our members will object.
+choose-if: rkp_relation >= 55
+unavailable-subtitle: They are not interested ([+ rkp_relation : relationships +]).
+on-arrival: {! Q.alliance_partner = 'rkp'; Q['rkp_relation'] += 3; for (var f of Q.factions) { Q[f + '_dissent'] += 4; } !}
+go-to: focus
+
+@with_stp
+view-if: player != "stp" and has_stp = 1
+subtitle: Requires warm relations (55+). Some of our members will object.
+choose-if: stp_relation >= 55
+unavailable-subtitle: They are not interested ([+ stp_relation : relationships +]).
+on-arrival: {! Q.alliance_partner = 'stp'; Q['stp_relation'] += 3; for (var f of Q.factions) { Q[f + '_dissent'] += 4; } !}
+go-to: focus
+
+@focus
+new-page: true
+on-arrival: {!
+if (Q.alliance_partner) { Q.alliances.push([Q.player, Q.alliance_partner]); }
+// if the socialists threaten a majority, the bourgeois parties close ranks, as in 1917
+var left = parseFloat(Q.sdp_votes) + (Q.stp_in_parties ? parseFloat(Q.stp_votes) : 0);
+Q.bloc_offer = (Q.player != 'sdp' && left >= 44 && !Q.alliance_partner) ? 1 : 0;
+Q.bourgeois_bloc = 0;
+if (left >= 44) {
+    var bloc = ['sp', 'nsp', 'rkp'].filter(function(p) { return Q.parties.indexOf(p) >= 0 && p != Q.alliance_partner && p != Q.player; });
+    if (Q.player == 'sdp' && bloc.length >= 2) { Q.alliances.push(bloc); Q.bourgeois_bloc = 1; }
+}
+!}
+
+= The Campaign
+
+[? if alliance_partner = "ml" : Our alliance with the Agrarians is the talk of the country. ?][? if alliance_partner = "nsp" : Our alliance with the liberals surprises everyone. ?][? if alliance_partner = "stp" : The two workers' parties run joint lists. ?][? if bourgeois_bloc = 1 : Alarmed at the prospect of a socialist majority, the bourgeois parties form joint lists against us. ?]
+
+[? if bloc_offer = 1 : The socialists are close to a majority. The other bourgeois parties invite us to join a joint bourgeois list. ?]
+
+What should be the main theme of our campaign?
+
+- @join_bloc: Join the joint bourgeois list.
+- @c_workers: Bread and work: wages, hours and unemployment.
+- @c_land: Land to the crofters and the landless.
+- @c_democracy: Democracy and the republic.
+- @c_peace: Reconciliation after 1918.
+- @c_order: Order, defense and national unity.
+- @c_economy: A sound economy and lower taxes.
+
+@join_bloc
+view-if: bloc_offer = 1
+on-arrival: {! var bloc = ['sp', 'nsp', 'rkp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; }); Q.alliances.push(bloc); Q.bourgeois_bloc = 1; Q.sdp_relation -= 5; !}
+go-to: focus2
+
+@focus2
+new-page: true
+
+= The Campaign
+
+We run on the joint bourgeois list. What should our own campaign stress?
+
+- @c_democracy: Democracy and the republic.
+- @c_order: Order, defense and national unity.
+- @c_economy: A sound economy and lower taxes.
+
+@c_workers
+on-arrival: {! Q['workers_' + Q.player] += Q.player == 'sdp' ? 5 : 2; Q.ig_labour += 3; !}
+go-to: election
+
+@c_land
+on-arrival: {! Q['landless_' + Q.player] += Q.player == 'sdp' ? 5 : 3; Q['farmers_' + Q.player] += 1; Q.ig_farmers += 2; !}
+go-to: election
+
+@c_democracy
+on-arrival: {! Q['middle_' + Q.player] += 3; Q['farmers_' + Q.player] += 2; Q.ig_middle += 2; !}
+go-to: election
+
+@c_peace
+on-arrival: {! Q['workers_' + Q.player] += 2; Q['landless_' + Q.player] += 2; Q['middle_' + Q.player] += 1; Q.ig_labour += 2; !}
+go-to: election
+
+@c_order
+view-if: player != "sdp"
+on-arrival: {! Q['farmers_' + Q.player] += 3; Q['middle_' + Q.player] += 2; Q['swedes_' + Q.player] += 1; Q.ig_farmers += 2; Q.ig_labour -= 2; !}
+go-to: election
+
+@c_economy
+view-if: player != "sdp"
+on-arrival: {! Q['middle_' + Q.player] += 3; Q['swedes_' + Q.player] += 2; Q.ig_industry += 4; !}
+go-to: election

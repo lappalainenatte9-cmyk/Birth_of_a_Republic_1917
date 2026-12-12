@@ -4,7 +4,11 @@ A mod of [Social Democracy: An Alternate History](https://red-autumn.itch.io/soc
 
 ## Status
 
-Playable as the SDP from December 1917 to the presidential election of January 1925:
+Playable as the **SDP** (from December 1917), the **National Progressive Party** or the **National Coalition Party** (both from December 1918, after a White victory) until the presidential election of January 1925. Each party has its own factions, advisors, party cards and bills.
+
+Also: a Government tab (historical cabinets 1917-1925, coalition talks, cabinet stability, a Government Affairs deck), four interest groups (farmers, industry, labour, middle classes), party congresses that decide the leading wing, and animated seat diagrams for Parliament, the 300 presidential electors, town councils and congress delegates.
+
+The SDP campaign:
 
 - **Crisis (December 1917 - January 1918):** weekly turns. Party affairs and Parliament decks; avoid the civil war, or prepare for it.
 - **Civil war (February - May 1918):** weekly turns. A separate Civil War deck and an interactive war map (General Staff card): click a district to attack or reinforce. White victory, Red victory or armistice.

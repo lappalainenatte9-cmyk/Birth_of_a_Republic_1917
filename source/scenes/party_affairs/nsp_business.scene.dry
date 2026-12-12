@@ -1,0 +1,28 @@
+title: Business Circles
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/fundraising.png
+new-page: true
+view-if: player = "nsp" and war_active = 0 and nsp_business_timer <= 0
+on-arrival: nsp_business_timer = 3; month_actions += 1
+frequency: 120
+is-card: true
+tags: party_affairs
+
+= Business Circles
+
+Helsinki bankers and merchants offer to fund the party, if it stands up for free trade and sound money.
+
+- @accept: Accept their support.
+- @distance: Keep a distance.
+- @root: Not now.
+- @easy_discard
+
+@accept
+on-arrival: resources += 3; ig_industry += 4; business_liberals_dissent -= 6; social_liberals_dissent += 6
+
+The party follows the new line.
+
+@distance
+on-arrival: ig_labour += 2; social_liberals_dissent -= 4; resources += 1
+
+The party follows the new line.
+

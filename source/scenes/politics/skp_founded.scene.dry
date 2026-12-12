@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: The exiles break away
 tags: event
-view-if: phase = 3 and (war_result = "white" or war_result = "armistice") and year = 1918 and month >= 8 and skp_seen = 0
+view-if: phase = 3 and (war_result = "white" or war_result = "armistice") and year = 1918 and month >= 8 and skp_seen = 0 and player = "sdp"
 on-arrival: skp_seen = 1; skp_founded = 1; revolutionary_strength -= 10; revolutionary_dissent -= 15
 max-visits: 1
 

@@ -9,11 +9,12 @@ tags: party_affairs
 
 = Party Finances
 
-The party, its newspapers and its workers' halls all need money. Our members are poor, and growing poorer.
+The party and its newspapers need money. [? if player = "sdp" : Our members are poor, and growing poorer. ?][? if player != "sdp" : Our members and our friends in business can give - for a price. ?]
 
 - @maintain: Maintain our current dues.
 - @reduce: Reduce dues.
 - @increase: Increase dues.
+- @industry: Ask industry and business for donations.
 
 @maintain
 subtitle: [+ dues +] resources gained.
@@ -24,13 +25,20 @@ We maintain our current dues.
 @reduce
 subtitle: [+ dues - 1 +] resources gained.
 choose-if: dues > 1
-on-arrival: dues -= 1; resources += dues; unions_dissent -= 6; revolutionary_dissent -= 4; center_dissent -= 4; moderate_dissent -= 4
+on-arrival: {! Q.dues -= 1; Q.resources += Q.dues; for (var f of Q.factions) { Q[f + '_dissent'] -= 4; } !}
 
 Our members appreciate this in a hungry winter.
 
 @increase
 subtitle: [+ dues + 1 +] resources gained. [? if food_supply < 30 : Many members can barely afford food. ?]
 view-if: dues <= 4
-on-arrival: dues += 1; resources += dues; workers_sdp -= 2; landless_sdp -= 2; unions_dissent += 6 if food_supply < 30
+on-arrival: {! Q.dues += 1; Q.resources += Q.dues; Q['workers_' + Q.player] -= 1; Q['middle_' + Q.player] -= 1; !}
 
 Our members grumble, and some of the less committed leave. But now we have more to work with.
+
+@industry
+view-if: player != "sdp"
+subtitle: Gains resources depending on industry's support for us.
+on-arrival: {! Q.resources += Q.ig_industry >= 60 ? 3 : (Q.ig_industry >= 40 ? 2 : 1); Q.ig_labour -= 3; Q.ig_industry -= 2; !}
+
+Businessmen open their wallets - and they will expect to be heard.

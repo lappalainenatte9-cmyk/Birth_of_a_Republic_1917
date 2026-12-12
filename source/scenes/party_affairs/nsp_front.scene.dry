@@ -1,0 +1,34 @@
+title: The Republican Front
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/agrarian_talks.png
+new-page: true
+view-if: player = "nsp" and war_active = 0 and nsp_front_timer <= 0
+on-arrival: nsp_front_timer = 3; month_actions += 1
+frequency: 120
+is-card: true
+tags: party_affairs
+
+= The Republican Front
+
+The republican parties - we and the Agrarians - hold the centre. Should we lean left or right for partners?
+
+- @agrarians: Deepen the alliance with the Agrarians.
+- @left: Reach out to the moderate Social Democrats.
+- @right: Cooperate with the Coalition on the economy.
+- @root: Not now.
+- @easy_discard
+
+@agrarians
+on-arrival: ml_relation += 6; ig_farmers += 3; rural_progressives_dissent -= 5
+
+The party follows the new line.
+
+@left
+on-arrival: sdp_relation += 6; ig_labour += 2; business_liberals_dissent += 5
+
+The party follows the new line.
+
+@right
+on-arrival: sp_relation += 6; ig_industry += 3; social_liberals_dissent += 5
+
+The party follows the new line.
+

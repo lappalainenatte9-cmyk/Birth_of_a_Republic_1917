@@ -1,0 +1,35 @@
+title: The Left Splits Away
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_radicals.png
+new-page: true
+subtitle: A new socialist party
+tags: event
+view-if: phase = 4 and war_result != "red" and year >= 1920 and month >= 5 and stp_split_seen = 0 and player != "sdp"
+on-arrival: {!
+Q.stp_split_seen = 1;
+var share = 0.35;
+if (Q.war_result == 'peace') { share *= 0.6; }
+share = Math.max(0.08, Math.min(0.45, share));
+Q.stp_share_pct = Math.round(share*100);
+Q.parties.push('stp');
+for (var c of Q.classes) {
+    var w = (c == 'workers' || c == 'landless') ? share : share/3;
+    Q[c + '_stp'] = Q[c + '_sdp']*w;
+    Q[c + '_sdp'] = Q[c + '_sdp']*(1 - w);
+}
+Q.party_names['stp'] = 'Socialist Workers';
+Q.party_names_fi['stp'] = 'Suomen Sosialistinen Työväenpuolue';
+Q.party_colors['stp'] = '#8B0000';
+Q.stp_relation = 30;
+Q.stp_seats = 0;
+Q.stp_exists = 1;
+!}
+max-visits: 1
+
+= The Left Splits Away
+
+At the Social Democrats' congress, the party's left wing walks out. With the backing of the Communists in Moscow, they found the Socialist Workers' Party of Finland. The socialist vote is now split in two.
+
+- @note: The socialists are divided.
+
+@note
+go-to: root

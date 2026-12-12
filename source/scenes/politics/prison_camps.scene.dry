@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: Summer 1918
 tags: event
-view-if: phase = 3 and war_result = "white" and prison_camps_seen = 0
+view-if: phase = 3 and war_result = "white" and prison_camps_seen = 0 and player = "sdp"
 on-arrival: prison_camps_seen = 1
 max-visits: 1
 

@@ -10,13 +10,29 @@ go-to: start_menu_2
 
 @start_menu_2
 
-- @start: Start game
+- @choose_sdp: Play as the Social Democratic Party (from December 1917)
+- @choose_nsp: Play as the National Progressive Party (from December 1918)
+- @choose_sp: Play as the National Coalition Party (from December 1918)
 - @credits: Credits
+
+@choose_sdp
+on-arrival: player = "sdp"
+go-to: start
+
+@choose_nsp
+on-arrival: player = "nsp"
+go-to: start
+
+@choose_sp
+on-arrival: player = "sp"
+go-to: start
 
 
 @start
 on-arrival: {!
 Q.started = 1;
+if (!Q.player) { Q.player = 'sdp'; }
+Q.player_name = {sdp: 'SDP', nsp: 'National Progressive Party', sp: 'National Coalition Party'}[Q.player];
 Q.scenario = 'finland';
 // time elapsed (in turns)
 Q.time = 1;
@@ -231,11 +247,34 @@ Q.lobby_target = '';
 Q.parliament_open = 1;
 Q.constitution_passed = 0;
 Q.needed_two_thirds = 0;
-for (var b of ['bill_food', 'bill_relief', 'bill_crofters', 'bill_amnesty', 'bill_constitution', 'bill_redemption', 'bill_prisoners', 'bill_monarchy', 'bill_police', 'bill_eight_hours', 'bill_social_insurance', 'bill_defense']) {
+for (var b of ['bill_food', 'bill_relief', 'bill_crofters', 'bill_amnesty', 'bill_constitution', 'bill_redemption', 'bill_prisoners', 'bill_monarchy', 'bill_police', 'bill_eight_hours', 'bill_social_insurance', 'bill_defense', 'bill_religion', 'bill_schooling', 'bill_pardons', 'bill_free_trade', 'bill_land_reform', 'bill_civil_guards', 'bill_tariffs', 'bill_protect_republic', 'bill_tax_cuts', 'bill_army']) {
     Q[b + '_passed'] = 0;
     Q[b + '_timer'] = 0;
 }
-Q.timers.push('bill_social_insurance', 'bill_defense');
+Q.timers.push('bill_social_insurance', 'bill_defense', 'bill_religion', 'bill_schooling', 'bill_pardons', 'bill_free_trade', 'bill_land_reform', 'bill_civil_guards', 'bill_tariffs', 'bill_protect_republic', 'bill_tax_cuts', 'bill_army');
+// interest groups: how satisfied farmers, industry, labour and the middle classes are with our party (0-100)
+Q.ig_farmers = 20; Q.ig_industry = 10; Q.ig_labour = 75; Q.ig_middle = 30;
+Q.in_cabinet = 0;
+Q.player_pm = 0;
+Q.cabinet = {name: 'Svinhufvud Senate', pm: 'P. E. Svinhufvud', pm_party: 'sp', parties: ['sp', 'nsp', 'ml', 'rkp'], caretaker: 0, historical: 1, ym: 1917*12 + 11};
+Q.cabinet_name = 'Svinhufvud Senate'; Q.cabinet_pm = 'P. E. Svinhufvud'; Q.cabinet_parties_text = 'Finnish Party, Young Finns, Agrarian League, Swedish People\'s Party';
+Q.cabinet_seats = 103; Q.cabinet_majority = 1; Q.cabinet_stability = 60; Q.cabinet_stability_display = 60; Q.cabinet_hist = 1;
+Q.next_hist_ym = 0; Q.next_hist_caretaker = 0; Q.form_reason = '';
+Q.next_congress_ym = 1919*12 + 12;
+for (var t of ['nsp_press', 'nsp_front', 'nsp_business', 'sp_press', 'sp_guards', 'sp_monarchy']) { Q.timers.push(t); Q[t + '_timer'] = 0; }
+for (var a of ['stahlberg', 'vennola', 'erkko', 'ingman', 'setala', 'svinhufvud']) { Q[a + '_advisor'] = 0; }
+Q.congress_open = 1;
+Q.leading_wing = 0;
+Q.leading_wing_name = '';
+Q.party_leader = '';
+Q.congress_lobby = 0; Q.form_partners = []; Q.cabinet_history = []; Q.cabinet_count = 0;
+Q.timers.push('gov_budget', 'gov_appointments', 'gov_foreign', 'gov_labour_policy', 'gov_prohibition');
+Q.gov_budget_timer = 0;
+Q.gov_appointments_timer = 0;
+Q.gov_foreign_timer = 0;
+Q.gov_labour_policy_timer = 0;
+Q.gov_prohibition_timer = 0;
+
 // electoral alliances: in 1917 the Finnish Party, Young Finns and People's Party ran joint lists
 Q.alliances = [['sp', 'nsp', 'kp']];
 Q.ym = 1917*12 + 12;
@@ -276,8 +315,9 @@ Q.muni_red_cities = 0;
 Q.muni_rural_pct = 0;
 for (var i = 0; i < 10; i++) { Q['council_red_' + i] = 0; }
 Q.sel_city = 0;
-Q.city_gov = ['bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois'];
-Q.city_partner = ['', '', '', '', '', '', '', '', '', ''];
+Q.city_gov = ['opposition', 'opposition', 'opposition', 'opposition', 'opposition', 'opposition', 'opposition', 'opposition', 'opposition', 'opposition'];
+Q.city_partners = [[], [], [], [], [], [], [], [], [], []];
+Q.city_partners_pending = [[], [], [], [], [], [], [], [], [], []];
 Q.city_stability = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 Q.city_campaign = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 for (var i = 0; i < 10; i++) { Q['gov_label_' + i] = 'No elected council yet'; Q['muni_seat_text_' + i] = ''; Q['coal_ml_' + i] = 0; Q['coal_nsp_' + i] = 0; Q['gov_pending_' + i] = 0; }
@@ -337,6 +377,8 @@ new-page: true
 
 = Birth of a Republic: 1917
 
+[? if player != "sdp" : **You have chosen to play as the [+ player_name +].** Your game begins in December 1918, when the party is founded, a few months after the end of the civil war. ?]
+
 Finland is on the verge of independence, but the future of the young nation remains uncertain.
 
 You lead the Social Democratic Party of Finland. The country faces hunger, unemployment, armed guards on both sides, and tens of thousands of Russian soldiers who no longer answer to anyone.
@@ -361,7 +403,7 @@ go-to: begin_main
 
 @begin_main
 new-page: true
-go-to: 1917_first_decision
+go-to: 1917_first_decision if player = "sdp"; start_1918 if player != "sdp"
 
 @1917_first_decision
 new-page: true

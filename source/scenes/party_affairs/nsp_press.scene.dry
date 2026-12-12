@@ -1,0 +1,34 @@
+title: The Liberal Press
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/party_press.png
+new-page: true
+view-if: player = "nsp" and war_active = 0 and nsp_press_timer <= 0
+on-arrival: nsp_press_timer = 3; month_actions += 1
+frequency: 120
+is-card: true
+tags: party_affairs
+
+= The Liberal Press
+
+Our newspapers reach the educated middle class across the country. What line should they take?
+
+- @reconcile: Reconciliation after 1918.
+- @anti_communist: Firm against communism.
+- @republic: Defend the republic and the constitution.
+- @root: Not now.
+- @easy_discard
+
+@reconcile
+on-arrival: sdp_relation += 4; ig_labour += 3; sp_relation -= 3; social_liberals_dissent -= 5
+
+The party follows the new line.
+
+@anti_communist
+on-arrival: sp_relation += 3; ig_industry += 3; sdp_relation -= 3; business_liberals_dissent -= 5
+
+The party follows the new line.
+
+@republic
+on-arrival: ig_middle += 4; republicans_dissent -= 5
+
+The party follows the new line.
+

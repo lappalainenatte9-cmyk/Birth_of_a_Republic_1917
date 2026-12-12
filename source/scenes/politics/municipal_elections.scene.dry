@@ -34,6 +34,68 @@ go-to: count
 @count
 new-page: true
 on-arrival: {!
+// Shared infographics: animated hemicycle + result bars (no libraries).
+var vizHemicycle = function(seats, order, colors, opts) {
+    opts = opts || {};
+    var w = opts.width || 460, total = 0;
+    for (var p of order) { total += seats[p] || 0; }
+    if (total <= 0) { return ''; }
+    var rows = total > 250 ? 10 : (total > 150 ? 8 : (total > 60 ? 6 : (total > 30 ? 4 : 3)));
+    var R1 = 0.48*w, R0 = R1*(total > 60 ? 0.38 : 0.45), radii = [], rsum = 0;
+    for (var r = 0; r < rows; r++) { var rr = R0 + (R1 - R0)*r/(rows - 1); radii.push(rr); rsum += rr; }
+    var counts = radii.map(function(rr) { return Math.floor(total*rr/rsum); });
+    var left = total - counts.reduce(function(a, b) { return a + b; }, 0);
+    for (var r = rows - 1; left > 0; r = (r + rows - 1) % rows) { counts[r] += 1; left -= 1; }
+    var pts = [];
+    for (var r = 0; r < rows; r++) {
+        for (var i = 0; i < counts[r]; i++) {
+            var a = Math.PI*(counts[r] == 1 ? 0.5 : i/(counts[r] - 1));
+            pts.push({a: a, x: w/2 - Math.cos(a)*radii[r], y: R1 + 6 - Math.sin(a)*radii[r]});
+        }
+    }
+    pts.sort(function(p1, p2) { return p1.a - p2.a || p2.y - p1.y; });
+    var dot = Math.max(2, Math.min(9, (R1 - R0)/rows*0.42));
+    var uid = 'h' + Math.floor(Math.random()*1e9);
+    var out = '<svg viewBox="0 0 ' + w + ' ' + (R1 + 14) + '" style="width:100%;max-width:' + w + 'px;height:auto;display:block;margin:0 auto">' +
+        '<style>.' + uid + '{opacity:0;animation:' + uid + 'in 0.35s ease-out forwards}@keyframes ' + uid + 'in{from{opacity:0;transform:scale(0.2)}to{opacity:1;transform:scale(1)}}</style>';
+    var k = 0, dur = opts.duration || 1.6;
+    for (var p of order) {
+        for (var i = 0; i < (seats[p] || 0); i++) {
+            var pt = pts[k]; if (!pt) { break; }
+            var delay = (k/total*dur).toFixed(3);
+            out += '<circle class="' + uid + '" style="animation-delay:' + delay + 's;transform-origin:' + pt.x.toFixed(1) + 'px ' + pt.y.toFixed(1) + 'px" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + dot.toFixed(1) + '" fill="' + (colors[p] || '#999') + '"><title>' + (opts.names ? opts.names[p] : p) + '</title></circle>';
+            k += 1;
+        }
+    }
+    out += '<text x="' + (w/2) + '" y="' + (R1 - 6) + '" text-anchor="middle" font-size="' + Math.round(w/9) + '" font-weight="bold" font-family="sans-serif" fill="currentColor">' + total + '</text>';
+    if (opts.majority) {
+        out += '<text x="' + (w/2) + '" y="' + (R1 + 10) + '" text-anchor="middle" font-size="' + Math.round(w/30) + '" font-family="sans-serif" fill="currentColor" opacity="0.7">majority ' + opts.majority + '</text>';
+    }
+    return out + '</svg>';
+};
+var vizBars = function(rows, opts) {
+    // rows: [{key, name, sub, color, value (0-1), seats, change, light}]
+    opts = opts || {};
+    var maxv = 0.01; for (var r of rows) { maxv = Math.max(maxv, r.value || 0); }
+    var html = '<div style="display:flex;font-size:0.75em;padding:0 12px;opacity:0.8"><div style="flex:1">' + (opts.label || 'Party') + '</div>' +
+        (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
+        '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
+    rows.forEach(function(r, idx) {
+        var fg = r.light ? '#111' : '#fff';
+        var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
+        html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
+            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
+            (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
+            '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
+            '<div style="width:2.6em;text-align:right;font-size:0.8em">' + ch + '</div></div>' +
+            '<div style="height:6px;margin:3px 12px 0 12px;background:repeating-linear-gradient(45deg,#ccc 0 3px,#eee 3px 6px);border-radius:3px">' +
+            '<div style="height:6px;width:' + (100*(r.value || 0)/maxv).toFixed(1) + '%;background:' + r.color + ';border-radius:3px"></div></div></div>';
+    });
+    return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
+};
+var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
 var municipalModel = function(Q) {
     var classes = Q.classes, parties = Q.parties;
     var norm = {};
@@ -103,14 +165,14 @@ var hemicycle = function(seats, order, colors, w) {
 function renderCouncils(elId, Q) {
     var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
     if (!el || !Q.muni) { return; }
-    var order = ['stp', 'sdp', 'ml', 'nsp', 'kp', 'sp', 'rkp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; });
+    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; });
     var html = '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">';
     for (var c of Q.muni.cities) {
         var list = order.filter(function(p) { return c.seats[p]; }).map(function(p) {
             return '<span style="color:' + Q.party_colors[p] + ';font-weight:bold">&#9679;</span> ' + Q.party_names[p] + ' ' + c.seats[p];
         }).join('<br>');
         html += '<div style="width:160px;border:1px solid #9995;border-radius:8px;padding:6px;text-align:center">' +
-            '<div style="font-weight:bold">' + c.name + '</div>' + hemicycle(c.seats, order, Q.party_colors, 140) +
+            '<div style="font-weight:bold">' + c.name + '</div>' + vizHemicycle(c.seats, order, Q.party_colors, {width: 150, duration: 1.0, names: Q.party_names}) +
             '<div style="font-size:0.8em;font-weight:bold;color:' + (c.soc > 0.5 ? '#C0392B' : '#2F5D8C') + '">' + (c.soc > 0.5 ? 'Socialist majority' : 'Bourgeois majority') + '</div>' +
             '<div style="font-size:0.75em">' + (Q['gov_label_' + Q.muni.cities.indexOf(c)] || '') + '</div>' +
             '<div style="font-size:0.75em;text-align:left;margin-top:4px">' + list + '</div></div>';
@@ -156,7 +218,7 @@ var res = municipalModel(Q);
 var boost = (Q.muni_focus == 'towns') ? 0.03 : 0;
 var rboost = (Q.muni_focus == 'countryside') ? 0.05 : 0;
 var first = !Q.muni;
-for (var gi = 0; gi < 10; gi++) { Q['gov_declined_' + gi] = 0; }
+for (var gi = 0; gi < 10; gi++) { Q['gov_declined_' + gi] = 0; Q['gov_fresh_' + gi] = 1; }
 for (var i = 0; i < res.cities.length; i++) {
     var c = res.cities[i];
     c.soc = Math.min(1, c.soc + boost);
@@ -193,6 +255,68 @@ if (Q.muni_rural_pct >= 30) { Q.landless_sdp += 1; }
 Q.next_municipal_ym = (Q.month == 12 ? Q.year + 1 : Q.year)*12 + 12;
 !}
 on-display: {!
+// Shared infographics: animated hemicycle + result bars (no libraries).
+var vizHemicycle = function(seats, order, colors, opts) {
+    opts = opts || {};
+    var w = opts.width || 460, total = 0;
+    for (var p of order) { total += seats[p] || 0; }
+    if (total <= 0) { return ''; }
+    var rows = total > 250 ? 10 : (total > 150 ? 8 : (total > 60 ? 6 : (total > 30 ? 4 : 3)));
+    var R1 = 0.48*w, R0 = R1*(total > 60 ? 0.38 : 0.45), radii = [], rsum = 0;
+    for (var r = 0; r < rows; r++) { var rr = R0 + (R1 - R0)*r/(rows - 1); radii.push(rr); rsum += rr; }
+    var counts = radii.map(function(rr) { return Math.floor(total*rr/rsum); });
+    var left = total - counts.reduce(function(a, b) { return a + b; }, 0);
+    for (var r = rows - 1; left > 0; r = (r + rows - 1) % rows) { counts[r] += 1; left -= 1; }
+    var pts = [];
+    for (var r = 0; r < rows; r++) {
+        for (var i = 0; i < counts[r]; i++) {
+            var a = Math.PI*(counts[r] == 1 ? 0.5 : i/(counts[r] - 1));
+            pts.push({a: a, x: w/2 - Math.cos(a)*radii[r], y: R1 + 6 - Math.sin(a)*radii[r]});
+        }
+    }
+    pts.sort(function(p1, p2) { return p1.a - p2.a || p2.y - p1.y; });
+    var dot = Math.max(2, Math.min(9, (R1 - R0)/rows*0.42));
+    var uid = 'h' + Math.floor(Math.random()*1e9);
+    var out = '<svg viewBox="0 0 ' + w + ' ' + (R1 + 14) + '" style="width:100%;max-width:' + w + 'px;height:auto;display:block;margin:0 auto">' +
+        '<style>.' + uid + '{opacity:0;animation:' + uid + 'in 0.35s ease-out forwards}@keyframes ' + uid + 'in{from{opacity:0;transform:scale(0.2)}to{opacity:1;transform:scale(1)}}</style>';
+    var k = 0, dur = opts.duration || 1.6;
+    for (var p of order) {
+        for (var i = 0; i < (seats[p] || 0); i++) {
+            var pt = pts[k]; if (!pt) { break; }
+            var delay = (k/total*dur).toFixed(3);
+            out += '<circle class="' + uid + '" style="animation-delay:' + delay + 's;transform-origin:' + pt.x.toFixed(1) + 'px ' + pt.y.toFixed(1) + 'px" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + dot.toFixed(1) + '" fill="' + (colors[p] || '#999') + '"><title>' + (opts.names ? opts.names[p] : p) + '</title></circle>';
+            k += 1;
+        }
+    }
+    out += '<text x="' + (w/2) + '" y="' + (R1 - 6) + '" text-anchor="middle" font-size="' + Math.round(w/9) + '" font-weight="bold" font-family="sans-serif" fill="currentColor">' + total + '</text>';
+    if (opts.majority) {
+        out += '<text x="' + (w/2) + '" y="' + (R1 + 10) + '" text-anchor="middle" font-size="' + Math.round(w/30) + '" font-family="sans-serif" fill="currentColor" opacity="0.7">majority ' + opts.majority + '</text>';
+    }
+    return out + '</svg>';
+};
+var vizBars = function(rows, opts) {
+    // rows: [{key, name, sub, color, value (0-1), seats, change, light}]
+    opts = opts || {};
+    var maxv = 0.01; for (var r of rows) { maxv = Math.max(maxv, r.value || 0); }
+    var html = '<div style="display:flex;font-size:0.75em;padding:0 12px;opacity:0.8"><div style="flex:1">' + (opts.label || 'Party') + '</div>' +
+        (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
+        '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
+    rows.forEach(function(r, idx) {
+        var fg = r.light ? '#111' : '#fff';
+        var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
+        html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
+            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
+            (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
+            '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
+            '<div style="width:2.6em;text-align:right;font-size:0.8em">' + ch + '</div></div>' +
+            '<div style="height:6px;margin:3px 12px 0 12px;background:repeating-linear-gradient(45deg,#ccc 0 3px,#eee 3px 6px);border-radius:3px">' +
+            '<div style="height:6px;width:' + (100*(r.value || 0)/maxv).toFixed(1) + '%;background:' + r.color + ';border-radius:3px"></div></div></div>';
+    });
+    return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
+};
+var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
 var municipalModel = function(Q) {
     var classes = Q.classes, parties = Q.parties;
     var norm = {};
@@ -262,14 +386,14 @@ var hemicycle = function(seats, order, colors, w) {
 function renderCouncils(elId, Q) {
     var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
     if (!el || !Q.muni) { return; }
-    var order = ['stp', 'sdp', 'ml', 'nsp', 'kp', 'sp', 'rkp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; });
+    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; });
     var html = '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">';
     for (var c of Q.muni.cities) {
         var list = order.filter(function(p) { return c.seats[p]; }).map(function(p) {
             return '<span style="color:' + Q.party_colors[p] + ';font-weight:bold">&#9679;</span> ' + Q.party_names[p] + ' ' + c.seats[p];
         }).join('<br>');
         html += '<div style="width:160px;border:1px solid #9995;border-radius:8px;padding:6px;text-align:center">' +
-            '<div style="font-weight:bold">' + c.name + '</div>' + hemicycle(c.seats, order, Q.party_colors, 140) +
+            '<div style="font-weight:bold">' + c.name + '</div>' + vizHemicycle(c.seats, order, Q.party_colors, {width: 150, duration: 1.0, names: Q.party_names}) +
             '<div style="font-size:0.8em;font-weight:bold;color:' + (c.soc > 0.5 ? '#C0392B' : '#2F5D8C') + '">' + (c.soc > 0.5 ? 'Socialist majority' : 'Bourgeois majority') + '</div>' +
             '<div style="font-size:0.75em">' + (Q['gov_label_' + Q.muni.cities.indexOf(c)] || '') + '</div>' +
             '<div style="font-size:0.75em;text-align:left;margin-top:4px">' + list + '</div></div>';
