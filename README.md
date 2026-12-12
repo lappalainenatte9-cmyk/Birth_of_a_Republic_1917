@@ -11,7 +11,9 @@ Playable as the SDP from December 1917 to the presidential election of January 1
 - **Politics (1918 - 1919):** two turns a month. Prison camps or reconstruction, the monarchy question, the parties reorganize, the March 1919 election.
 - **The republic (1919 - 1925):** monthly turns (or skip three months). The 1919 constitution, the first President elected by Parliament, the Left split of 1920, elections every three years (or earlier if Parliament is dissolved), the 1925 electoral college.
 
-Elections: 16 districts of the time, d'Hondt, electoral alliances (vaaliliitot) that you can propose to other parties, and a results map. The Polls tab uses exactly the same calculation as election day. Parliament: bills are voted on party by party; you can lobby before the vote. Presidential elections: by Parliament in 1919 and by 300 electors from 1925, up to three ballots, with deals for your party's votes.
+Municipal elections: first in December 1918, then every year (a third of each council renewed); socialist town councils give the party resources. Shown on a map with the ten largest towns and the rural councils.
+
+Parliamentary elections: 16 districts of the time, d'Hondt, electoral alliances (vaaliliitot) that you can propose to other parties, and a results map. The Polls tab uses exactly the same calculation as election day. Parliament: bills are voted on party by party; you can lobby before the vote. Presidential elections: by Parliament in 1919 and by 300 electors from 1925, up to three ballots, with deals for your party's votes.
 
 Planned: the 1919 constitution and presidential election, the 1920s, the Lapua movement and Mäntsälä (to 1932), and a second playable side (the Senate).
 

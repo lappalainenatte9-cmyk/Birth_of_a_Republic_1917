@@ -252,6 +252,27 @@ Q.president_party = 0;
 Q.sdp_in_government = 0;
 Q.skp_founded = 0;
 Q.dissolved_1924 = 0;
+// municipal elections: first held in December 1918, then every year (a third of each council renewed).
+// The town mixes (workers, landless, farmers, middle, swedes) are game approximations.
+Q.cities = [
+  {name: 'Helsinki', district: 1, x: 405, y: 1300, mix: [45, 2, 1, 30, 22]},
+  {name: 'Turku', district: 2, x: 165, y: 1255, mix: [45, 3, 2, 28, 22]},
+  {name: 'Tampere', district: 5, x: 300, y: 1095, mix: [65, 3, 2, 25, 5]},
+  {name: 'Viipuri', district: 7, x: 690, y: 1215, mix: [45, 3, 2, 35, 15]},
+  {name: 'Pori', district: 3, x: 175, y: 1065, mix: [55, 3, 2, 30, 10]},
+  {name: 'Kotka', district: 6, x: 560, y: 1255, mix: [65, 3, 2, 22, 8]},
+  {name: 'Lahti', district: 4, x: 455, y: 1170, mix: [60, 3, 2, 30, 5]},
+  {name: 'Oulu', district: 14, x: 420, y: 640, mix: [45, 5, 3, 40, 7]},
+  {name: 'Vaasa', district: 12, x: 180, y: 930, mix: [35, 3, 2, 30, 30]},
+  {name: 'Kuopio', district: 9, x: 560, y: 930, mix: [40, 5, 5, 45, 5]}
+];
+Q.muni = null;
+Q.muni_count = 0;
+Q.muni_first = 0;
+Q.muni_focus = '';
+Q.muni_red_cities = 0;
+Q.muni_rural_pct = 0;
+Q.next_municipal_ym = 1918*12 + 12;
 for (var f of ['prison_camps_seen', 'skp_seen', 'king_seen', 'german_collapse_seen', 'reorganization_seen', 'russian_withdrawal_seen', 'white_guards_refuse_seen', 'harvest_seen', 'white_prisoners_seen', 'northern_resistance_seen', 'recognition_seen', 'constitution_1919_seen', 'pres_1919_seen', 'tartu_seen', 'stp_split_seen', 'arrests_seen', 'dissolution_seen', 'pres_1925_seen', 'election_1919_seen']) {
     Q[f] = 0;
 }
