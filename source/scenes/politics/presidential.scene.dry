@@ -231,7 +231,7 @@ if (el) {
 !}
 on-arrival: {!
 var cands = Q.pres_cands, el = Q.pres_electors, tot = Q.pres_total;
-var pref = {ml: ['ml', 'nsp', 'sp', 'rkp', 'sdp', 'stp'], nsp: ['nsp', 'ml', 'sdp', 'sp', 'rkp', 'stp'],
+var pref = {ml: ['ml', 'nsp', 'sp', 'rkp', 'sdp', 'stp'], nsp: ['nsp', 'ml', 'sp', 'sdp', 'rkp', 'stp'],
             sp: ['sp', 'rkp', 'ml', 'nsp', 'sdp', 'stp'], rkp: ['rkp', 'sp', 'nsp', 'ml', 'sdp', 'stp'],
             stp: ['stp', 'sdp', 'nsp', 'ml', 'sp', 'rkp'], kp: ['sp', 'ml', 'nsp', 'rkp', 'sdp', 'stp'],
             sdp: ['sdp', 'nsp', 'ml', 'stp', 'rkp', 'sp']};
