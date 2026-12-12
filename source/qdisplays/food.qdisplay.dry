@@ -1,0 +1,7 @@
+# food supply
+
+(..14.99) famine
+(14.99..29.99) severe shortage
+(29.99..49.99) shortage
+(49.99..74.99) strained
+(74.99..) adequate

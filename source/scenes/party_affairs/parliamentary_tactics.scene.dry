@@ -1,0 +1,33 @@
+title: The Parliamentary Group
+new-page: true
+view-if: parliamentary_tactics_timer <= 0 and phase1_over = 0
+on-arrival: parliamentary_tactics_timer = 3; month_actions += 1
+frequency: 100
+is-card: true
+tags: party_affairs
+
+= The Parliamentary Group
+
+With 92 of 200 seats, our deputies can delay and obstruct, but they cannot pass laws alone. The question is how to use them.
+
+- @reform_bills: Push reform bills that some bourgeois deputies can support.
+- @senate_seats: Demand that the SDP be given seats in the Senate.
+- @obstruct: Obstruct Parliament until the workers' demands are met.
+- @root: Do nothing for now.
+- @easy_discard
+
+@reform_bills
+on-arrival: ml_relation += 4; nsp_relation += 3; compromise_progress += 1; moderate_dissent -= 5; revolutionary_dissent += 4; workers_sdp += 1
+
+We table bills on poor relief, the eight-hour day and tenancy reform, written so that the Agrarians and the liberal Young Finns can vote for them. Progress is slow, but it is progress.
+
+@senate_seats
+subtitle: Requires good relations with the Agrarians and the Young Finns.
+on-arrival: senate_relation += 5; tension -= 4 if ml_relation >= 50 and nsp_relation >= 40; compromise_progress += 2 if ml_relation >= 50 and nsp_relation >= 40; revolutionary_dissent += 8; center_dissent += 3
+
+We demand a coalition Senate, as in the spring. [? if ml_relation >= 50 and nsp_relation >= 40 : The Agrarians and some Young Finns are open to the idea, and Svinhufvud is forced to discuss it. ?][? if ml_relation < 50 or nsp_relation < 40 : The bourgeois majority refuses outright. ?] Our revolutionaries say we are begging for crumbs.
+
+@obstruct
+on-arrival: tension += 5; senate_relation -= 6; ml_relation -= 4; nsp_relation -= 4; revolutionary_dissent -= 6; moderate_dissent += 6; senate_hardline += 1
+
+Our deputies talk out every session and block every bill. Parliament grinds to a halt, and the bourgeois press says the socialists have abandoned democracy.

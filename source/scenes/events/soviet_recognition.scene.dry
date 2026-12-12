@@ -1,0 +1,26 @@
+title: Recognition from Petrograd
+new-page: true
+subtitle: Lenin's government recognizes Finland
+tags: event
+view-if: year = 1917 and month = 12 and turn_in_month >= 2 and soviet_recognition_seen = 0 and phase1_over = 0
+on-arrival: soviet_recognition_seen = 1
+max-visits: 1
+
+= Recognition from Petrograd
+
+On the last day of the year, the Soviet government recognizes Finland's independence, after Svinhufvud's Senate asks for it. The Bolsheviks expect that a workers' revolution in Finland will soon follow, and that a red Finland will return to them as an ally.
+
+Our party helped smooth the contacts with Petrograd. How should we present this?
+
+- @credit: Claim credit for the recognition.
+- @quiet: Let the Senate have the credit.
+
+@credit
+on-arrival: soviet_relation += 8; workers_sdp += 2; landless_sdp += 1; revolutionary_dissent -= 4; sp_relation -= 4; rkp_relation -= 4
+
+Our papers tell the workers that independence was won by the solidarity of the Russian and Finnish working class. The bourgeois parties point out that Lenin expects to be repaid.
+
+@quiet
+on-arrival: senate_relation += 4; ml_relation += 2; revolutionary_dissent += 3
+
+We say little. The independence the whole nation wanted has been recognized, and we do not want to make it a party matter.

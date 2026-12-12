@@ -1,0 +1,38 @@
+title: The End of the Beginning
+new-page: true
+on-arrival: {!
+Q.tension_display = Math.round(Q.tension);
+Q.red_guard_display = Math.round(Q.red_guard_strength);
+Q.white_guard_display = Math.round(Q.white_guard_strength);
+Q.dissent_percent = Math.round(Q.dissent*100);
+!}
+
+= [? if civil_war = 1 : Civil War ?][? if civil_war = 0 : A Republic at Peace? ?]
+
+You have reached the end of the first part of *Birth of a Republic*.
+
+[? if civil_war = 1 : Finland is at war. The Reds hold the industrial south; the Whites hold the north and much of the countryside. ?] [? if civil_war = 1 and war_party_led = 1 : The party leads the revolution. ?][? if civil_war = 1 and war_party_led = 0 : The party has refused to lead the revolution, and has split. ?]
+[? if civil_war = 0 : Finland has avoided civil war, for now. What comes next - elections, a new constitution, and the question of the crofters - will decide whether the peace lasts. ?]
+
+**Your situation at the end of January 1918:**
+
+Red Guards: about [+ red_guard_display +] thousand, party control [+ red_guard_control : control +]
+
+White Guards: about [+ white_guard_display +] thousand, organization [+ white_guard_organization : progress +]
+
+Revolutionary preparations: [+ revolution_preparation : progress +]
+
+Food supply: [+ food_supply : food +]
+
+Tension: [+ tension_display +]/100
+
+Internal dissent: [+ dissent_percent : dissent +]
+
+Relations with the Agrarian League: [+ ml_relation : relationships +]
+
+The next part of the game - [? if civil_war = 1 : the war of 1918 and its aftermath ?][? if civil_war = 0 : the first year of the peace ?] - is still being written.
+
+- @restart: Return to the title screen.
+
+@restart
+game-over: true

@@ -1,60 +1,45 @@
-title: Next month
-set-bg: img/map_2.jpg
+title: Next turn
 is-hand: true
 on-arrival: {!
 if (Q.advisor_action_timer <= 0) {
     Q.pinnedCardsDescription = 'Advisors - an action is available.';
 } else if (Q.advisor_action_timer == 1) {
-    Q.pinnedCardsDescription = 'Advisors - next action available in 1 month.';
+    Q.pinnedCardsDescription = 'Advisors - next action available in 1 turn.';
 } else {
-    Q.pinnedCardsDescription = 'Advisors - next action available in ' + Q.advisor_action_timer + ' months.';
+    Q.pinnedCardsDescription = 'Advisors - next action available in ' + Q.advisor_action_timer + ' turns.';
 }
 !}
 max-cards: 3
 
 #Here, the main deck will be displayed. Clicking on the deck draws a card into your hand. Clicking on a card activates that card.
 
-[? if year = 1917 and month = 12 : Finland has declared independence. The future of the new nation remains uncertain. ?]
+[+ turn_in_month : period +] [+ month : month +] [+ year +]. The country is [+ tension : tension +].
 
 - @party
-- @govt
 - #advisor
-- @shuffle_leadership_pinned
 
 @main_easy
-set-bg: img/map_2.jpg
 is-hand: true
 on-arrival: {!
 if (Q.advisor_action_timer <= 0) {
     Q.pinnedCardsDescription = 'Advisors - an action is available.';
 } else if (Q.advisor_action_timer == 1) {
-    Q.pinnedCardsDescription = 'Advisors - next action available in 1 month.';
+    Q.pinnedCardsDescription = 'Advisors - next action available in 1 turn.';
 } else {
-    Q.pinnedCardsDescription = 'Advisors - next action available in ' + Q.advisor_action_timer + ' months.';
+    Q.pinnedCardsDescription = 'Advisors - next action available in ' + Q.advisor_action_timer + ' turns.';
 }
 !}
 max-cards: 4
 
 #Here, the main deck will be displayed. Clicking on the deck draws a card into your hand. Clicking on a card activates that card.
 
-[? if year = 1917 and month = 12 : Finland has declared independence. The future of the new nation remains uncertain. ?]
+[+ turn_in_month : period +] [+ month : month +] [+ year +]. The country is [+ tension : tension +].
 
 - @party
-- @govt
 - #advisor
-- @shuffle_leadership_pinned
 
 @party
 title: Party Affairs
-card-image: img/Vorwaerts_nr_1.png
 is-deck: true
 
 - #party_affairs
-
-@govt
-title: Government Affairs
-view-if: time >= 6
-card-image: img/reichstag_2.jpg
-is-deck: true
-
-- #govt_affairs

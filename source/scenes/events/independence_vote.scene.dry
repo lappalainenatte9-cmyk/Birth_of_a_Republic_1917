@@ -1,0 +1,30 @@
+title: The Declaration of Independence
+new-page: true
+subtitle: Parliament votes on Finland's independence
+tags: event
+view-if: year = 1917 and month = 12 and independence_vote_seen = 0 and phase1_over = 0
+on-arrival: independence_vote_seen = 1
+max-visits: 1
+
+= The Declaration of Independence
+
+On 6 December, the Senate's declaration of independence comes before Parliament. Nearly everyone in Finland wants independence; the question is how. The Senate wants to declare it unilaterally and seek recognition from the Western powers. Our party has argued that independence should be settled by agreement with the new Soviet government in Petrograd, and that Parliament, not the bourgeois Senate, should hold supreme power.
+
+- @support: Vote for the Senate's declaration.
+- @own: Put forward our own proposal.
+- @boycott: Denounce the declaration as a bourgeois maneuver.
+
+@support
+on-arrival: voted_for_declaration = 1; senate_relation += 10; ml_relation += 5; nsp_relation += 5; sp_relation += 4; middle_sdp += 3; farmers_sdp += 2; tension -= 4; compromise_progress += 1; revolutionary_dissent += 10; soviet_relation -= 5
+
+We set our reservations aside and vote with the bourgeois parties. The declaration passes with a large majority, and for one day the country seems united. Our revolutionaries grumble that we have handed the Senate a victory.
+
+@own
+on-arrival: center_dissent -= 5; revolutionary_dissent -= 3; soviet_relation += 3; tension += 2
+
+Our deputies present their own declaration, which would have independence negotiated with Petrograd. The bourgeois majority votes it down, 100 to 88, and passes the Senate's text. Finland is independent - but the vote shows a nation divided along class lines on the very day of its birth.
+
+@boycott
+on-arrival: tension += 6; revolutionary_dissent -= 8; moderate_dissent += 10; middle_sdp -= 3; senate_relation -= 8; ml_relation -= 5
+
+We denounce the Senate's declaration as a scheme to free the Finnish bourgeoisie from the Russian revolution. The declaration passes anyway, and many Finns wonder whether the socialists want independence at all.

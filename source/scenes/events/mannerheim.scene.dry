@@ -1,0 +1,26 @@
+title: The General
+new-page: true
+subtitle: The Senate finds a commander
+tags: event
+view-if: year = 1918 and month = 1 and turn_in_month >= 1 and mannerheim_seen = 0 and phase1_over = 0
+on-arrival: mannerheim_seen = 1; white_guard_organization += 2; white_guard_organization -= 1 if joint_police = 1; tension += 4; tension -= 2 if joint_police = 1
+max-visits: 1
+
+= The General
+
+The Senate appoints Gustaf Mannerheim, a former general of the Imperial Russian Army, to lead its military committee. He travels to Ostrobothnia, where the White Guards are strongest, and begins to turn them into an army.
+
+[? if joint_police = 1 : The agreement on a neutral police force limits what Mannerheim can do openly, but the White Guards continue to organize in the north. ?]
+
+- @protest: Protest in Parliament.
+- @note: Take note, and prepare accordingly.
+
+@protest
+on-arrival: tension += 2; revolutionary_dissent -= 3; senate_relation -= 3
+
+Our deputies ask by what right a Tsarist general commands Finnish citizens. The Senate does not answer.
+
+@note
+on-arrival: center_dissent -= 2
+
+We take note. Whatever happens next, the bourgeoisie will have a professional soldier on its side.

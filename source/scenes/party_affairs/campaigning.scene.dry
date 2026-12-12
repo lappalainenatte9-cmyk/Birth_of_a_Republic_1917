@@ -1,22 +1,21 @@
-title: Campaigning
+title: Agitation
 new-page: true
-on-arrival: month_actions += 1
+on-arrival: month_actions += 1; campaigning_timer = 2
+view-if: campaigning_timer <= 0
 max-visits: 36
 is-card: true
-card-image: img/flags.jpg
 frequency: 100
 tags: party_affairs
 
-= Campaigning
+= Agitation
 
-Whether or not we are in an electoral campaign, the party is always trying to broaden its voter base. Who should we focus our campaign efforts on?
+Whether or not an election is near, the party is always trying to broaden its base. Where should our agitators and newspapers concentrate their efforts?
 
-- @workers: The urban working class, our traditional support base.
-- @new_middle: The "new middle class" of government employees and white-collar workers.
-- @old_middle: The "old middle class" of small independent businessmen and artisans.
-- @rural: Rural workers and small farmers, who have felt neglected by us in the past.
-- @unemployed: The unemployed.
-- @catholics: Catholics, who typically support the Center Party.
+- @workers: The industrial workers, our traditional support base.
+- @landless: The crofters and the landless rural poor.
+- @farmers: The landowning farmers, who mostly vote Agrarian.
+- @middle: The Finnish-speaking middle class and intelligentsia.
+- @swedes: Swedish-speaking workers and fishermen along the coast.
 - @root: We either don't want to or cannot campaign right now.
 - @easy_discard
 
@@ -24,47 +23,38 @@ Whether or not we are in an electoral campaign, the party is always trying to br
 subtitle: -1 resources
 choose-if: resources >= 1
 unavailable-subtitle: Not enough resources.
-on-arrival: workers_spd += 6*(1-dissent); workers_spd -= 2 if unemployed >= 15; workers_spd -= 2 if unemployed >= 25; workers_spd += 6*(1-dissent) if wtb_adopted = 1; resources -= 1; workers_spd += 3*(1-dissent) if nationalization_progress >= 1;
+on-arrival: resources -= 1; workers_sdp += 5*(1-dissent); workers_sdp -= 2 if food_supply < 20
 
-We have increased our campaigning among the workers. [? if unemployed >= 15: The high levels of unemployment make our campaign more difficult. ?][? if wtb_adopted = 1 : Adopting the WTB plan gives us a new rallying point around which to attract workers. ?]
+Our agitators work the factory floors and workers' halls. [? if food_supply < 20 : Hungry workers are in no mood for speeches; many say the party should be doing more than talking. ?]
 
-@new_middle
+@landless
 subtitle: -1 resources
 choose-if: resources >= 1
 unavailable-subtitle: Not enough resources.
-on-arrival: new_middle_spd += 6*(1-dissent); new_middle_spd -= 4 if socialism <= 49 and peoples_party == 0; resources -= 1; peoples_party_support += 1;
+on-arrival: resources -= 1; landless_sdp += 5*(1-dissent); landless_sdp += 3*(1-dissent) if crofter_promise = 1; farmers_sdp -= 1
 
-We have increased our campaigning among the new middle class. [? if socialism <= 49 and peoples_party == 0: The popular antipathy towards socialism among this group makes our campaign more difficult. ?] [? if peoples_party > 0: As a people's party, we have an easier time increasing support among the middle class than before. ?]
+We send speakers to the villages and crofts. [? if crofter_promise = 1 : Our promise to free the crofters from their landlords is well received. ?]
 
-@old_middle
+@farmers
 subtitle: -1 resources
 choose-if: resources >= 1
 unavailable-subtitle: Not enough resources.
-on-arrival: old_middle_spd += 5*(1-dissent); resources -= 1; old_middle_spd -= 3 if nationalism >= 51 and peoples_party == 0; peoples_party_support += 1
+on-arrival: resources -= 1; farmers_sdp += 3*(1-dissent); farmers_sdp -= 2 if tension >= 70; ml_relation -= 2; revolutionary_dissent += 2
 
-We have increased our campaigning among the old middle class. [? if nationalism >= 51 and peoples_party == 0: The high levels of nationalism among this group make our campaign more difficult. ?] [? if peoples_party > 0: As a people's party, we have an easier time increasing support among the middle class than before. ?]
+We try to convince independent farmers that the party is not their enemy. [? if tension >= 70 : With armed guards on the streets, few farmers believe us. ?]
 
-@rural
+@middle
 subtitle: -1 resources
 choose-if: resources >= 1
 unavailable-subtitle: Not enough resources.
-on-arrival: rural_spd += 5*(1-dissent); rural_spd -= 3*(1-dissent) if peoples_party == 0; resources -= 1; peoples_party_support += 1; rural_spd += 3*(1-dissent) if rural_policy >= 2
+on-arrival: resources -= 1; middle_sdp += 3*(1-dissent); middle_sdp -= 2 if tension >= 70; revolutionary_dissent += 2; moderate_dissent -= 3
 
-We have increased our campaigning among farmers. [? if peoples_party == 0: We have not historically campaigned much among the farmers, and they do not trust us. ?][? if peoples_party > 0: As a people's party, we have an easier time increasing support among farmers than before. ?][? if rural_policy >= 2 : Our rural policies have made it easier for us to build support among farmers. ?]
+We appeal to teachers, officials and students in the name of democracy and Finnish national culture.
 
-@unemployed
+@swedes
 subtitle: -1 resources
 choose-if: resources >= 1
 unavailable-subtitle: Not enough resources.
-on-arrival: unemployed_spd += 6*(1-dissent); resources -= 1; unemployed_spd -= 3 if welfare < 0; unemployed_spd += 6*(1-dissent) if wtb_adopted = 1; unemployed_spd += 3*(1-dissent) if welfare >= 2;
+on-arrival: resources -= 1; swedes_sdp += 4*(1-dissent)
 
-We have increased our campaigning among the unemployed. [? if welfare < 0: The welfare cuts and resultant poverty make our campaign more difficult, since we are associated with the government that enacted these cuts, and our campaign may even backfire. ?][? if wtb_adopted = 1 : Adopting the WTB plan gives us a new rallying point around which to attract support from the unemployed. ?]
-
-@catholics
-subtitle: -1 resources
-choose-if: resources >= 1
-unavailable-subtitle: Not enough resources.
-view-if: peoples_party == 1
-on-arrival: catholics_spd += 6*(1-dissent); resources -= 1
-
-We have increased our campaigning among Catholics.
+Our Swedish-language papers campaign among workers and fishermen on the coast.

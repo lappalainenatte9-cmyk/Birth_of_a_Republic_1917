@@ -1,0 +1,26 @@
+title: The Crofter Question
+new-page: true
+view-if: crofter_question_timer <= 0 and phase1_over = 0 and crofter_promise = 0
+on-arrival: crofter_question_timer = 4; month_actions += 1
+frequency: 80
+is-card: true
+tags: party_affairs
+
+= The Crofter Question
+
+Tens of thousands of crofter families (torpparit) farm land they do not own, paying their landlords in labour. Evictions have been a bitter grievance for decades. Freeing the crofters would win the countryside, but it means taking land from its owners.
+
+- @liberation: Promise to make the crofters owners of their land.
+- @negotiate: Seek a compromise redemption law with the Agrarians.
+- @root: Avoid the question for now.
+- @easy_discard
+
+@liberation
+on-arrival: crofter_promise = 1; landless_sdp += 6*(1-dissent); farmers_sdp -= 3; ml_relation -= 4; sp_relation -= 4; rkp_relation -= 6; revolutionary_dissent -= 4; tension += 2
+
+We promise that the crofters will own the land they work, without compensation to the landlords. In the villages, this is the most popular thing the party has ever said.
+
+@negotiate
+on-arrival: crofter_promise = 1; landless_sdp += 3*(1-dissent); ml_relation += 6; compromise_progress += 1; compromise_progress += 1 if ml_relation >= 50; revolutionary_dissent += 4
+
+We propose a law allowing crofters to buy their land at a fair price with state loans. The Agrarians, many of whom are former crofters' sons, are interested.

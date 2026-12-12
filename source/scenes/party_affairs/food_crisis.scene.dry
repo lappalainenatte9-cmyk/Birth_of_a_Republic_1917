@@ -1,0 +1,37 @@
+title: The Food Question
+new-page: true
+view-if: food_crisis_timer <= 0 and phase1_over = 0
+on-arrival: food_crisis_timer = 3; month_actions += 1
+frequency: 150
+is-card: true
+tags: party_affairs
+
+= The Food Question
+
+Finland has long depended on grain from Russia, and the revolution has cut the supply. Bread rations in the towns are falling, and the price of what is available is beyond the reach of most workers. Farmers hoard their grain, or sell it at prices the poor cannot pay.
+
+- @requisition: Demand that the state requisition grain from the farmers.
+- @petrograd: Seek grain shipments from Petrograd.
+- @relief: Organize relief kitchens through the municipalities and cooperatives.
+- @root: There is nothing more we can do.
+- @easy_discard
+
+@requisition
+subtitle: Popular with the workers, hated by the farmers.
+on-arrival: food_supply += 8; workers_sdp += 3; landless_sdp += 2; farmers_sdp -= 4; ml_relation -= 8; kp_relation -= 5; tension += 4; unions_dissent -= 8; senate_hardline += 1
+
+We campaign for the forced requisitioning of grain, and in some districts the guards start enforcing it themselves. Some grain reaches the towns, but the countryside is furious.
+
+@petrograd
+subtitle: Depends on our relations with the Soviet government.
+on-arrival: food_supply += 4; food_supply += 6 if soviet_relation >= 50; soviet_relation += 3; sp_relation -= 3; rkp_relation -= 3
+
+Our representatives travel to Petrograd. [? if soviet_relation >= 50 : The Soviet government is willing to help its Finnish comrades, and several wagons of grain are sent north. ?][? if soviet_relation < 50 : Russia is hungry itself, and only a little grain arrives. ?] The bourgeois press asks whose side we are on.
+
+@relief
+subtitle: -1 resources. Reduces tension.
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; food_supply += 5; tension -= 4; moderate_dissent -= 4; unions_dissent -= 3; ml_relation += 2
+
+Working through the municipalities and the cooperative movement, we set up kitchens for the unemployed. It does not solve the shortage, but it keeps some of the hungriest off the streets.

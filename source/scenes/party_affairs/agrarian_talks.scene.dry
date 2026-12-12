@@ -1,0 +1,37 @@
+title: Talks with the Agrarians
+new-page: true
+view-if: agrarian_talks_timer <= 0 and phase1_over = 0
+on-arrival: agrarian_talks_timer = 3; month_actions += 1
+frequency: 120
+is-card: true
+tags: party_affairs
+
+= Talks with the Agrarians
+
+Of all the bourgeois parties, the Agrarian League is the least hostile to us. Its deputies are small farmers, many of them republicans who distrust the Helsinki elite as much as we do. If any bridge to a peaceful settlement exists, it runs through them.
+
+Relations with the Agrarian League: [+ ml_relation : relationships +].
+
+- @settlement: Propose a joint program: food, order, and reform.
+- @republic: Find common ground on a republican constitution.
+- @threaten: Warn them what will happen if Parliament ignores the workers.
+- @root: Do not approach them now.
+- @easy_discard
+
+@settlement
+subtitle: -1 resources. Progress towards a settlement depends on relations with the Agrarians.
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; compromise_progress += 1; compromise_progress += 1 if ml_relation >= 40; compromise_progress += 1 if ml_relation >= 60; ml_relation += 5; tension -= 3; revolutionary_dissent += 6; moderate_dissent -= 6
+
+We propose a program the Agrarians might accept: fair food distribution, a single neutral police force in place of both guards, and the long-promised reform of crofter tenancy. [? if ml_relation >= 40 : Several Agrarian deputies are interested, and talks continue in earnest. ?][? if ml_relation < 40 : The Agrarians listen politely, but they do not trust us. ?]
+
+@republic
+on-arrival: ml_relation += 7; nsp_relation += 3; sp_relation -= 3; rkp_relation -= 3; center_dissent -= 4; compromise_progress += 1 if ml_relation >= 50
+
+The Agrarians, like us, want Finland to be a republic, while many in the Finnish and Swedish parties dream of a monarchy. We agree to stand together on the question of the constitution.
+
+@threaten
+on-arrival: ml_relation -= 8; tension += 4; revolutionary_dissent -= 6; unions_dissent -= 3; senate_hardline += 1
+
+We tell them plainly: if Parliament will not feed the workers, the workers will feed themselves. The Agrarians take this as a threat, which it was.

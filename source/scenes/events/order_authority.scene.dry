@@ -1,0 +1,41 @@
+title: A Strong Order Authority
+new-page: true
+subtitle: The Senate asks Parliament for power to keep order
+tags: event
+view-if: year = 1918 and month = 1 and order_authority_seen = 0 and phase1_over = 0
+on-arrival: order_authority_seen = 1
+max-visits: 1
+
+= A Strong Order Authority
+
+The Senate asks Parliament to authorize it to create a strong force to keep order. Everyone knows that this force would be built from the White Guards. To the workers, it means arming the bourgeoisie against them; to the bourgeoisie, it is the only way to stop the Red Guards.
+
+[? if compromise_progress >= 3 and ml_relation >= 50 : Thanks to our talks with the Agrarians, there may be an alternative: a single neutral police force under Parliament's control, replacing both guards. ?]
+
+- @oppose: Vote against the Senate.
+- @joint: Propose a neutral police force under Parliament's control.
+- @strike: Threaten a general strike.
+
+@oppose
+on-arrival: tension += 6; senate_hardline += 1; revolutionary_dissent -= 5; white_guard_organization += 1
+
+We vote against, but the bourgeois majority carries the motion. The Senate now has a free hand, and the White Guards a legal cover.
+
+@joint
+subtitle: Requires some progress in negotiations and good relations with the Agrarians.
+go-to: joint_success if compromise_progress >= 3 and ml_relation >= 50; joint_fail if compromise_progress < 3 or ml_relation < 50
+
+@joint_success
+on-arrival: joint_police = 1; tension -= 12; compromise_progress += 2; senate_hardline -= 2; white_guard_organization -= 1; red_guard_control += 5; revolutionary_dissent += 10; moderate_dissent -= 10
+
+Enough Agrarians break with the other bourgeois parties to pass our amendment. The new order authority will be a neutral police force answerable to Parliament, recruited from neither guard. It is a fragile thing, but for the first time in months, the country takes a step back from the brink.
+
+@joint_fail
+on-arrival: tension += 3; senate_hardline += 1; white_guard_organization += 1; moderate_dissent += 5
+
+Our amendment fails: the Agrarians do not yet trust us enough to break ranks. The Senate's motion passes.
+
+@strike
+on-arrival: general_strike_threat = 1; tension += 10; revolution_preparation += 1; unions_dissent -= 8; revolutionary_dissent -= 8; moderate_dissent += 8; senate_hardline += 1; ml_relation -= 6
+
+We warn that the working class will answer with a general strike. The memory of November is fresh, and the threat is taken seriously - so seriously that the bourgeois deputies vote for the Senate's motion all the more firmly.

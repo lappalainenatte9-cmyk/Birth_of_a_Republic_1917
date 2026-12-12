@@ -1,0 +1,20 @@
+title: A Fragile Peace
+new-page: true
+subtitle: The country steps back from the brink
+tags: event
+view-if: phase1_over = 0 and year = 1918 and ((month = 1 and turn_in_month >= 2) or month >= 2) and compromise_progress >= 6 and tension < 50
+on-arrival: phase1_over = 1; civil_war = 0; peace = 1
+max-visits: 1
+
+= A Fragile Peace
+
+At the end of January, the moment many feared does not come. The Agrarians and enough of the Young Finns have accepted a settlement with our party: food relief, [? if joint_police = 1 : a neutral police force under Parliament, ?] an amnesty for the November strike, and a promise of reform for the crofters.
+
+Svinhufvud and the hard-liners in the Senate are furious, and the White Guards in Ostrobothnia have not disarmed. Our own revolutionaries call the settlement a betrayal. But for now, the guards stay in their halls, and Finns are not shooting Finns.
+
+This is not the history that happened. In reality, civil war broke out in the last days of January 1918.
+
+- @phase1_end_link: Continue...
+
+@phase1_end_link
+go-to: phase1_end

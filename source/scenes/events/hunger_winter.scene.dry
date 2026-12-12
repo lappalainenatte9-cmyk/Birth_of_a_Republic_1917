@@ -1,0 +1,27 @@
+title: The Hunger Winter
+new-page: true
+subtitle: Bread runs out in the towns
+tags: event
+view-if: food_supply < 20 and hunger_winter_seen = 0 and phase1_over = 0
+on-arrival: hunger_winter_seen = 1; tension += 5
+max-visits: 1
+
+= The Hunger Winter
+
+The bread ration in Helsinki and Tampere has fallen to almost nothing. Queues form before dawn outside empty shops. In working-class districts, children are visibly starving, and crowds gather outside the warehouses of merchants suspected of hoarding.
+
+- @relief: Spend the party's funds on emergency relief.
+- @demonstrate: Lead hunger demonstrations.
+
+@relief
+subtitle: -2 resources
+choose-if: resources >= 2
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 2; food_supply += 8; tension -= 4; unions_dissent -= 5; workers_sdp += 2
+
+The party and the unions empty their coffers to buy what food can be found. It is not enough, but it is something.
+
+@demonstrate
+on-arrival: tension += 5; unions_dissent -= 8; revolutionary_dissent -= 4; food_supply += 3; senate_hardline += 1
+
+Thousands march to demand bread. Some warehouses are opened by force. A little food is distributed; much more anger is released.

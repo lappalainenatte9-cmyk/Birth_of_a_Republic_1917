@@ -1,0 +1,24 @@
+title: The Guards Act Alone
+new-page: true
+subtitle: Radicals take matters into their own hands
+tags: event
+view-if: revolutionary_dissent >= 50 and red_guard_control < 50 and radicals_act_timer <= 0 and phase1_over = 0
+on-arrival: radicals_act_timer = 4; tension += 8; red_guard_control -= 5
+max-visits: 3
+
+= The Guards Act Alone
+
+Without consulting the party, a guard unit seizes a bourgeois newspaper office and arrests several "counter-revolutionaries". The revolutionaries in the party defend them; the bourgeois press says this is a taste of what a socialist Finland would look like.
+
+- @disown: Disown the action.
+- @defend: Defend the guards.
+
+@disown
+on-arrival: revolutionary_dissent += 5; moderate_dissent -= 5; ml_relation += 3; tension -= 2
+
+We publicly condemn the action and order the prisoners released. Some of them are.
+
+@defend
+on-arrival: revolutionary_dissent -= 8; tension += 3; ml_relation -= 4; senate_hardline += 1
+
+We refuse to condemn workers for defending themselves.

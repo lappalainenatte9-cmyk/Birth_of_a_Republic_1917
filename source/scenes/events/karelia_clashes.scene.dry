@@ -1,0 +1,24 @@
+title: Clashes in Karelia
+new-page: true
+subtitle: Shooting in Viipuri
+tags: event
+view-if: tension >= 70 and year = 1918 and karelia_clashes_seen = 0 and phase1_over = 0
+on-arrival: karelia_clashes_seen = 1; tension += 4
+max-visits: 1
+
+= Clashes in Karelia
+
+In and around Viipuri, Red and White Guards exchange fire. There are dead on both sides, and each blames the other. Russian soldiers in the town side openly with the Reds.
+
+- @mediate: Send party leaders to restore calm.
+- @defend: Defend the guards publicly.
+
+@mediate
+on-arrival: tension -= 6; red_guard_control += 5; revolutionary_dissent += 6
+
+Our representatives negotiate a local ceasefire. It holds, barely.
+
+@defend
+on-arrival: tension += 4; revolutionary_dissent -= 6; ml_relation -= 4; senate_hardline += 1
+
+We declare that the workers have every right to defend themselves against the butchers' guards.

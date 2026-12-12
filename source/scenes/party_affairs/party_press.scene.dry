@@ -1,0 +1,32 @@
+title: The Party Press
+new-page: true
+view-if: party_press_timer <= 0 and phase1_over = 0
+on-arrival: party_press_timer = 3; month_actions += 1
+frequency: 100
+is-card: true
+tags: party_affairs
+
+= The Party Press
+
+*Työmies* and the other party papers are read in every workers' hall in the country. What they say matters - both to our own members and to the bourgeoisie, who read them to learn what we are planning.
+
+- @revolutionary: Revolutionary rhetoric: the bourgeoisie will never give up power peacefully.
+- @democratic: Democratic rhetoric: Parliament and the ballot are the workers' weapons.
+- @calm: Call for calm and discipline.
+- @root: Leave the editors to it.
+- @easy_discard
+
+@revolutionary
+on-arrival: tension += 6; workers_sdp += 3; revolutionary_dissent -= 8; unions_dissent -= 4; moderate_dissent += 6; middle_sdp -= 3; farmers_sdp -= 2; senate_hardline += 1; revolution_preparation += 1
+
+The papers speak of class war and the example of Petrograd. Workers cheer, and the civil guards buy more rifles.
+
+@democratic
+on-arrival: tension -= 3; middle_sdp += 2; moderate_dissent -= 5; center_dissent -= 2; revolutionary_dissent += 5; nsp_relation += 2
+
+The papers remind readers that universal suffrage was won by the labour movement, and that it can win much more.
+
+@calm
+on-arrival: tension -= 5; red_guard_control += 4; revolutionary_dissent += 6; unions_dissent += 3
+
+The papers call on members to avoid provocations, to obey the party and not to take matters into their own hands.

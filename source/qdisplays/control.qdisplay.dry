@@ -1,0 +1,7 @@
+# party control over the Red Guards
+
+(..24.99) none
+(24.99..44.99) weak
+(44.99..64.99) partial
+(64.99..84.99) firm
+(84.99..) complete

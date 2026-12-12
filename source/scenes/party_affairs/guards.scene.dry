@@ -1,0 +1,39 @@
+title: The Workers' Guards
+new-page: true
+view-if: guards_timer <= 0 and phase1_over = 0
+on-arrival: guards_timer = 3; month_actions += 1
+frequency: 150
+is-card: true
+tags: party_affairs
+
+= The Workers' Guards
+
+The order guards were founded to protect workers during the strikes, but since November they have become something more. Guard units in Helsinki and the industrial towns make their own decisions, requisition food and sometimes arrest "enemies of the workers". [? if red_guard_control < 40 : The party leadership has little real authority over them. ?]
+
+The bourgeois press calls them the Red Guards, and the civil guards are arming in response.
+
+- @discipline: Bring the guards under party discipline.
+- @arm: Arm and expand the guards.
+- @restrain: Restrain the guards and reduce their numbers.
+- @root: Leave the guards alone for now.
+- @easy_discard
+
+@discipline
+subtitle: -1 resources. Increases party control over the guards.
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: resources -= 1; red_guard_control += 15*(1-dissent); tension -= 3; revolutionary_dissent += 5
+
+We appoint party men to lead the guard units and insist that the guards act only on the orders of the party and the unions. Some guard leaders resent being told what to do.
+
+@arm
+subtitle: Strengthens the guards. Raises tension.
+on-arrival: red_guard_strength += 5; revolution_preparation += 1; tension += 6; revolutionary_dissent -= 8; moderate_dissent += 8; senate_hardline += 1; ml_relation -= 4; nsp_relation -= 3
+
+New recruits flood in, many of them unemployed young men. Weapons are bought or begged from Russian soldiers. The bourgeois parties see this as preparation for a revolution, and perhaps they are right.
+
+@restrain
+subtitle: Reduces tension, but angers the revolutionaries.
+on-arrival: red_guard_strength -= 4; tension -= 7; red_guard_control -= 5 if red_guard_control < 40; revolutionary_dissent += 12; unions_dissent += 4; moderate_dissent -= 6; ml_relation += 4; compromise_progress += 1; revolution_preparation -= 1
+
+We order the guards to reduce their patrols and send home those without a job in the movement. [? if red_guard_control < 40 : Many units simply ignore us. ?] The revolutionaries accuse us of disarming the working class in the face of the butchers.

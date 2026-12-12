@@ -1,0 +1,7 @@
+# progress on a 0-10 scale
+
+(..0.99) none
+(0.99..2.99) little
+(2.99..5.99) some
+(5.99..7.99) considerable
+(7.99..) great

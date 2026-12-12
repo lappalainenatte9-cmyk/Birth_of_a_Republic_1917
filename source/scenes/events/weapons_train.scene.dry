@@ -1,0 +1,35 @@
+title: Rifles from Petrograd
+new-page: true
+subtitle: An offer of arms
+tags: event
+view-if: year = 1918 and month = 1 and turn_in_month >= 1 and weapons_train_seen = 0 and phase1_over = 0
+on-arrival: weapons_train_seen = 1
+max-visits: 1
+
+= Rifles from Petrograd
+
+Our contacts in Petrograd send word: the Soviet government is willing to send a trainload of rifles and ammunition for the Red Guards. Finnish revolutionaries in Petrograd are ready to escort it across the border.
+
+Everyone understands what this means. If we accept, the guards will be armed for a real war. If we refuse, the revolutionaries will say we have left the workers defenseless against Mannerheim.
+
+- @accept: Accept the weapons for the guards.
+- @control: Accept them, but keep them in party depots.
+- @refuse: Refuse the weapons.
+
+@accept
+on-arrival: accepted_weapons = 1; red_guard_strength += 8; revolution_preparation += 2; tension += 10; soviet_relation += 5; revolutionary_dissent -= 12; moderate_dissent += 12; senate_hardline += 2; ml_relation -= 6
+
+The train arrives in Helsinki. Within days, the rifles are in the hands of the guards - and the news is in every bourgeois newspaper.
+
+@control
+subtitle: Requires partial party control over the guards.
+choose-if: red_guard_control >= 45
+unavailable-subtitle: The guards would never accept this.
+on-arrival: accepted_weapons = 1; red_guard_strength += 4; revolution_preparation += 1; red_guard_control += 10; tension += 5; revolutionary_dissent -= 4; moderate_dissent += 6; senate_hardline += 1
+
+The weapons are stored in depots controlled by the party executive. The guards grumble, but our hold over them grows.
+
+@refuse
+on-arrival: tension -= 6; compromise_progress += 1; revolutionary_dissent += 15; unions_dissent += 5; red_guard_control -= 8; soviet_relation -= 6; ml_relation += 5; moderate_dissent -= 8
+
+We decline the offer. The revolutionaries are furious, and some guard units begin looking for weapons on their own. The Agrarians, at least, notice.

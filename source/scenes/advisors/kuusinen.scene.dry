@@ -1,0 +1,33 @@
+title: Otto Wille Kuusinen
+is-pinned-card: true
+tags: advisor, center
+view-if: kuusinen_advisor = 1
+new-page: true
+
+= Otto Wille Kuusinen
+
+The party's leading theorist and one of its most skilled writers. Kuusinen is a man of the center: he believes in revolution in principle, but has warned the party against adventures it cannot win.
+
+- @program
+- @unity
+- @root: Return to main
+
+@program
+title: A democratic program
+subtitle: Improves relations with the Agrarians and Young Finns; some progress towards a settlement.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; ml_relation += 5; nsp_relation += 5; middle_sdp += 2; compromise_progress += 1; revolutionary_dissent += 3
+
+Kuusinen drafts a program for a democratic republic: a sovereign Parliament, no monarchy, and social reform. Even some of our opponents admit it is well written.
+
+
+@unity
+title: Hold the party together
+subtitle: Reduces dissent across the party.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; revolutionary_dissent -= 7; center_dissent -= 10; moderate_dissent -= 7; unions_dissent -= 7
+
+Kuusinen's resolutions paper over the cracks in the party, at least for a while.
+

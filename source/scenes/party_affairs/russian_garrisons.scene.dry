@@ -1,0 +1,32 @@
+title: The Russian Garrisons
+new-page: true
+view-if: russian_garrisons_timer <= 0 and phase1_over = 0
+on-arrival: russian_garrisons_timer = 4; month_actions += 1
+frequency: 80
+is-card: true
+tags: party_affairs
+
+= The Russian Garrisons
+
+About [+ russian_display +] thousand Russian soldiers remain in Finland. Discipline has collapsed; the soldiers' committees are dominated by Bolsheviks and the men want to go home. Their depots are full of rifles.
+
+- @weapons: Ask the soldiers' committees for weapons for the guards.
+- @withdrawal: Support the Senate's demand that Russian troops leave Finland.
+- @neutral: Keep our distance.
+- @root: Do nothing.
+- @easy_discard
+
+@weapons
+on-arrival: red_guard_strength += 3; revolution_preparation += 1; russian_red_sympathy += 10; tension += 6; senate_hardline += 1; sp_relation -= 5; rkp_relation -= 5; ml_relation -= 3; revolutionary_dissent -= 6; moderate_dissent += 6
+
+Several thousand rifles change hands, some for money, some for comradeship. The bourgeois press reports every one of them.
+
+@withdrawal
+on-arrival: russian_troops -= 5; russian_red_sympathy -= 10; senate_relation += 6; ml_relation += 4; tension -= 3; revolutionary_dissent += 8; soviet_relation -= 5; compromise_progress += 1
+
+We declare that an independent Finland should not host foreign troops, and support the Senate's request to Petrograd. Some soldiers begin to leave; our revolutionaries call this a betrayal of the international proletariat.
+
+@neutral
+on-arrival: center_dissent -= 3
+
+We keep the party out of the affairs of the Russian garrisons.

@@ -1,0 +1,35 @@
+title: The Red Lantern
+new-page: true
+subtitle: Civil war breaks out
+tags: event
+view-if: phase1_over = 0 and (tension >= 100 or (year = 1918 and month = 1 and turn_in_month >= 2 and (compromise_progress < 6 or tension >= 50)) or (year = 1918 and month >= 2 and (compromise_progress < 6 or tension >= 50)))
+on-arrival: phase1_over = 1; civil_war = 1; war_reds_first = 1 if revolution_preparation >= 4; war_early = 1 if year = 1917 or (year = 1918 and month = 1 and turn_in_month < 2)
+max-visits: 1
+
+= The Red Lantern
+
+[? if war_early = 1 : The crisis spirals out of control sooner than anyone expected. After yet another shooting, both guards mobilize, and there is no going back. ?][? if war_early = 0 : At the end of January, the Senate declares the White Guards to be the government's troops. To the workers' movement, this is a declaration of war. ?]
+
+[? if war_reds_first = 1 : Our preparations pay off. On the evening the order is given, a red lantern is lit in the tower of the Helsinki Workers' Hall, and within hours the guards hold the railway stations, the telephone exchange and the Senate building. The party executive forms a revolutionary government, the People's Delegation, in southern Finland. ?][? if war_reds_first = 0 : The guards act before the party has decided anything. Units in Helsinki and the southern towns seize public buildings; the party executive, faced with a revolution already under way, has to choose whether to lead it or be swept aside. ?]
+
+In Ostrobothnia, Mannerheim's White Guards disarm the Russian garrisons and seize their weapons. The Senators who escape Helsinki set up a government in Vaasa. Finland, independent for less than two months, is at war with itself.
+
+- @lead: The party must lead the revolution.
+- @abstain: We cannot take part in this.
+
+@lead
+on-arrival: revolutionary_dissent -= 20; moderate_dissent += 25; war_party_led = 1; red_guard_control += 15
+
+The party executive takes command. Manner, Kuusinen, Tokoi and others join the People's Delegation. Tanner and a handful of moderates refuse, and stay out of the fighting.
+
+- @phase1_end_link: Continue...
+
+@abstain
+on-arrival: revolutionary_dissent += 30; moderate_dissent -= 20; war_party_led = 0; red_guard_control -= 20
+
+We declare that the party will not take up arms. The guards and the revolutionaries go ahead without us, and the party splits in two.
+
+- @phase1_end_link: Continue...
+
+@phase1_end_link
+go-to: phase1_end

@@ -1,0 +1,33 @@
+title: Väinö Tanner
+is-pinned-card: true
+tags: advisor, moderate
+view-if: tanner_advisor = 1
+new-page: true
+
+= Väinö Tanner
+
+A leader of the cooperative movement and the most prominent opponent of revolution within the party. Tanner is respected by many bourgeois politicians and distrusted by the radicals.
+
+- @bridge
+- @cooperatives
+- @root: Return to main
+
+@bridge
+title: Bridge to the bourgeois parties
+subtitle: Significant progress towards a settlement. Angers the revolutionaries.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; compromise_progress += 2; ml_relation += 5; nsp_relation += 4; tension -= 4; revolutionary_dissent += 10; moderate_dissent -= 8
+
+Tanner quietly meets Agrarian and Young Finnish leaders. He brings back a sketch of a deal: food relief, joint control of the police, and no prosecutions for the November strike.
+
+
+@cooperatives
+title: Food through the cooperatives
+subtitle: Improves the food supply.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; food_supply += 7; tension -= 2; unions_dissent -= 4
+
+The cooperative movement uses its networks to bring grain and potatoes into the towns.
+

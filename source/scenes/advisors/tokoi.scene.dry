@@ -1,0 +1,33 @@
+title: Oskari Tokoi
+is-pinned-card: true
+tags: advisor, center
+view-if: tokoi_advisor = 1
+new-page: true
+
+= Oskari Tokoi
+
+A former miner and trade unionist who chaired the coalition Senate from March to November 1917. Tokoi knows both the labour movement and the corridors of government.
+
+- @senate_talks
+- @unions_calm
+- @root: Return to main
+
+@senate_talks
+title: Talk to the Senate
+subtitle: Improves relations with the Senate and makes it less hard-line.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; senate_relation += 8; senate_hardline -= 1; tension -= 3; compromise_progress += 1; revolutionary_dissent += 4
+
+Tokoi uses his old contacts among the senators. Svinhufvud will not yield, but some of his colleagues are less eager for a confrontation.
+
+
+@unions_calm
+title: Calm the unions
+subtitle: Reduces union dissent and tension.
+choose-if: advisor_action_timer <= 0
+unavailable-subtitle: [? if advisor_action_timer > 0 : [+ advisor_action_timer +] turns before next advisor action. ?]
+on-arrival: advisor_action_timer = 2; last_advisor_action = 1; unions_dissent -= 12; tension -= 3
+
+Tokoi tours the union locals, promising relief and asking for patience.
+

@@ -1,0 +1,40 @@
+title: The Party Council
+new-page: true
+view-if: party_council_timer <= 0
+on-arrival: party_council_timer = 4; month_actions += 1
+frequency: 100
+is-card: true
+tags: party_affairs
+
+= The Party Council
+
+The party council and the trade union leadership meet to settle the party's line. Every faction wants concessions.
+
+Current internal dissent: [+ dissent_percent : dissent +].
+
+- @revolutionary: Give the revolutionaries more say in the leadership.
+- @center: Seek a compromise line acceptable to the center.
+- @moderate: Back the moderates and the parliamentary group.
+- @unions: Put the trade unions' demands first.
+- @root: Postpone the meeting.
+- @easy_discard
+
+@revolutionary
+on-arrival: revolutionary_dissent -= 15; revolutionary_strength += 4; moderate_dissent += 10; moderate_strength -= 3; revolution_preparation += 1; tension += 2
+
+The revolutionaries win several seats on the party executive.
+
+@center
+on-arrival: center_dissent -= 10; revolutionary_dissent -= 4; moderate_dissent -= 4; unions_dissent -= 4
+
+A carefully worded resolution satisfies nobody completely, but angers nobody very much.
+
+@moderate
+on-arrival: moderate_dissent -= 15; moderate_strength += 3; revolutionary_dissent += 10; unions_dissent += 4; compromise_progress += 1 if ml_relation >= 40
+
+The council backs the parliamentary road. The revolutionaries walk out of the meeting in protest.
+
+@unions
+on-arrival: unions_dissent -= 15; unions_strength += 3; resources += 1; moderate_dissent += 4; tension += 2
+
+The council adopts the unions' demands on unemployment relief and food. The unions open their strike funds to the party.
