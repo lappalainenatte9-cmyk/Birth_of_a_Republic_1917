@@ -134,10 +134,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -170,7 +170,7 @@ if (fp) {
 var el = (typeof document !== 'undefined') ? document.getElementById('gov_panel') : null;
 if (el && Q.cabinet) {
     var c = Q.cabinet;
-    var names = c.caretaker ? '<i>Caretaker cabinet of officials</i>' : c.parties.map(function(p) { return '<b style="color:#111;border-bottom:3px solid ' + Q.party_colors[p] + '">' + Q.party_names[p] + '</b>'; }).join(', ');
+    var names = c.caretaker ? '<i>Caretaker cabinet of officials</i>' : c.parties.map(function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + Q.party_colors[p] + '">' + Q.party_names[p] + '</b>'; }).join(', ');
     var seats = {};
     for (var p of Q.parties) { seats[p] = p == 'sdp' ? (Q.sdp_active_seats !== undefined ? Q.sdp_active_seats : Q.sdp_seats) : (Q[p + '_seats'] || 0); }
     var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; });
@@ -178,7 +178,7 @@ if (el && Q.cabinet) {
     for (var p of order) { cols[p] = (c.parties.indexOf(p) >= 0) ? Q.party_colors[p] : '#c8c8c8'; }
     el.innerHTML = '<div style="text-align:center"><div style="font-size:1.3em;letter-spacing:0.08em">' + c.name.toUpperCase() + '</div>' +
         '<div>' + names + '</div><div style="margin:4px 0">Prime Minister: ' + c.pm + '</div>' +
-        '<div>The <b style="color:#111;border-bottom:3px solid ' + Q.party_colors[Q.player] + '">' + Q.player_name + '</b> is ' + (Q.in_cabinet ? '' : '<b>not</b> ') + 'currently in government.</div>' +
+        '<div>The <b style="color:inherit;border-bottom:3px solid ' + Q.party_colors[Q.player] + '">' + Q.player_name + '</b> is ' + (Q.in_cabinet ? '' : '<b>not</b> ') + 'currently in government.</div>' +
         '<div style="font-size:0.85em;margin:4px 0">Government seats in colour: ' + (Q.cabinet_seats || 0) + ' of 200. Stability: ' + Math.round(Q.cabinet_stability) + '/100.</div>' +
         vizHemicycle(seats, order, cols, {width: 300, duration: 0.8, names: Q.party_names}) + igBars(Q) + '</div>';
 }
@@ -225,8 +225,8 @@ var h = '<div style="font-size:0.85em">If an election were held now (district by
 var maxv = 1; for (var p of rows) { maxv = Math.max(maxv, parseFloat(Q[p + '_votes'])); }
 for (var p of rows) {
     var v = parseFloat(Q[p + '_votes']), seats = Q[p + '_proj_seats'] || 0, now = Q[p + '_seats'] || 0, d = seats - now;
-    h += '<tr' + (p == Q.player ? ' style="font-weight:bold"' : '') + '><td style="padding:3px 0;color:#111"><span style="display:inline-block;width:0.8em;height:0.8em;background:' + col[p] + ';border:1px solid #333;margin-right:4px"></span>' + nm[p] + '</td>' +
-         '<td style="text-align:right;color:#111">' + v.toFixed(1) + '%</td><td style="text-align:right;color:#111">' + seats + '</td><td style="text-align:right;font-size:0.8em;color:' + (d > 0 ? '#2e7d32' : (d < 0 ? '#c0392b' : '#555')) + '">' + (d > 0 ? '+' + d : (d < 0 ? d : '')) + '</td></tr>' +
+    h += '<tr' + (p == Q.player ? ' style="font-weight:bold"' : '') + '><td style="padding:3px 0;color:inherit"><span style="display:inline-block;width:0.8em;height:0.8em;background:' + col[p] + ';border:1px solid #333;margin-right:4px"></span>' + nm[p] + '</td>' +
+         '<td style="text-align:right;color:inherit">' + v.toFixed(1) + '%</td><td style="text-align:right;color:inherit">' + seats + '</td><td style="text-align:right;font-size:0.8em;color:' + (d > 0 ? '#2e7d32' : (d < 0 ? '#c0392b' : '#555')) + '">' + (d > 0 ? '+' + d : (d < 0 ? d : '')) + '</td></tr>' +
          '<tr><td colspan="4"><div style="height:5px;background:#ddd"><div style="height:5px;width:' + (100*v/maxv).toFixed(0) + '%;background:' + col[p] + '"></div></div></td></tr>';
 }
 h += '</table><div style="font-size:0.75em;opacity:0.8">Seats: projected seats, and the change from the present Parliament.</div>';
@@ -243,12 +243,12 @@ if (hist.length >= 2) {
     }
     var m0 = hist[0].ym, m1 = hist[hist.length - 1].ym;
     svg += '<text x="0" y="' + (H + 12) + '" font-size="8" fill="#555">' + Math.floor((m0 - 1)/12) + '</text><text x="' + W + '" y="' + (H + 12) + '" font-size="8" fill="#555" text-anchor="end">' + Math.floor((m1 - 1)/12) + '</text></svg>';
-    h += '<div style="margin-top:10px;font-weight:bold;color:#111">Poll trend, last ' + hist.length + ' months</div>' + svg;
+    h += '<div style="margin-top:10px;font-weight:bold;color:inherit">Poll trend, last ' + hist.length + ' months</div>' + svg;
 }
 // support by group
 var G = [['workers', 'Industrial workers'], ['landless', 'Crofters and landless'], ['farmers', 'Landowning farmers'], ['middle', 'Middle class'], ['swedes', 'Swedish speakers']];
-h += '<div style="margin-top:10px;font-weight:bold;color:#111">' + Q.player_name + ' support by group</div><table style="width:100%;font-size:0.9em">';
-for (var g of G) { var v = Q[g[0] + '_' + Q.player + '_display'] || 0; h += '<tr><td style="color:#111">' + g[1] + '</td><td style="width:45%"><div style="height:8px;background:#ddd"><div style="height:8px;width:' + v + '%;background:' + col[Q.player] + '"></div></div></td><td style="text-align:right;color:#111">' + v + '%</td></tr>'; }
+h += '<div style="margin-top:10px;font-weight:bold;color:inherit">' + Q.player_name + ' support by group</div><table style="width:100%;font-size:0.9em">';
+for (var g of G) { var v = Q[g[0] + '_' + Q.player + '_display'] || 0; h += '<tr><td style="color:inherit">' + g[1] + '</td><td style="width:45%"><div style="height:8px;background:#ddd"><div style="height:8px;width:' + v + '%;background:' + col[Q.player] + '"></div></div></td><td style="text-align:right;color:inherit">' + v + '%</td></tr>'; }
 h += '</table>';
 el.innerHTML = h;
 }, 0); }

@@ -154,10 +154,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +

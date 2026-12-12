@@ -68,10 +68,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -82,6 +82,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -126,13 +217,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -155,7 +248,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -332,10 +425,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -346,6 +439,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -390,13 +574,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -419,7 +605,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -548,10 +734,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -562,6 +748,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -606,13 +883,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -635,7 +914,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -792,10 +1071,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -806,6 +1085,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -850,13 +1220,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -879,7 +1251,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -1043,10 +1415,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -1057,6 +1429,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -1101,13 +1564,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -1130,7 +1595,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -1294,10 +1759,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -1308,6 +1773,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -1352,13 +1908,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -1381,7 +1939,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -1545,10 +2103,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -1559,6 +2117,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -1603,13 +2252,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -1632,7 +2283,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -1796,10 +2447,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -1810,6 +2461,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -1854,13 +2596,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -1883,7 +2627,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -2047,10 +2791,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -2061,6 +2805,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -2105,13 +2940,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -2134,7 +2971,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -2298,10 +3135,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -2312,6 +3149,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -2356,13 +3284,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -2385,7 +3315,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -2549,10 +3479,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -2563,6 +3493,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -2607,13 +3628,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -2636,7 +3659,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -2800,10 +3823,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -2814,6 +3837,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -2858,13 +3972,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -2887,7 +4003,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +
@@ -3051,10 +4167,10 @@ var vizBars = function(rows, opts) {
         (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
         '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
     rows.forEach(function(r, idx) {
-        var fg = r.light ? '#111' : '#fff';
+        var fg = '#111';
         var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
         html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
-            '<div style="display:flex;align-items:center;background:' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
             '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
             (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
             '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
@@ -3065,6 +4181,97 @@ var vizBars = function(rows, opts) {
     return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
 };
 var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+// Simplified town arms of the ten towns, drawn from their blazons (in their 1920s form where known).
+var TH_ARMS = (function() {
+    var AZ = '#1f5aa6', GU = '#c8102e', OR = '#f2c200', AR = '#ffffff', SA = '#1a1a1a';
+    var S = 'stroke="#1a1a1a" stroke-width="2" stroke-linejoin="round"';
+    var crown = function(x, y, w, col) { // a simple open crown, top-left at x,y
+        var h = w*0.6;
+        return '<path ' + S + ' fill="' + col + '" d="M' + x + ' ' + (y + h) + ' L' + x + ' ' + (y + h*0.25) + ' L' + (x + w*0.25) + ' ' + (y + h*0.55) +
+            ' L' + (x + w*0.5) + ' ' + y + ' L' + (x + w*0.75) + ' ' + (y + h*0.55) + ' L' + (x + w) + ' ' + (y + h*0.25) + ' L' + (x + w) + ' ' + (y + h) + ' Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="' + x + '" y="' + (y + h) + '" width="' + w + '" height="' + (h*0.3) + '"/>';
+    };
+    var lily = function(x, y, s, col) {
+        return '<g transform="translate(' + x + ' ' + y + ') scale(' + s + ')"><path ' + S + ' fill="' + col + '" d="M0 -14 C6 -6 6 2 0 8 C-6 2 -6 -6 0 -14 Z M-2 4 C-10 -2 -16 2 -12 10 C-9 8 -5 8 -2 9 Z M2 4 C10 -2 16 2 12 10 C9 8 5 8 2 9 Z"/>' +
+            '<rect ' + S + ' fill="' + col + '" x="-7" y="7" width="14" height="4"/><path ' + S + ' fill="' + col + '" d="M-2 11 L2 11 L1 17 L-1 17 Z"/></g>';
+    };
+    var waves = function(y, col, amp) {
+        var d = 'M0 ' + y;
+        for (var x = 0; x < 200; x += 25) { d += ' q12.5 ' + (-amp) + ' 25 0'; }
+        return d + ' L200 260 L0 260 Z';
+    };
+    var A = [];
+    // 0 Helsinki: azure, on a wavy silver base a golden boat; a golden crown above
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/><path ' + S + ' fill="' + AR + '" d="' + waves(178, AR, 10) + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M40 150 L160 150 L145 175 L55 175 Z"/><rect ' + S + ' fill="' + OR + '" x="97" y="95" width="6" height="55"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M103 100 L135 140 L103 140 Z"/>' + crown(70, 28, 60, OR) +
+        '<circle cx="100" cy="58" r="4" fill="' + AZ + '"/><circle cx="82" cy="60" r="3" fill="' + AR + '"/><circle cx="118" cy="60" r="3" fill="' + AR + '"/>');
+    // 1 Turku: azure, a golden Gothic A between four silver lilies 1+2+1
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 62 L68 170 L84 170 L92 142 L108 142 L116 170 L132 170 Z M96 128 L100 108 L104 128 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="78" y="56" width="44" height="10"/>' +
+        lily(100, 36, 1.1, AR) + lily(40, 115, 1.1, AR) + lily(160, 115, 1.1, AR) + lily(100, 198, 1.1, AR));
+    // 2 Tampere: gules, a golden wavy bar between a hammer above and a staff of Mercury below
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M0 112 q25 -10 50 0 t50 0 t50 0 t50 0 L200 132 q-25 10 -50 0 t-50 0 t-50 0 t-50 0 Z"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="96" y="40" width="8" height="58"/><rect ' + S + ' fill="' + OR + '" x="76" y="30" width="48" height="16" rx="2"/>' +
+        '<rect ' + S + ' fill="' + OR + '" x="97" y="148" width="6" height="66"/><circle ' + S + ' fill="' + OR + '" cx="100" cy="146" r="6"/>' +
+        '<path stroke="' + OR + '" stroke-width="5" fill="none" d="M86 160 q14 10 28 0 M86 178 q14 -10 28 0 M86 160 q-6 9 0 18 M114 160 q6 9 0 18"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 152 L80 142 L84 152 Z M100 152 L120 142 L116 152 Z"/>');
+    // 3 Viipuri: per fess gules and azure, a golden W between three golden crowns
+    A.push('<rect width="200" height="120" fill="' + GU + '"/><rect y="120" width="200" height="120" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M48 92 L64 92 L76 136 L90 100 L110 100 L124 136 L136 92 L152 92 L132 156 L116 156 L100 118 L84 156 L68 156 Z"/>' +
+        crown(28, 30, 44, OR) + crown(128, 30, 44, OR) + crown(78, 168, 44, OR));
+    // 4 Pori: or, a black bear's head affronty with a red crown and a red tongue
+    A.push('<rect width="200" height="240" fill="' + OR + '"/>' +
+        '<circle ' + S + ' fill="' + SA + '" cx="62" cy="88" r="16"/><circle ' + S + ' fill="' + SA + '" cx="138" cy="88" r="16"/>' +
+        '<path ' + S + ' fill="' + SA + '" d="M100 80 C60 80 50 120 58 150 C66 180 86 196 100 196 C114 196 134 180 142 150 C150 120 140 80 100 80 Z"/>' +
+        '<circle cx="82" cy="128" r="5" fill="' + AR + '"/><circle cx="118" cy="128" r="5" fill="' + AR + '"/>' +
+        '<ellipse cx="100" cy="162" rx="12" ry="8" fill="#555"/><path ' + S + ' fill="' + GU + '" d="M94 180 Q100 204 106 180 Z"/>' + crown(70, 40, 60, GU));
+    // 5 Kotka: per fess azure and argent, a golden eagle over a crossed anchor and staff of Mercury
+    A.push('<rect width="200" height="120" fill="' + AZ + '"/><rect y="120" width="200" height="120" fill="' + AR + '"/>' +
+        '<path stroke="' + SA + '" stroke-width="8" fill="none" d="M50 200 L150 70 M150 200 L50 70"/>' +
+        '<path stroke="' + SA + '" stroke-width="6" fill="none" d="M38 186 q12 24 30 18 M60 196 L48 180"/><circle cx="152" cy="66" r="7" fill="' + SA + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 C92 70 88 78 90 86 L60 70 C50 90 60 110 80 112 L88 120 L82 150 L100 140 L118 150 L112 120 L120 112 C140 110 150 90 140 70 L110 86 C112 78 108 70 100 70 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 70 L110 64 L104 74 Z"/>');
+    // 6 Lahti (1912): argent, a black railway wheel with seven spokes, a red flame rising from each
+    var w = '<rect width="200" height="240" fill="' + AR + '"/>';
+    for (var k = 0; k < 7; k++) {
+        var a = -Math.PI/2 + k*2*Math.PI/7, cx = 100 + Math.cos(a)*54, cy = 120 + Math.sin(a)*54;
+        var deg = a*180/Math.PI + 90;
+        w += '<path ' + S + ' fill="' + GU + '" transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + deg.toFixed(1) + ')" d="M-8 0 C-10 -10 -2 -14 0 -26 C2 -14 10 -10 8 0 Z"/>';
+        w += '<line stroke="' + SA + '" stroke-width="6" x1="100" y1="120" x2="' + (100 + Math.cos(a)*46).toFixed(1) + '" y2="' + (120 + Math.sin(a)*46).toFixed(1) + '"/>';
+    }
+    w += '<circle cx="100" cy="120" r="48" fill="none" stroke="' + SA + '" stroke-width="9"/><circle cx="100" cy="120" r="12" fill="' + SA + '"/>';
+    A.push(w);
+    // 7 Oulu: the castle above, the salmon below
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M50 110 L50 60 L64 60 L64 50 L72 50 L72 60 L80 60 L80 80 L120 80 L120 60 L128 60 L128 50 L136 50 L136 60 L150 60 L150 110 Z"/>' +
+        '<path fill="' + GU + '" d="M90 110 L90 94 Q100 84 110 94 L110 110 Z"/><rect x="60" y="70" width="8" height="12" fill="' + GU + '"/><rect x="132" y="70" width="8" height="12" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="' + waves(128, AR, 8).replace(' L200 260 L0 260 Z', ' L200 140 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 q-12.5 8 -25 0 Z') + '"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M48 186 C70 166 120 164 146 180 L166 166 L162 186 L166 206 L146 192 C120 208 70 206 48 186 Z"/><circle cx="62" cy="184" r="3" fill="' + SA + '"/>');
+    // 8 Vaasa: gules, the golden Vasa sheaf; below it the Cross of Liberty (awarded 1918)
+    A.push('<rect width="200" height="240" fill="' + GU + '"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L72 40 L86 40 L100 96 L114 40 L128 40 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M100 120 L60 54 L70 48 L100 104 L130 48 L140 54 Z"/>' +
+        '<path ' + S + ' fill="' + OR + '" d="M88 116 L112 116 L120 160 L80 160 Z"/><rect ' + S + ' fill="' + OR + '" x="76" y="112" width="48" height="10"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M100 170 L108 182 L120 180 L112 192 L120 204 L108 202 L100 214 L92 202 L80 204 L88 192 L80 180 L92 182 Z"/>' +
+        '<path stroke="' + OR + '" stroke-width="2" fill="none" d="M92 192 L108 192 M100 184 L100 200"/>');
+    // 9 Kuopio: a crown over a bow and arrow, a church below (colours were not fixed before 1958)
+    A.push('<rect width="200" height="240" fill="' + AZ + '"/>' + crown(76, 22, 48, OR) +
+        '<path stroke="' + OR + '" stroke-width="7" fill="none" d="M56 70 Q100 130 144 70"/><path stroke="' + OR + '" stroke-width="2.5" fill="none" d="M56 70 L144 70"/>' +
+        '<path stroke="' + AR + '" stroke-width="4" fill="none" d="M100 120 L100 64"/><path ' + S + ' fill="' + AR + '" d="M100 56 L92 70 L108 70 Z"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M60 210 L60 168 L100 144 L140 168 L140 210 Z"/><rect ' + S + ' fill="' + AR + '" x="92" y="118" width="16" height="34"/>' +
+        '<path ' + S + ' fill="' + AR + '" d="M88 120 L100 104 L112 120 Z"/><path fill="' + AZ + '" d="M92 210 L92 186 Q100 176 108 186 L108 210 Z"/>');
+    var shield = 'M0 0 L200 0 L200 130 Q200 205 100 238 Q0 205 0 130 Z';
+    return function(i, width) {
+        var id = 'arms' + i + '_' + Math.floor(Math.random()*1e6);
+        return '<svg viewBox="-4 -4 208 248" style="width:' + (width || 130) + 'px;height:auto;display:block;margin:0 auto" xmlns="http://www.w3.org/2000/svg">' +
+            '<defs><clipPath id="' + id + '"><path d="' + shield + '"/></clipPath></defs>' +
+            '<g clip-path="url(#' + id + ')">' + (A[i] || '') + '</g><path d="' + shield + '" fill="none" stroke="#1a1a1a" stroke-width="5"/></svg>';
+    };
+})();
 
 // Town hall screens: governing coalition per town, council hemicycle and Gov./Tol./Opp. table.
 var TH_FI = ['Helsingin kaupunki · Helsingfors stad', 'Turun kaupunki · Åbo stad', 'Tampereen kaupunki', 'Viipurin kaupunki · Viborgs stad',
@@ -3109,13 +4316,15 @@ function renderTownHall(elId, Q, i) {
     if (!el || !Q.muni) { return; }
     var c = Q.muni.cities[i], g = townGov(Q, i), col = Q.party_colors, nm = Q.party_names;
     var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
-    var pn = function(p) { return '<b style="color:#111;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
+    var pn = function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + (col[p] || '#555') + '">' + esc(nm[p] || p) + '</b>'; };
     // banner: stripes in the colours of the governing parties, by seats
     var tot = 0; for (var p of g.parties) { tot += c.seats[p]; }
-    var stripes = g.parties.map(function(p) { return '<div style="height:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
+    var stripes = g.parties.map(function(p) { return '<div title="' + esc(nm[p] || p) + '" style="width:' + (100*c.seats[p]/Math.max(1, tot)).toFixed(1) + '%;background:' + (col[p] || '#999') + '"></div>'; }).join('');
     var html = '<div style="text-align:center">' +
         '<div style="font-style:italic;opacity:0.75;margin-bottom:8px">' + esc(TH_FI[i] || '') + '</div>' +
-        '<div style="display:inline-block;width:230px;height:140px;border:4px solid #111;display:flex;flex-direction:column;margin:0 auto">' + stripes + '</div>' +
+        (typeof TH_ARMS === 'function' ? TH_ARMS(i, 140) : '') +
+        '<div style="display:flex;width:160px;height:12px;border:2px solid #111;margin:8px auto 0 auto">' + stripes + '</div>' +
+        '<div style="font-size:0.75em;opacity:0.75">governing parties, by seats</div>' +
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
@@ -3138,7 +4347,7 @@ function renderTownHall(elId, Q, i) {
         var stc = inGov ? '#3c8a35' : (tol ? '#b8872b' : '#c0392b');
         var bar = inGov ? '#3c8a35' : (tol ? '#d4a017' : '#c0392b');
         var me = p == Q.player;
-        html += '<tr style="background:' + bg + ';border-left:4px solid ' + bar + '">' +
+        html += '<tr style="color:#111;background:' + bg + ';border-left:4px solid ' + bar + '">' +
             '<td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + (col[p] || '#999') + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(nm[p]) + '</b>' : esc(nm[p])) + '</td>' +
             '<td>' + (me ? '<b>' + c.seats[p] + '</b>' : c.seats[p]) + '</td>' +
             '<td>' + (me ? '<b>' : '') + (100*c.seats[p]/c.size).toFixed(1) + '%' + (me ? '</b>' : '') + '</td>' +

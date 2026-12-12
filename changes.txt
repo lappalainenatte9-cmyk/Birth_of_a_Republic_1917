@@ -13,7 +13,8 @@ Sandbox update:
 - Rival parties act on their own: campaigns, laws, press attacks, overtures, and offers of electoral pacts.
 - Voters move: parties drift towards their historical results unless someone changes it, public mood shifts, and governing parties pay for slumps.
 - Polls tab restored, with projected seats, a poll trend chart and support by group.
-- Images are embedded in the mod file; charts wait for the page to be ready; party names in black for readability.
+- Images are embedded in the mod file; charts wait for the page to be ready; results bars and tables use dark text on light backgrounds (readable in dark mode).
+- Town pages show the town's coat of arms (simplified, drawn from the blazons) above a bar of the governing parties.
 
 Town halls and party fixes:
 

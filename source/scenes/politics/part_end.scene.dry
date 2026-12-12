@@ -18,7 +18,7 @@ function renderWikiEnding(elId, Q) {
     var seatsLine = '';
     if (last) {
         seatsLine = Object.keys(last.seats).filter(function(p) { return last.seats[p]; }).sort(function(a, b) { return last.seats[b] - last.seats[a]; })
-            .map(function(p) { return '<span style="color:#111;border-bottom:3px solid ' + (Q.party_colors[p] || '#555') + '">&#9632;</span> ' + esc(last.names[p] || p) + ' ' + last.seats[p]; }).join('<br>');
+            .map(function(p) { return '<span style="color:inherit;border-bottom:3px solid ' + (Q.party_colors[p] || '#555') + '">&#9632;</span> ' + esc(last.names[p] || p) + ' ' + last.seats[p]; }).join('<br>');
     }
     var ib = function(k, v) { return '<tr><th style="text-align:left;vertical-align:top;padding:3px 6px;width:42%">' + k + '</th><td style="padding:3px 6px">' + v + '</td></tr>'; };
     var infobox = '<table style="float:right;width:270px;margin:0 0 12px 14px;border:1px solid #a2a9b1;background:#f8f9fa;font-size:0.82em;border-collapse:collapse">' +
