@@ -204,6 +204,8 @@ if (winner == 'sp' || winner == 'rkp') { Q.tension += 5; }
 Q.next_presidential_ym = (Q.year + 6)*12 + 1;
 Q.pres_mode_last = Q.pres_mode;
 Q.pres_done_year = Q.year;
+Q.president_history = Q.president_history || [];
+Q.president_history.push({year: Q.year, name: Q.president, party: winner, mode: Q.pres_mode, ballots: Q.pres_text});
 !}
 
 = [+ president +] is elected President

@@ -267,6 +267,8 @@ Q.cities = [
   {name: 'Kuopio', size: 35, district: 9, x: 560, y: 930, mix: [40, 5, 5, 45, 5]}
 ];
 Q.muni = null;
+Q.election_history = [];
+Q.president_history = [];
 Q.muni_count = 0;
 Q.muni_first = 0;
 Q.muni_focus = '';

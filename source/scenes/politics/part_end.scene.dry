@@ -4,6 +4,97 @@ tags: event
 view-if: phase = 4 and pres_1925_seen = 1 and pres_done_year >= 1925
 max-visits: 1
 on-arrival: dissent_percent = dissent*100
+on-display: {!
+function renderWikiEnding(elId, Q) {
+    var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
+    if (!el) { return; }
+    var esc = function(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
+    var red = Q.war_result == 'red';
+    var title = red ? 'Finnish Socialist Republic' : 'Finland (1917–1925)';
+    var pn = Q.party_names;
+    var res = {white: 'White victory', red: 'Red victory', armistice: 'Armistice', peace: 'Avoided'}[Q.war_result] || '—';
+    var pres = (Q.president_history || []).map(function(p) { return esc(p.name) + ' (' + p.year + '–' + (p.year + 6) + ')'; }).join('<br>');
+    var last = (Q.election_history || []).slice(-1)[0];
+    var seatsLine = '';
+    if (last) {
+        seatsLine = Object.keys(last.seats).filter(function(p) { return last.seats[p]; }).sort(function(a, b) { return last.seats[b] - last.seats[a]; })
+            .map(function(p) { return '<span style="color:' + (Q.party_colors[p] || '#555') + '">&#9632;</span> ' + esc(last.names[p] || p) + ' ' + last.seats[p]; }).join('<br>');
+    }
+    var ib = function(k, v) { return '<tr><th style="text-align:left;vertical-align:top;padding:3px 6px;width:42%">' + k + '</th><td style="padding:3px 6px">' + v + '</td></tr>'; };
+    var infobox = '<table style="float:right;width:270px;margin:0 0 12px 14px;border:1px solid #a2a9b1;background:#f8f9fa;font-size:0.82em;border-collapse:collapse">' +
+        '<tr><th colspan="2" style="font-size:1.2em;padding:6px;text-align:center">' + esc(title) + '</th></tr>' +
+        '<tr><td colspan="2" style="text-align:center;padding:4px;font-style:italic">' + (red ? 'Suomen sosialistinen tasavalta' : 'Suomen tasavalta – Republiken Finland') + '</td></tr>' +
+        ib('Capital', 'Helsinki') +
+        ib('Government', red ? 'Socialist parliamentary republic' : 'Semi-presidential republic') +
+        ib('President', pres || '—') +
+        ib('Legislature', 'Eduskunta (200 seats)') +
+        ib('Civil war (1918)', res + (Q.civil_war ? '<br>c. ' + Math.round((Q.war_dead || 0)/1000)*1000 + ' dead' : '')) +
+        ib('Parliament (' + (last ? last.year : '—') + ')', seatsLine || '—') +
+        ib('Town governments', (Q.towns_socialist || 0) + ' socialist, ' + (Q.towns_coalition || 0) + ' coalition (of 10 largest towns)') +
+        '</table>';
+    var p = [];
+    // lead
+    p.push('<p><b>' + esc(title) + '</b> refers to Finland in the years after its declaration of independence on 6 December 1917. ' +
+        (Q.war_result == 'peace' ? 'Unlike in our own history, the country avoided civil war: a settlement between the Social Democrats and the Agrarian League in January 1918 kept the Red and White Guards from fighting. '
+         : (Q.war_result == 'white' ? 'As in our own history, the country was torn apart by a civil war in 1918 that ended in a White victory. '
+         : (red ? 'In a reversal of our own history, the Red Guards won the civil war of 1918, and the Social Democrats came to power. '
+         : 'The civil war of 1918 ended not in victory for either side, but in an armistice under foreign mediation. '))) +
+        'By 1925 the Social Democratic Party held ' + (Q.sdp_seats || 0) + ' of the 200 seats in Parliament' + (Q.president ? ', and ' + esc(Q.president) + ' was President of the Republic.' : '.') + '</p>');
+    p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">Independence and the crisis of 1917–18</h2>');
+    p.push('<p>When Parliament voted on independence, the Social Democrats ' + (Q.voted_for_declaration ? 'voted with the bourgeois parties for the Senate\'s declaration.' : 'put forward their own declaration, which was defeated 100 to 88.') +
+        ' The winter brought hunger, unemployment and the growth of armed guards on both sides. ' +
+        (Q.joint_police ? 'In January 1918 Parliament replaced the Senate\'s proposed "strong order authority" with a neutral police force under its own control. ' : '') +
+        (Q.accepted_weapons ? 'The Red Guards accepted a shipment of rifles from Petrograd. ' : '') + '</p>');
+    if (Q.civil_war) {
+        p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">Civil War</h2>');
+        p.push('<p>Fighting broke out at the end of January 1918. ' + (Q.war_party_led ? 'The People\'s Delegation, formed by the leaders of the SDP, governed Red Finland from Helsinki. ' : 'The SDP refused to lead the revolution and split. ') +
+            (Q.red_constitution == 1 ? 'It published a draft constitution for a democratic republic. ' : (Q.red_constitution == 2 ? 'It declared a state of workers\' councils. ' : '')) +
+            (Q.tampere_seen ? (Q.tampere_held ? 'The Reds held Tampere against Mannerheim\'s assault, the first major White defeat. ' : 'Tampere fell to the Whites after heavy fighting. ') : '') +
+            (Q.german_intervention ? 'German troops landed on the southern coast in April' + (Q.helsinki_fallen ? ' and took Helsinki. ' : '. ') : 'Germany did not intervene. ') +
+            (Q.leaders_fled ? 'As the front collapsed, most of the Red leaders escaped to Soviet Russia. ' : '') +
+            'Terror on both sides claimed thousands of lives' + (Q.red_terror >= 3 ? ', and Red terror in the countryside became a lasting part of White memory' : '') + '.</p>');
+    }
+    p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">Politics, 1918–1925</h2>');
+    var pol = [];
+    if (Q.war_result == 'white') { pol.push('After the war some 80,000 Reds were held in prison camps, where thousands died.'); }
+    if (Q.monarchy_question == 2) { pol.push('In October 1918 Parliament elected Prince Friedrich Karl of Hesse as King of Finland; he renounced the throne after Germany\'s defeat.'); }
+    if (Q.monarchy_question == 1) { pol.push('A republican majority defeated the plan to make a German prince King of Finland.'); }
+    if (Q.crofter_law) { pol.push('A redemption law allowed crofters to buy the land they farmed.'); }
+    if (Q.bill_prisoners_passed) { pol.push('An amnesty released most of the Red prisoners.'); }
+    if (Q.stp_exists) { pol.push('In 1920 the left wing of the labour movement broke away to form the Socialist Workers\' Party' + (Q.arrests_seen ? ', whose leaders were arrested in 1923' : '') + '.'); }
+    if (Q.sdp_in_government) { pol.push('The Social Democrats entered government.'); }
+    p.push('<p>' + (pol.join(' ') || 'The young republic consolidated its institutions.') + '</p>');
+    // elections table
+    var eh = Q.election_history || [];
+    if (eh.length) {
+        var parties = ['sdp', 'stp', 'ml', 'sp', 'nsp', 'rkp'];
+        var rows = eh.map(function(e) {
+            return '<tr><td style="padding:3px 6px">' + esc(e.title.replace('Parliamentary election, ', '')) + '</td>' + parties.map(function(p) {
+                return '<td style="padding:3px 6px;text-align:center">' + (e.seats[p] !== undefined ? e.seats[p] : '–') + '</td>'; }).join('') + '</tr>';
+        }).join('');
+        var hdr = parties.map(function(p) { return '<th style="padding:3px 6px;border-bottom:3px solid ' + (Q.party_colors[p] || '#888') + '">' + esc(({sdp: 'SDP', stp: 'Left', ml: 'Agr.', sp: 'Kok.', nsp: 'Prog.', rkp: 'RKP'})[p]) + '</th>'; }).join('');
+        p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">Parliamentary elections</h2>' +
+            '<table style="border-collapse:collapse;font-size:0.85em;border:1px solid #a2a9b1"><tr><th style="padding:3px 6px">Election</th>' + hdr + '</tr>' + rows + '</table>');
+    }
+    var ph = Q.president_history || [];
+    if (ph.length) {
+        p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">Presidents</h2><ul>' +
+            ph.map(function(x) { return '<li><b>' + esc(x.name) + '</b> (' + esc(pn[x.party] || x.party) + '), elected ' + x.year + ' by ' + (x.mode == 'college' ? 'the electoral college' : 'Parliament') + '. <span style="font-size:0.85em;color:#555">' + esc(x.ballots) + '</span></li>'; }).join('') + '</ul>');
+    }
+    if (Q.muni) {
+        p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">Municipal politics</h2><p>Municipal elections by universal suffrage were first held in December 1918. ' +
+            'By 1925 the socialists governed ' + (Q.towns_socialist || 0) + ' of the ten largest towns alone and ' + (Q.towns_coalition || 0) + ' in coalition. ' + esc(Q.gov_summary || '') + '</p>');
+    }
+    p.push('<h2 style="font-family:Georgia,serif;font-weight:normal;border-bottom:1px solid #a2a9b1;margin-top:18px">See also</h2><ul><li>Finnish Civil War</li><li>1919 Finnish parliamentary election</li><li>Social Democratic Party of Finland</li></ul>');
+    el.innerHTML = '<div style="background:#fff;color:#202122;padding:14px 16px;border:1px solid #a2a9b1;font-family:sans-serif;line-height:1.5;max-width:760px;margin:0 auto">' +
+        '<div style="font-family:Georgia,serif;font-size:1.9em;border-bottom:1px solid #a2a9b1;margin-bottom:4px">' + esc(title) + '</div>' +
+        '<div style="font-size:0.8em;color:#54595d;margin-bottom:10px">From Wikipedia, the free encyclopedia (of an alternate history)</div>' +
+        '<div style="font-size:0.85em;font-style:italic;margin-bottom:10px;padding-left:1.5em">This article is about the history played in <i>Birth of a Republic: 1917</i>. For the history that happened, see Finnish Civil War.</div>' +
+        infobox + p.join('') + '<div style="clear:both"></div></div>';
+}
+
+renderWikiEnding('wiki_ending', Q);
+!}
 
 = The End of Part Two
 
@@ -12,6 +103,8 @@ You have reached the end of the part of *Birth of a Republic* written so far. Pr
 The SDP holds [+ sdp_seats +] seats in Parliament. Internal dissent: [+ dissent_percent : dissent +].
 
 Still to come: the late 1920s, the Lapua movement, and the Mäntsälä rebellion.
+
+{!<div id="wiki_ending"></div>!}
 
 - @restart: Return to the title screen.
 

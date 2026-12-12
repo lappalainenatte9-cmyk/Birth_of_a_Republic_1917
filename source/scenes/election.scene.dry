@@ -85,6 +85,8 @@ Q.election_records.push(rec);
 Q.sdp_seats_display = seats['sdp'];
 Q.sdp_vote_display = (100*votes['sdp']).toFixed(1);
 Q.n_elections = (Q.n_elections || 0) + 1;
+Q.election_history = Q.election_history || [];
+Q.election_history.push({title: title, year: Q.year, month: Q.month, seats: seats, votes: votes, names: JSON.parse(JSON.stringify(Q.party_names))});
 Q.next_election_year = Q.year + 3;
 Q.next_election_month = 7;
 Q.next_election_ym = (Q.year + 3)*12 + 7;

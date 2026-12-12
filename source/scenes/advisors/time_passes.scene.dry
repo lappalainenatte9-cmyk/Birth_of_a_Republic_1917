@@ -1,26 +1,123 @@
-title: Let Time Pass
+title: Time Controls
 card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
 is-pinned-card: true
 tags: advisor
 view-if: phase >= 3
 new-page: true
 
-= Let Time Pass
+= Time Controls
 
-Nothing pressing on the agenda? [? if phase = 4 : Skip ahead three months. ?][? if phase = 3 : Let this turn pass. ?] Events and elections that fall in between will still happen.
+Nothing pressing on the agenda? Let time pass. Skipping always stops as soon as an event, an election or a decision comes up.
 
-- @skip: Let time pass.
+- @m1
+- @m3
+- @m6
+- @m12
+- @next
 - @root: Back.
 
-@skip
+@m1
+title: +1 turn
+view-if: phase >= 3
 on-arrival: {!
-if (Q.phase == 4) {
-Q.month += 2;
-if (Q.month > 12) { Q.month -= 12; Q.year += 1; }
-Q.ym = Q.year*12 + Q.month;
-if (Q.next_election_ym && Q.ym > Q.next_election_ym) { Q.month -= (Q.ym - Q.next_election_ym); if (Q.month < 1) { Q.month += 12; Q.year -= 1; } }
+// advance month by month (the last month is advanced by the normal end of turn),
+// stopping as soon as an event becomes due
+var scene = this.game.scenes['post_event.events_choice'];
+var steps = 1 - 1;
+for (var k = 0; k < steps; k++) {
+    var ch = this._compileChoices(scene);
+    if (ch && ch.length && ch[0].title != "Continue...") { break; }
+    Q.month += 1;
+    if (Q.month > 12) { Q.month = 1; Q.year += 1; }
+    Q.ym = Q.year*12 + Q.month;
+    for (var t of Q.timers) { if (Q[t + '_timer'] > 0) { Q[t + '_timer'] -= 1; } }
 }
 Q.month_actions += 1;
 !}
 
 Time passes.
+
+@m3
+title: +3 months
+view-if: phase = 4
+on-arrival: {!
+// advance month by month (the last month is advanced by the normal end of turn),
+// stopping as soon as an event becomes due
+var scene = this.game.scenes['post_event.events_choice'];
+var steps = 3 - 1;
+for (var k = 0; k < steps; k++) {
+    var ch = this._compileChoices(scene);
+    if (ch && ch.length && ch[0].title != "Continue...") { break; }
+    Q.month += 1;
+    if (Q.month > 12) { Q.month = 1; Q.year += 1; }
+    Q.ym = Q.year*12 + Q.month;
+    for (var t of Q.timers) { if (Q[t + '_timer'] > 0) { Q[t + '_timer'] -= 1; } }
+}
+Q.month_actions += 1;
+!}
+
+Time passes.
+
+@m6
+title: +6 months
+view-if: phase = 4
+on-arrival: {!
+// advance month by month (the last month is advanced by the normal end of turn),
+// stopping as soon as an event becomes due
+var scene = this.game.scenes['post_event.events_choice'];
+var steps = 6 - 1;
+for (var k = 0; k < steps; k++) {
+    var ch = this._compileChoices(scene);
+    if (ch && ch.length && ch[0].title != "Continue...") { break; }
+    Q.month += 1;
+    if (Q.month > 12) { Q.month = 1; Q.year += 1; }
+    Q.ym = Q.year*12 + Q.month;
+    for (var t of Q.timers) { if (Q[t + '_timer'] > 0) { Q[t + '_timer'] -= 1; } }
+}
+Q.month_actions += 1;
+!}
+
+Time passes.
+
+@m12
+title: +12 months
+view-if: phase = 4
+on-arrival: {!
+// advance month by month (the last month is advanced by the normal end of turn),
+// stopping as soon as an event becomes due
+var scene = this.game.scenes['post_event.events_choice'];
+var steps = 12 - 1;
+for (var k = 0; k < steps; k++) {
+    var ch = this._compileChoices(scene);
+    if (ch && ch.length && ch[0].title != "Continue...") { break; }
+    Q.month += 1;
+    if (Q.month > 12) { Q.month = 1; Q.year += 1; }
+    Q.ym = Q.year*12 + Q.month;
+    for (var t of Q.timers) { if (Q[t + '_timer'] > 0) { Q[t + '_timer'] -= 1; } }
+}
+Q.month_actions += 1;
+!}
+
+Time passes.
+
+@next
+title: Until the next event (up to 2 years)
+view-if: phase = 4
+on-arrival: {!
+// advance month by month (the last month is advanced by the normal end of turn),
+// stopping as soon as an event becomes due
+var scene = this.game.scenes['post_event.events_choice'];
+var steps = 24 - 1;
+for (var k = 0; k < steps; k++) {
+    var ch = this._compileChoices(scene);
+    if (ch && ch.length && ch[0].title != "Continue...") { break; }
+    Q.month += 1;
+    if (Q.month > 12) { Q.month = 1; Q.year += 1; }
+    Q.ym = Q.year*12 + Q.month;
+    for (var t of Q.timers) { if (Q[t + '_timer'] > 0) { Q[t + '_timer'] -= 1; } }
+}
+Q.month_actions += 1;
+!}
+
+Time passes.
+
