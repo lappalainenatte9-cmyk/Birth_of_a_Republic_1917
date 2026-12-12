@@ -1,0 +1,25 @@
+title: Crisis in the Town Hall
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_municipal.png
+new-page: true
+subtitle: A coalition partner threatens to leave
+tags: event
+view-if: phase >= 3 and war_active = 0 and weakest_coalition >= 0 and town_crisis_timer <= 0
+on-arrival: town_crisis_timer = 6; sel_city = weakest_coalition; sel_city_name = weakest_coalition_name
+max-visits: 10
+
+= Crisis in the Town Hall
+
+In [+ sel_city_name +], our coalition partners complain that the socialists are running the town as if they had a majority. Unless something changes, they will bring the town government down.
+
+- @concede: Give them a bigger say in the budget.
+- @hold: Refuse - they need us more than we need them.
+
+@concede
+on-arrival: {! Q.city_stability[Q.sel_city] += 30; Q.revolutionary_dissent += 4; for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : ''; !}
+
+We give way on the budget. The coalition survives.
+
+@hold
+on-arrival: {! if (Math.random() < 0.5) { Q.city_gov[Q.sel_city] = 'bourgeois'; var p = Q.city_partner[Q.sel_city]; Q[p + '_relation'] -= 4; Q.city_partner[Q.sel_city] = ''; Q.town_crisis_result = 1; } else { Q.city_stability[Q.sel_city] += 10; Q.town_crisis_result = 0; } for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : ''; !}
+
+[? if town_crisis_result = 1 : They walk out. The town government falls, and a bourgeois board takes over. ?][? if town_crisis_result = 0 : They back down - this time. ?]

@@ -274,6 +274,22 @@ Q.muni_red_cities = 0;
 Q.muni_rural_pct = 0;
 for (var i = 0; i < 10; i++) { Q['council_red_' + i] = 0; }
 Q.sel_city = 0;
+Q.city_gov = ['bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois', 'bourgeois'];
+Q.city_partner = ['', '', '', '', '', '', '', '', '', ''];
+Q.city_stability = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+Q.city_campaign = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+for (var i = 0; i < 10; i++) { Q['gov_label_' + i] = 'No elected council yet'; Q['muni_seat_text_' + i] = ''; Q['coal_ml_' + i] = 0; Q['coal_nsp_' + i] = 0; Q['gov_pending_' + i] = 0; }
+Q.weakest_coalition = -1;
+Q.weakest_coalition_name = '';
+Q.towns_socialist = 0;
+Q.towns_coalition = 0;
+Q.gov_summary = '';
+Q.coalition_strain = 0;
+Q.coalition_broke = 0;
+Q.town_crisis_result = 0;
+Q.timers.push('town_crisis', 'town_strike');
+Q.town_crisis_timer = 0;
+Q.town_strike_timer = 0;
 Q.timers.push('town_councils');
 Q.town_councils_timer = 0;
 Q.next_municipal_ym = 1918*12 + 12;

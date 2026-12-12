@@ -2,16 +2,16 @@ title: Town Councils
 card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_municipal.png
 new-page: true
 view-if: war_active = 0 and muni_count >= 1 and town_councils_timer <= 0
-on-arrival: town_councils_timer = 3; month_actions += 1
-frequency: 120
+on-arrival: town_councils_timer = 2; month_actions += 1
+frequency: 140
 is-card: true
 tags: party_affairs
 
 = Town Councils
 
-Since universal suffrage came to the municipalities, our councillors sit in every town hall. Where we have a majority we can govern; elsewhere we must win votes from the bourgeois councillors.
+Since universal suffrage came to the municipalities, our councillors sit in every town hall. Where we govern, we can change daily life; where we do not, we must win votes - or win the next election.
 
-Which council should our councillors focus on?
+Which town should we concentrate on?
 
 - @city_0
 - @city_1
@@ -27,87 +27,157 @@ Which council should our councillors focus on?
 - @easy_discard
 
 @city_0
-title: Helsinki [? if council_red_0 = 1 : (socialist majority) ?][? if council_red_0 = 0 : (bourgeois majority) ?]
+title: Helsinki
+subtitle: [+ gov_label_0 +]
 on-arrival: sel_city = 0; sel_city_name = "Helsinki"
-go-to: policy
+go-to: town
 
 @city_1
-title: Turku [? if council_red_1 = 1 : (socialist majority) ?][? if council_red_1 = 0 : (bourgeois majority) ?]
+title: Turku
+subtitle: [+ gov_label_1 +]
 on-arrival: sel_city = 1; sel_city_name = "Turku"
-go-to: policy
+go-to: town
 
 @city_2
-title: Tampere [? if council_red_2 = 1 : (socialist majority) ?][? if council_red_2 = 0 : (bourgeois majority) ?]
+title: Tampere
+subtitle: [+ gov_label_2 +]
 on-arrival: sel_city = 2; sel_city_name = "Tampere"
-go-to: policy
+go-to: town
 
 @city_3
-title: Viipuri [? if council_red_3 = 1 : (socialist majority) ?][? if council_red_3 = 0 : (bourgeois majority) ?]
+title: Viipuri
+subtitle: [+ gov_label_3 +]
 on-arrival: sel_city = 3; sel_city_name = "Viipuri"
-go-to: policy
+go-to: town
 
 @city_4
-title: Pori [? if council_red_4 = 1 : (socialist majority) ?][? if council_red_4 = 0 : (bourgeois majority) ?]
+title: Pori
+subtitle: [+ gov_label_4 +]
 on-arrival: sel_city = 4; sel_city_name = "Pori"
-go-to: policy
+go-to: town
 
 @city_5
-title: Kotka [? if council_red_5 = 1 : (socialist majority) ?][? if council_red_5 = 0 : (bourgeois majority) ?]
+title: Kotka
+subtitle: [+ gov_label_5 +]
 on-arrival: sel_city = 5; sel_city_name = "Kotka"
-go-to: policy
+go-to: town
 
 @city_6
-title: Lahti [? if council_red_6 = 1 : (socialist majority) ?][? if council_red_6 = 0 : (bourgeois majority) ?]
+title: Lahti
+subtitle: [+ gov_label_6 +]
 on-arrival: sel_city = 6; sel_city_name = "Lahti"
-go-to: policy
+go-to: town
 
 @city_7
-title: Oulu [? if council_red_7 = 1 : (socialist majority) ?][? if council_red_7 = 0 : (bourgeois majority) ?]
+title: Oulu
+subtitle: [+ gov_label_7 +]
 on-arrival: sel_city = 7; sel_city_name = "Oulu"
-go-to: policy
+go-to: town
 
 @city_8
-title: Vaasa [? if council_red_8 = 1 : (socialist majority) ?][? if council_red_8 = 0 : (bourgeois majority) ?]
+title: Vaasa
+subtitle: [+ gov_label_8 +]
 on-arrival: sel_city = 8; sel_city_name = "Vaasa"
-go-to: policy
+go-to: town
 
 @city_9
-title: Kuopio [? if council_red_9 = 1 : (socialist majority) ?][? if council_red_9 = 0 : (bourgeois majority) ?]
+title: Kuopio
+subtitle: [+ gov_label_9 +]
 on-arrival: sel_city = 9; sel_city_name = "Kuopio"
-go-to: policy
+go-to: town
 
-@policy
+@town
 new-page: true
+on-arrival: {!
+var i = Q.sel_city, c = Q.muni.cities[i];
+for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
+Q.sel_gov = Q.city_gov[i]; Q.sel_partner = Q.city_partner[i];
+Q.sel_stability = Math.round(Q.city_stability[i] || 0);
+Q.sel_seats = Q['muni_seat_text_' + i];
+Q.sel_campaign = Math.round(100*((Q.city_campaign && Q.city_campaign[i]) || 0));
+var soc = (c.seats.sdp || 0) + (c.seats.stp || 0), half = c.size/2;
+Q.sel_can_ml = (Q.sel_gov == 'bourgeois' && soc + (c.seats.ml || 0) > half) ? 1 : 0;
+Q.sel_can_nsp = (Q.sel_gov == 'bourgeois' && soc + (c.seats.nsp || 0) > half) ? 1 : 0;
+!}
 
-= The [+ sel_city_name +] Council
+= [+ sel_city_name +]
 
-What should we propose?
+[+ sel_seats +]
 
+Town government: **[+ gov_label_now +]**. [? if sel_gov = "coalition" : Coalition stability: [+ sel_stability +]/100. Measures our partner dislikes will strain it. ?] [? if sel_campaign > 0 : Our local campaign will add about [+ sel_campaign +] points to our vote at the next municipal election. ?]
+
+- @campaign: Campaign in [+ sel_city_name +].
+- @negotiate_ml: Negotiate a coalition with the Agrarians.
+- @negotiate_nsp: Negotiate a coalition with the liberals.
 - @p_relief
 - @p_housing
 - @p_schools
 - @p_tax
 - @p_wages
+- @p_police
+- @p_electricity
+- @root: Back.
+
+@campaign
+subtitle: -1 resources. Raises our vote here at the next municipal election.
+choose-if: resources >= 1
+unavailable-subtitle: Not enough resources.
+on-arrival: {! Q.resources -= 1; Q.city_campaign[Q.sel_city] = ((Q.city_campaign[Q.sel_city] || 0) + 0.04); Q.workers_sdp += 0.5; !}
+
+Our agitators go door to door in [+ sel_city_name +], and the workers' hall holds meetings every evening.
+
+@negotiate_ml
+subtitle: Needs good relations with the Agrarians (50+).
+view-if: sel_can_ml = 1
+choose-if: ml_relation >= 50
+unavailable-subtitle: The Agrarians will not govern with us ([+ ml_relation : relationships +]).
+on-arrival: {! Q.city_gov[Q.sel_city] = 'coalition'; Q.city_partner[Q.sel_city] = 'ml'; Q.city_stability[Q.sel_city] = 50 + (Q.ml_relation - 50); Q.revolutionary_dissent += 3; for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : ''; !}
+
+The local Agrarians agree to form a town government with us.
+
+@negotiate_nsp
+subtitle: Needs good relations with the liberals (50+).
+view-if: sel_can_nsp = 1
+choose-if: nsp_relation >= 50
+unavailable-subtitle: The liberals will not govern with us ([+ nsp_relation : relationships +]).
+on-arrival: {! Q.city_gov[Q.sel_city] = 'coalition'; Q.city_partner[Q.sel_city] = 'nsp'; Q.city_stability[Q.sel_city] = 50 + (Q.nsp_relation - 50); Q.revolutionary_dissent += 3; for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : ''; !}
+
+The local liberals agree to form a town government with us.
 
 @p_relief
-title: Poor relief and food kitchens
+title: Propose: Poor relief and food kitchens
 on-arrival: {!
-var c = Q.muni.cities[Q.sel_city];
+var i = Q.sel_city, c = Q.muni.cities[i];
 var stance = {ml: 0, nsp: 1, kp: 0, sp: -1, rkp: -1, stp: 2};
+var gov = Q.city_gov[i], partner = Q.city_partner[i];
 var yes = 0, no = 0, detail = [];
+Q.coalition_strain = 0; Q.coalition_broke = 0;
 for (var p in c.seats) {
     var n = c.seats[p] || 0; if (!n) { continue; }
     var y;
     if (p == 'sdp') { y = n; }
-    else {
-        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6;
+    else if (gov == 'coalition' && p == partner && (stance[p] || 0) >= -1) {
+        // coalition discipline: the partner votes with us, but resents measures it dislikes
+        y = n;
+        if ((stance[p] || 0) < 0) { Q.coalition_strain = 1; }
+    } else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (gov == 'socialist' ? 5 : 0);
         y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+        if (gov == 'coalition' && p == partner) { Q.coalition_strain = 2; }
     }
     yes += y; no += n - y;
     detail.push(Q.party_names[p] + ' ' + y + '/' + n);
 }
 Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
 Q.bill_passed = yes > no ? 1 : 0;
+if (gov == 'coalition') {
+    Q.city_stability[i] -= (Q.coalition_strain == 1 ? 12 : (Q.coalition_strain == 2 ? 30 : -3));
+    if (Q.city_stability[i] <= 0) {
+        Q.coalition_broke = 1; Q.city_gov[i] = 'bourgeois';
+        Q[partner + '_relation'] -= 5; Q.city_partner[i] = '';
+    }
+}
+for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
 
 !}
 go-to: p_relief_yes if bill_passed = 1; p_relief_no if bill_passed = 0
@@ -117,33 +187,48 @@ on-arrival: workers_sdp += 2; unions_dissent -= 4; food_supply += 3
 
 **Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
 
-The council opens food kitchens and raises poor relief.
+The town opens food kitchens and raises poor relief. [? if coalition_strain = 1 : Our coalition partner voted with us, but grudgingly. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?]
 
 @p_relief_no
 
 **Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
 
-The bourgeois majority votes it down. We will try again after the next municipal election.
+[? if coalition_strain = 2 : Our coalition partner voted against us. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?][? if coalition_strain = 0 : The bourgeois councillors vote it down. ?]
 
 @p_housing
-title: Municipal housing for workers
+title: Propose: Municipal housing for workers
 on-arrival: {!
-var c = Q.muni.cities[Q.sel_city];
+var i = Q.sel_city, c = Q.muni.cities[i];
 var stance = {ml: -1, nsp: 0, kp: -1, sp: -2, rkp: -2, stp: 2};
+var gov = Q.city_gov[i], partner = Q.city_partner[i];
 var yes = 0, no = 0, detail = [];
+Q.coalition_strain = 0; Q.coalition_broke = 0;
 for (var p in c.seats) {
     var n = c.seats[p] || 0; if (!n) { continue; }
     var y;
     if (p == 'sdp') { y = n; }
-    else {
-        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6;
+    else if (gov == 'coalition' && p == partner && (stance[p] || 0) >= -1) {
+        // coalition discipline: the partner votes with us, but resents measures it dislikes
+        y = n;
+        if ((stance[p] || 0) < 0) { Q.coalition_strain = 1; }
+    } else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (gov == 'socialist' ? 5 : 0);
         y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+        if (gov == 'coalition' && p == partner) { Q.coalition_strain = 2; }
     }
     yes += y; no += n - y;
     detail.push(Q.party_names[p] + ' ' + y + '/' + n);
 }
 Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
 Q.bill_passed = yes > no ? 1 : 0;
+if (gov == 'coalition') {
+    Q.city_stability[i] -= (Q.coalition_strain == 1 ? 12 : (Q.coalition_strain == 2 ? 30 : -3));
+    if (Q.city_stability[i] <= 0) {
+        Q.coalition_broke = 1; Q.city_gov[i] = 'bourgeois';
+        Q[partner + '_relation'] -= 5; Q.city_partner[i] = '';
+    }
+}
+for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
 
 !}
 go-to: p_housing_yes if bill_passed = 1; p_housing_no if bill_passed = 0
@@ -153,33 +238,48 @@ on-arrival: workers_sdp += 3; middle_sdp -= 1
 
 **Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
 
-The town will build workers' flats on municipal land.
+The town will build workers' flats on municipal land. [? if coalition_strain = 1 : Our coalition partner voted with us, but grudgingly. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?]
 
 @p_housing_no
 
 **Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
 
-The bourgeois majority votes it down. We will try again after the next municipal election.
+[? if coalition_strain = 2 : Our coalition partner voted against us. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?][? if coalition_strain = 0 : The bourgeois councillors vote it down. ?]
 
 @p_schools
-title: Schools and public libraries
+title: Propose: Schools and public libraries
 on-arrival: {!
-var c = Q.muni.cities[Q.sel_city];
+var i = Q.sel_city, c = Q.muni.cities[i];
 var stance = {ml: 1, nsp: 2, kp: 0, sp: 0, rkp: 0, stp: 1};
+var gov = Q.city_gov[i], partner = Q.city_partner[i];
 var yes = 0, no = 0, detail = [];
+Q.coalition_strain = 0; Q.coalition_broke = 0;
 for (var p in c.seats) {
     var n = c.seats[p] || 0; if (!n) { continue; }
     var y;
     if (p == 'sdp') { y = n; }
-    else {
-        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6;
+    else if (gov == 'coalition' && p == partner && (stance[p] || 0) >= -1) {
+        // coalition discipline: the partner votes with us, but resents measures it dislikes
+        y = n;
+        if ((stance[p] || 0) < 0) { Q.coalition_strain = 1; }
+    } else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (gov == 'socialist' ? 5 : 0);
         y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+        if (gov == 'coalition' && p == partner) { Q.coalition_strain = 2; }
     }
     yes += y; no += n - y;
     detail.push(Q.party_names[p] + ' ' + y + '/' + n);
 }
 Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
 Q.bill_passed = yes > no ? 1 : 0;
+if (gov == 'coalition') {
+    Q.city_stability[i] -= (Q.coalition_strain == 1 ? 12 : (Q.coalition_strain == 2 ? 30 : -3));
+    if (Q.city_stability[i] <= 0) {
+        Q.coalition_broke = 1; Q.city_gov[i] = 'bourgeois';
+        Q[partner + '_relation'] -= 5; Q.city_partner[i] = '';
+    }
+}
+for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
 
 !}
 go-to: p_schools_yes if bill_passed = 1; p_schools_no if bill_passed = 0
@@ -189,33 +289,48 @@ on-arrival: middle_sdp += 2; workers_sdp += 1
 
 **Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
 
-New folk schools and a workers' library are funded.
+New folk schools and a workers' library are funded. [? if coalition_strain = 1 : Our coalition partner voted with us, but grudgingly. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?]
 
 @p_schools_no
 
 **Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
 
-The bourgeois majority votes it down. We will try again after the next municipal election.
+[? if coalition_strain = 2 : Our coalition partner voted against us. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?][? if coalition_strain = 0 : The bourgeois councillors vote it down. ?]
 
 @p_tax
-title: A progressive municipal tax
+title: Propose: A progressive municipal tax
 on-arrival: {!
-var c = Q.muni.cities[Q.sel_city];
+var i = Q.sel_city, c = Q.muni.cities[i];
 var stance = {ml: -1, nsp: -1, kp: -1, sp: -2, rkp: -2, stp: 2};
+var gov = Q.city_gov[i], partner = Q.city_partner[i];
 var yes = 0, no = 0, detail = [];
+Q.coalition_strain = 0; Q.coalition_broke = 0;
 for (var p in c.seats) {
     var n = c.seats[p] || 0; if (!n) { continue; }
     var y;
     if (p == 'sdp') { y = n; }
-    else {
-        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6;
+    else if (gov == 'coalition' && p == partner && (stance[p] || 0) >= -1) {
+        // coalition discipline: the partner votes with us, but resents measures it dislikes
+        y = n;
+        if ((stance[p] || 0) < 0) { Q.coalition_strain = 1; }
+    } else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (gov == 'socialist' ? 5 : 0);
         y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+        if (gov == 'coalition' && p == partner) { Q.coalition_strain = 2; }
     }
     yes += y; no += n - y;
     detail.push(Q.party_names[p] + ' ' + y + '/' + n);
 }
 Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
 Q.bill_passed = yes > no ? 1 : 0;
+if (gov == 'coalition') {
+    Q.city_stability[i] -= (Q.coalition_strain == 1 ? 12 : (Q.coalition_strain == 2 ? 30 : -3));
+    if (Q.city_stability[i] <= 0) {
+        Q.coalition_broke = 1; Q.city_gov[i] = 'bourgeois';
+        Q[partner + '_relation'] -= 5; Q.city_partner[i] = '';
+    }
+}
+for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
 
 !}
 go-to: p_tax_yes if bill_passed = 1; p_tax_no if bill_passed = 0
@@ -225,33 +340,48 @@ on-arrival: resources += 2; middle_sdp -= 2
 
 **Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
 
-The wealthy will pay a larger share of the town's budget - and some of it funds the movement's halls.
+The wealthy will pay a larger share of the town's budget. [? if coalition_strain = 1 : Our coalition partner voted with us, but grudgingly. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?]
 
 @p_tax_no
 
 **Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
 
-The bourgeois majority votes it down. We will try again after the next municipal election.
+[? if coalition_strain = 2 : Our coalition partner voted against us. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?][? if coalition_strain = 0 : The bourgeois councillors vote it down. ?]
 
 @p_wages
-title: Eight hours and fair wages for town workers
+title: Propose: Eight hours and fair wages for town workers
 on-arrival: {!
-var c = Q.muni.cities[Q.sel_city];
+var i = Q.sel_city, c = Q.muni.cities[i];
 var stance = {ml: -1, nsp: 0, kp: 0, sp: -1, rkp: -1, stp: 2};
+var gov = Q.city_gov[i], partner = Q.city_partner[i];
 var yes = 0, no = 0, detail = [];
+Q.coalition_strain = 0; Q.coalition_broke = 0;
 for (var p in c.seats) {
     var n = c.seats[p] || 0; if (!n) { continue; }
     var y;
     if (p == 'sdp') { y = n; }
-    else {
-        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6;
+    else if (gov == 'coalition' && p == partner && (stance[p] || 0) >= -1) {
+        // coalition discipline: the partner votes with us, but resents measures it dislikes
+        y = n;
+        if ((stance[p] || 0) < 0) { Q.coalition_strain = 1; }
+    } else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (gov == 'socialist' ? 5 : 0);
         y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+        if (gov == 'coalition' && p == partner) { Q.coalition_strain = 2; }
     }
     yes += y; no += n - y;
     detail.push(Q.party_names[p] + ' ' + y + '/' + n);
 }
 Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
 Q.bill_passed = yes > no ? 1 : 0;
+if (gov == 'coalition') {
+    Q.city_stability[i] -= (Q.coalition_strain == 1 ? 12 : (Q.coalition_strain == 2 ? 30 : -3));
+    if (Q.city_stability[i] <= 0) {
+        Q.coalition_broke = 1; Q.city_gov[i] = 'bourgeois';
+        Q[partner + '_relation'] -= 5; Q.city_partner[i] = '';
+    }
+}
+for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
 
 !}
 go-to: p_wages_yes if bill_passed = 1; p_wages_no if bill_passed = 0
@@ -261,11 +391,113 @@ on-arrival: unions_dissent -= 6; workers_sdp += 1
 
 **Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
 
-Town employees get the eight-hour day and union wages.
+Town employees get the eight-hour day and union wages. [? if coalition_strain = 1 : Our coalition partner voted with us, but grudgingly. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?]
 
 @p_wages_no
 
 **Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
 
-The bourgeois majority votes it down. We will try again after the next municipal election.
+[? if coalition_strain = 2 : Our coalition partner voted against us. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?][? if coalition_strain = 0 : The bourgeois councillors vote it down. ?]
+
+@p_police
+title: Propose: Disband the town's civil guard funding
+on-arrival: {!
+var i = Q.sel_city, c = Q.muni.cities[i];
+var stance = {ml: -2, nsp: -1, kp: -2, sp: -2, rkp: -2, stp: 2};
+var gov = Q.city_gov[i], partner = Q.city_partner[i];
+var yes = 0, no = 0, detail = [];
+Q.coalition_strain = 0; Q.coalition_broke = 0;
+for (var p in c.seats) {
+    var n = c.seats[p] || 0; if (!n) { continue; }
+    var y;
+    if (p == 'sdp') { y = n; }
+    else if (gov == 'coalition' && p == partner && (stance[p] || 0) >= -1) {
+        // coalition discipline: the partner votes with us, but resents measures it dislikes
+        y = n;
+        if ((stance[p] || 0) < 0) { Q.coalition_strain = 1; }
+    } else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (gov == 'socialist' ? 5 : 0);
+        y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+        if (gov == 'coalition' && p == partner) { Q.coalition_strain = 2; }
+    }
+    yes += y; no += n - y;
+    detail.push(Q.party_names[p] + ' ' + y + '/' + n);
+}
+Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
+Q.bill_passed = yes > no ? 1 : 0;
+if (gov == 'coalition') {
+    Q.city_stability[i] -= (Q.coalition_strain == 1 ? 12 : (Q.coalition_strain == 2 ? 30 : -3));
+    if (Q.city_stability[i] <= 0) {
+        Q.coalition_broke = 1; Q.city_gov[i] = 'bourgeois';
+        Q[partner + '_relation'] -= 5; Q.city_partner[i] = '';
+    }
+}
+for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
+
+!}
+go-to: p_police_yes if bill_passed = 1; p_police_no if bill_passed = 0
+
+@p_police_yes
+on-arrival: revolutionary_dissent -= 6; tension -= 2; sp_relation -= 3
+
+**Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The town stops paying for the local civil guard. [? if coalition_strain = 1 : Our coalition partner voted with us, but grudgingly. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?]
+
+@p_police_no
+
+**Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+[? if coalition_strain = 2 : Our coalition partner voted against us. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?][? if coalition_strain = 0 : The bourgeois councillors vote it down. ?]
+
+@p_electricity
+title: Propose: Municipal electricity and trams
+on-arrival: {!
+var i = Q.sel_city, c = Q.muni.cities[i];
+var stance = {ml: 0, nsp: 1, kp: 0, sp: 0, rkp: 0, stp: 1};
+var gov = Q.city_gov[i], partner = Q.city_partner[i];
+var yes = 0, no = 0, detail = [];
+Q.coalition_strain = 0; Q.coalition_broke = 0;
+for (var p in c.seats) {
+    var n = c.seats[p] || 0; if (!n) { continue; }
+    var y;
+    if (p == 'sdp') { y = n; }
+    else if (gov == 'coalition' && p == partner && (stance[p] || 0) >= -1) {
+        // coalition discipline: the partner votes with us, but resents measures it dislikes
+        y = n;
+        if ((stance[p] || 0) < 0) { Q.coalition_strain = 1; }
+    } else {
+        var score = (stance[p] || 0)*20 + ((Q[p + '_relation'] || 40) - 40)*0.6 + (gov == 'socialist' ? 5 : 0);
+        y = Math.round(n*Math.max(0, Math.min(1, 0.5 + score/40)));
+        if (gov == 'coalition' && p == partner) { Q.coalition_strain = 2; }
+    }
+    yes += y; no += n - y;
+    detail.push(Q.party_names[p] + ' ' + y + '/' + n);
+}
+Q.vote_yes = yes; Q.vote_no = no; Q.vote_detail = detail.join(', ');
+Q.bill_passed = yes > no ? 1 : 0;
+if (gov == 'coalition') {
+    Q.city_stability[i] -= (Q.coalition_strain == 1 ? 12 : (Q.coalition_strain == 2 ? 30 : -3));
+    if (Q.city_stability[i] <= 0) {
+        Q.coalition_broke = 1; Q.city_gov[i] = 'bourgeois';
+        Q[partner + '_relation'] -= 5; Q.city_partner[i] = '';
+    }
+}
+for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
+
+!}
+go-to: p_electricity_yes if bill_passed = 1; p_electricity_no if bill_passed = 0
+
+@p_electricity_yes
+on-arrival: middle_sdp += 1; workers_sdp += 1; resources += 1
+
+**Adopted by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+The town takes over the power company and the trams; the profits go to the town budget. [? if coalition_strain = 1 : Our coalition partner voted with us, but grudgingly. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?]
+
+@p_electricity_no
+
+**Rejected by the [+ sel_city_name +] council, [+ vote_yes +] to [+ vote_no +].** ([+ vote_detail +])
+
+[? if coalition_strain = 2 : Our coalition partner voted against us. ?][? if coalition_broke = 1 : **The coalition has broken up.** ?][? if coalition_strain = 0 : The bourgeois councillors vote it down. ?]
 

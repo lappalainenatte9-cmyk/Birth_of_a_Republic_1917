@@ -112,6 +112,7 @@ function renderCouncils(elId, Q) {
         html += '<div style="width:160px;border:1px solid #9995;border-radius:8px;padding:6px;text-align:center">' +
             '<div style="font-weight:bold">' + c.name + '</div>' + hemicycle(c.seats, order, Q.party_colors, 140) +
             '<div style="font-size:0.8em;font-weight:bold;color:' + (c.soc > 0.5 ? '#C0392B' : '#2F5D8C') + '">' + (c.soc > 0.5 ? 'Socialist majority' : 'Bourgeois majority') + '</div>' +
+            '<div style="font-size:0.75em">' + (Q['gov_label_' + Q.muni.cities.indexOf(c)] || '') + '</div>' +
             '<div style="font-size:0.75em;text-align:left;margin-top:4px">' + list + '</div></div>';
     }
     el.innerHTML = html + '</div>';
@@ -155,6 +156,7 @@ var res = municipalModel(Q);
 var boost = (Q.muni_focus == 'towns') ? 0.03 : 0;
 var rboost = (Q.muni_focus == 'countryside') ? 0.05 : 0;
 var first = !Q.muni;
+for (var gi = 0; gi < 10; gi++) { Q['gov_declined_' + gi] = 0; }
 for (var i = 0; i < res.cities.length; i++) {
     var c = res.cities[i];
     c.soc = Math.min(1, c.soc + boost);
@@ -165,6 +167,8 @@ for (var i = 0; i < res.cities.length; i++) {
         for (var p in c.shares) { c.shares[p] = (old.shares && old.shares[p] !== undefined ? old.shares[p] : 0)*2/3 + c.shares[p]/3; }
     }
     if (boost) { c.shares.sdp += boost; }
+    var camp = (Q.city_campaign && Q.city_campaign[i]) || 0;
+    if (camp) { c.shares.sdp += camp; Q.city_campaign[i] = camp*0.4; }
     c.seats = councilSeats(c.shares, c.size);
     var socs = (c.seats.sdp || 0) + (c.seats.stp || 0);
     c.soc_seats = socs;
@@ -183,7 +187,6 @@ var rs = 0, rw = 0;
 for (var d of Q.districts) { rs += d.seats*res.rural[d.id].majority_share; rw += d.seats; }
 Q.muni_rural_pct = Math.round(100*rs/rw);
 // socialist councils fund the movement and run poor relief
-Q.resources += Math.floor(Q.muni_red_cities/3);
 Q.dues_bonus_muni = Q.muni_red_cities;
 if (Q.muni_red_cities >= 5) { Q.workers_sdp += 1; Q.unions_dissent -= 3; }
 if (Q.muni_rural_pct >= 30) { Q.landless_sdp += 1; }
@@ -268,6 +271,7 @@ function renderCouncils(elId, Q) {
         html += '<div style="width:160px;border:1px solid #9995;border-radius:8px;padding:6px;text-align:center">' +
             '<div style="font-weight:bold">' + c.name + '</div>' + hemicycle(c.seats, order, Q.party_colors, 140) +
             '<div style="font-size:0.8em;font-weight:bold;color:' + (c.soc > 0.5 ? '#C0392B' : '#2F5D8C') + '">' + (c.soc > 0.5 ? 'Socialist majority' : 'Bourgeois majority') + '</div>' +
+            '<div style="font-size:0.75em">' + (Q['gov_label_' + Q.muni.cities.indexOf(c)] || '') + '</div>' +
             '<div style="font-size:0.75em;text-align:left;margin-top:4px">' + list + '</div></div>';
     }
     el.innerHTML = html + '</div>';
@@ -321,7 +325,7 @@ Socialists hold a majority in [+ muni_red_cities +] of the 10 largest towns, and
 
 {!<div id="muni_councils"></div>!}
 
-- @done: Continue...
+- @form: Form the town governments.
 
-@done
-go-to: root
+@form
+go-to: town_governments

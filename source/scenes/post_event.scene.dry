@@ -2,6 +2,7 @@ title: Post Event
 new-page: true
 on-arrival: {!
 Q.last_advisor_action = 0;
+Q.town_tick = 0;
 Q.last_cabinet_action = 0;
 
 // ------------------------------------------------------------------
@@ -158,6 +159,7 @@ if (Q.month_actions >= 1) {
             Q.year += 1;
         }
     }
+    Q.town_tick = 1;
     // decrement timers every turn
     for (var timer of Q.timers) {
         if (Q[timer+'_timer'] && Q[timer+'_timer'] > 0) {
@@ -264,6 +266,17 @@ clamp('mediation_progress', 0, 10);
 Q.war_balance_display = Math.round(Q.war_balance);
 Q.war_dead_display = Math.round(Q.war_dead/100)*100;
 Q.ym = Q.year*12 + Q.month;
+if (Q.muni) {
+    for (var gi = 0; gi < 10; gi++) { var gv = Q.city_gov[gi], gp = Q.city_partner[gi]; Q['gov_label_' + gi] = gv == 'socialist' ? 'Socialist town government' : (gv == 'coalition' ? 'Coalition: SDP + ' + Q.party_names[gp] : 'Bourgeois town government'); if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; } } Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)]; var wk = -1, ws = 999; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } } Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : ''; Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
+}
+if (Q.city_gov && Q.town_tick && Q.muni) {
+    var socT = 0, coalT = 0;
+    for (var gi = 0; gi < 10; gi++) {
+        if (Q.city_gov[gi] == 'socialist') { socT += 1; }
+        if (Q.city_gov[gi] == 'coalition') { coalT += 1; var pp = Q.city_partner[gi]; if (Q[pp + '_relation'] < 70) { Q[pp + '_relation'] += 0.15; } Q.city_stability[gi] = Math.min(100, Q.city_stability[gi] + 0.5); }
+    }
+    Q.towns_socialist = socT; Q.towns_coalition = coalT;
+}
 Q.red_supplies = Math.round(Q.red_supplies);
 if (Q.red_supplies < 0) { Q.red_supplies = 0; }
 if (Q.red_supplies > 100) { Q.red_supplies = 100; }
