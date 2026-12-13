@@ -8,7 +8,7 @@ go-to: start_menu_2
 
 = Birth of a Republic: 1917
 
-*Mod version 0.9 (December 2026). If this line shows an older version, reload the mod link.*
+*Mod version 0.10 (December 2026). If this line shows an older version, reload the mod link.*
 
 @start_menu_2
 
@@ -234,6 +234,7 @@ Q.helsinki_fallen = 0;
 Q.red_constitution = 0;
 Q.prohib_on = 0; Q.prohib_seen = 0; Q.smuggling = 0; Q.smuggle_timer = 0; Q.smuggle_drag = 0; Q.prohib_ref_seen = 0; Q.prohib_stance = 0; Q.aland_seen = 0; Q.aland_decided = 0; Q.aland_score = 0; Q.aland_result = ''; Q.karelia_exp_seen = 0; Q.karelia_support = 0;
 Q.white_war = Q.white_war || 0;
+Q.kin_seen = 0; Q.kin_active = 0; Q.kin_level = 0; Q.kin_phase = 0; Q.kin_border_text = 0; Q.kin_lost_text = 0; Q.kin_repola_seen = 0; Q.kin_counter_seen = 0; Q.kin_uprising_seen = 0; Q.kin_uprising_end = 0; Q.tartu_seen = 0;
 Q.red_regime = 0; Q.white_underground = 0; Q.underground_timer = 0; Q.red_reopen_timer = 0; Q.red_recognition_seen = 0; Q.red_treaty_seen = 0; Q.white_rising_seen = 0; Q.rising_won = 0;
 Q.soviet_treaty = 0;
 Q.leaders_fled = 0;

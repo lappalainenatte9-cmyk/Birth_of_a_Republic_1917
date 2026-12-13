@@ -17,14 +17,96 @@ Background on Finland in the winter of 1917-18.
 - @figures: Parliament diagram
 - @last_election: Last election results
 - @last_municipal: Municipal councils
+- @borders: The eastern border
 - @diagnostics: Game report (for bug reports)
 - @backSpecialScene: Exit library.
+
+@borders
+title: The eastern border
+on-display: {!
+var KR = {"petsamo": {"name": "Petsamo", "adj": ["finland"], "district": 16, "w": 0.3, "own": 0, "poly": [[505, 285], [510, 245], [540, 200], [610, 180], [620, 165], [650, 165], [648, 185], [620, 200], [525, 330]], "lab": [555, 262]}, "viena": {"name": "White Karelia (Viena)", "adj": ["finland", "middle", "repola"], "district": 15, "w": 1.5, "own": 0, "poly": [[530, 470], [555, 450], [620, 450], [635, 480], [640, 550], [665, 630], [680, 690], [640, 710], [565, 710], [550, 705], [500, 710], [495, 670], [510, 600], [525, 550]], "lab": [585, 590]}, "middle": {"name": "Rukaj\u00e4rvi and Seesj\u00e4rvi", "adj": ["viena", "repola", "porajarvi", "aunus"], "district": 10, "w": 0.6, "own": 0, "poly": [[565, 710], [640, 710], [680, 690], [670, 770], [645, 790], [630, 850], [595, 850], [595, 790], [560, 750]], "lab": [620, 770]}, "repola": {"name": "Repola", "adj": ["finland", "viena", "middle", "porajarvi"], "district": 10, "w": 0.4, "own": 0, "poly": [[465, 740], [495, 710], [510, 708], [555, 720], [560, 750], [545, 780], [530, 785], [510, 775], [480, 770]], "lab": [512, 745]}, "porajarvi": {"name": "Poraj\u00e4rvi", "adj": ["finland", "repola", "middle", "aunus", "ladoga"], "district": 7, "w": 0.3, "own": 0, "poly": [[505, 800], [530, 785], [545, 790], [575, 810], [595, 830], [590, 880], [570, 890], [540, 850], [510, 830]], "lab": [552, 830]}, "aunus": {"name": "Olonets (Aunus)", "adj": ["porajarvi", "middle", "ladoga"], "district": 7, "w": 2.0, "own": 0, "poly": [[540, 850], [570, 890], [590, 880], [630, 850], [650, 910], [670, 950], [650, 1010], [620, 1030], [540, 1030], [520, 1000], [510, 950], [505, 910]], "lab": [585, 960]}, "ladoga": {"name": "Ladoga Karelia (Finnish)", "adj": ["finland", "porajarvi", "aunus"], "district": 7, "w": -1.5, "own": 1, "poly": [[440, 870], [505, 840], [510, 910], [505, 950], [480, 970], [450, 950], [420, 940]], "lab": [468, 905]}, "inkeri": {"name": "Ingria (Inkeri)", "adj": ["finland"], "district": 6, "w": 2.0, "own": 0, "poly": [[440, 1070], [540, 1050], [620, 1070], [630, 1135], [420, 1135]], "lab": [530, 1100]}};
+
+// a region joins Finland (or, for Ladoga Karelia, is lost): the electoral districts change with it
+var kinBorder = function(id, gained) {
+    var r = KR[id];
+    Q.kin_border = Q.kin_border || {};
+    if (Q.kin_border[id] == (gained ? 1 : -1)) { return; }
+    Q.kin_border[id] = gained ? 1 : -1;
+    var w = r.own ? (gained ? 0 : r.w) : (gained ? r.w : 0);
+    if (w == 0) { return; }
+    for (var d of Q.districts) {
+        if (d.id != r.district) { continue; }
+        d.weight = (d.weight || d.seats) + w;
+        // the new voters are Karelian smallholders and crofters, many of them Orthodox
+        if (w > 0) {
+            var f = w/(d.weight);
+            var add = [0.05, 0.5, 0.4, 0.05, 0];
+            d.mix = d.mix.map(function(m, i) { return m*(1 - f) + add[i]*f; });
+            d.mod = d.mod || {};
+            d.mod.ml = (d.mod.ml || 1)*(1 + 0.4*f); d.mod.sp = (d.mod.sp || 1)*(1 + 0.3*f); d.mod.rkp = (d.mod.rkp || 1)*(1 - 0.5*f);
+        }
+        d.name_base = d.name_base || d.name;
+        var parts = [];
+        for (var k in Q.kin_border) { if (Q.kin_border[k] == 1 && KR[k].district == d.id && !KR[k].own) { parts.push(KR[k].name.replace(/ \(.*\)/, '')); } }
+        d.name = d.name_base + (parts.length ? ' & ' + parts.join(' & ') : '') + ((Q.kin_border.ladoga == -1 && d.id == 7) ? ' (without Salmi and Suojärvi)' : '');
+    }
+    // Parliament stays at 200 seats: share them out again by electorate (largest remainder)
+    var tot = 0; for (var d of Q.districts) { tot += (d.weight || d.seats); }
+    var fl = 0, rem = [];
+    for (var d of Q.districts) { var raw = 200*(d.weight || d.seats)/tot; d.seats = Math.floor(raw); fl += d.seats; rem.push([raw - d.seats, d]); }
+    rem.sort(function(a, b) { return b[0] - a[0]; });
+    for (var i = 0; i < 200 - fl; i++) { rem[i][1].seats += 1; }
+    Q.kin_border_text = Object.keys(Q.kin_border).filter(function(k) { return Q.kin_border[k] == 1 && !KR[k].own; }).map(function(k) { return KR[k].name; }).join(', ');
+    Q.kin_lost_text = Q.kin_border.ladoga == -1 ? 'Ladoga Karelia (Salmi and Suojärvi)' : '';
+};
+
+
+function renderKinMap(elId, Q, clickable) {
+    var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
+    if (!el) { return; }
+    var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    var svg = '<svg viewBox="380 150 580 985" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" font-family="sans-serif">' +
+        '<defs><pattern id="kinstripe" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#2d4f7c" fill-opacity="0.45"/><rect width="7" height="14" fill="#c0392b" fill-opacity="0.55"/></pattern></defs>' +
+        '<image href="https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/kinship_map.jpg" x="0" y="0" width="960" height="1135"/>';
+    for (var id in KR) {
+        var r = KR[id], v = Q['kc_' + id] || 0;
+        var fill = v > 20 ? 'rgba(45,79,124,0.62)' : (v < -20 ? 'rgba(192,57,43,0.55)' : 'url(#kinstripe)');
+        var can = clickable && (Q['kin_att_' + id] || Q['kin_hold_' + id]);
+        var pts = r.poly.map(function(p) { return p[0] + ',' + p[1]; }).join(' ');
+        svg += '<g class="kin-reg" data-id="' + id + '" style="cursor:' + (can ? 'pointer' : 'default') + '"><polygon points="' + pts + '" fill="' + fill + '" stroke="' + (can ? '#d4a017' : '#333') + '" stroke-width="' + (can ? 5 : 2) + '"/>' +
+               '<title>' + esc(r.name + ': ' + (v > 20 ? 'Finnish' : (v < -20 ? 'Soviet' : 'contested')) + ' (' + Math.round(v) + ')') + '</title>' +
+               '<text x="' + r.lab[0] + '" y="' + r.lab[1] + '" font-size="17" font-weight="bold" text-anchor="middle" fill="#111" stroke="white" stroke-width="4" paint-order="stroke">' + esc(r.name.replace(/ \(.*\)/, '')) + '</text></g>';
+    }
+    svg += '</svg>';
+    el.innerHTML = '<div style="display:flex;gap:12px;font-size:0.8em;margin:4px 0"><span><span style="display:inline-block;width:12px;height:12px;background:rgba(45,79,124,0.8)"></span> Finnish</span><span><span style="display:inline-block;width:12px;height:12px;background:rgba(192,57,43,0.8)"></span> Soviet</span><span>Striped: contested</span>' + (clickable ? '<span>Gold outline: click to give an order</span>' : '') + '</div>' + svg +
+        '<div style="font-size:0.7em;opacity:0.7">Base map: Wikimedia Commons (CC BY-SA).</div>';
+    if (!clickable) { return; }
+    var gs = el.querySelectorAll('g.kin-reg');
+    for (var k = 0; k < gs.length; k++) {
+        gs[k].addEventListener('click', function() {
+            var id = this.getAttribute('data-id'), nm = KR[id].name;
+            var links = document.querySelectorAll('ul.choices li a');
+            for (var j = 0; j < links.length; j++) { var t = links[j].textContent; if (t.indexOf('Advance: ' + nm) === 0 || t.indexOf('Hold: ' + nm) === 0) { links[j].click(); return; } }
+        });
+    }
+}
+
+renderKinMap('kin_map_lib', Q, false);
+!}
+
+= The Eastern Border
+
+[? if kin_border_text != 0 : Territories joined to Finland: [+ kin_border_text +]. ?] [? if kin_lost_text != 0 : Territories lost: [+ kin_lost_text +]. ?] The map shows who holds the lands east of the old border.
+
+{!<div id="kin_map_lib"></div>!}
+
+- @menu: Back.
 
 @diagnostics
 title: Game report
 on-arrival: {!
 var r = [];
-r.push('Mod 0.9');
+r.push('Mod 0.10');
 r.push('player=' + Q.player + ' date=' + Q.year + '-' + Q.month + ' phase=' + Q.phase + ' war=' + Q.war_active + ' result=' + (Q.war_result || '-') + ' diff=' + Q.difficulty);
 r.push('seats: ' + (Q.parties || []).map(function(p) { return p + ' ' + (Q[p + '_seats'] || 0); }).join(', '));
 r.push('polls: ' + (Q.parties || []).map(function(p) { return p + ' ' + (Q[p + '_votes'] || 0); }).join(', '));

@@ -1,3 +1,11 @@
+v0.10:
+
+- The kinship wars as a campaign (1919-1922): a front on a map of East Karelia (Petsamo, White Karelia, Rukajärvi, Repola, Porajärvi, Olonets, Ingria and Finnish Ladoga Karelia). Recruit volunteers, send arms, advance or hold region by region, and, from government, send the army. The Red Army grows stronger as Russia's civil war ends, concentrates its attacks, and can break into Ladoga Karelia.
+- Repola and Porajärvi vote to join Finland; the Soviet counter-offensive of 1919; the East Karelian uprising of 1921-22.
+- The Peace of Tartu depends on the front: demand what you hold, take the historical trade (Petsamo for Repola and Porajärvi), or make peace at any price. Territories can be gained or lost.
+- Border changes change the electoral districts: new voters, renamed districts, and the 200 seats shared out again.
+- Library page with the eastern border map.
+
 v0.9:
 
 - The civil war from the White side: new starts for the republican Young Finns (future Progressives) and the Old Finns/monarchists (future Coalition) in January 1918. White General Staff map, a White war deck (conscription, supplies, the Swedish Brigade, asking Germany for an army, Mannerheim and the Senate, field courts, Jäger officers, propaganda, partisans, politics in Vaasa), the Jägers' return, the German landing, the battle of Tampere, Helsinki taken, an aftermath with the prison camps and the monarchy vote, and a defeat ending.
