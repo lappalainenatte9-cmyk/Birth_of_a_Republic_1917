@@ -1,0 +1,59 @@
+title: January 1918
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_general.png
+new-page: true
+on-arrival: {!
+
+if (Q.player == 'nsp') {
+    Q.factions = ['republicans', 'social_liberals', 'business_liberals', 'rural_progressives'];
+    Q.republicans_strength = 35; Q.republicans_dissent = 5; Q.social_liberals_strength = 20; Q.social_liberals_dissent = 10;
+    Q.business_liberals_strength = 25; Q.business_liberals_dissent = 10; Q.rural_progressives_strength = 20; Q.rural_progressives_dissent = 10;
+    Q.sdp_relation = 30; Q.ml_relation = 60; Q.sp_relation = 45; Q.rkp_relation = 45; Q.stp_relation = 5; Q.nsp_relation = 100;
+    Q.stahlberg_advisor = 1; Q.vennola_advisor = 1; Q.erkko_advisor = 1;
+    Q.ig_farmers = 45; Q.ig_industry = 45; Q.ig_labour = 25; Q.ig_middle = 65;
+} else {
+    Q.factions = ['legitimists', 'moderates', 'industrialists', 'nationalists'];
+    Q.legitimists_strength = 35; Q.legitimists_dissent = 10; Q.moderates_strength = 25; Q.moderates_dissent = 5;
+    Q.industrialists_strength = 25; Q.industrialists_dissent = 5; Q.nationalists_strength = 15; Q.nationalists_dissent = 15;
+    Q.sdp_relation = 5; Q.ml_relation = 45; Q.nsp_relation = 45; Q.rkp_relation = 60; Q.stp_relation = 0; Q.sp_relation = 100;
+    Q.ingman_advisor = 1; Q.setala_advisor = 1; Q.svinhufvud_advisor = 1;
+    Q.ig_farmers = 50; Q.ig_industry = 70; Q.ig_labour = 10; Q.ig_middle = 55;
+}
+for (var a of ['manner', 'kuusinen', 'tanner', 'tokoi']) { Q[a + '_advisor'] = 0; }
+Q.player_name = {nsp: 'Young Finnish republicans', sp: 'Old Finns and monarchists'}[Q.player];
+
+
+Q.phase = 2; Q.war_active = 1; Q.phase1_over = 1; Q.civil_war = 1; Q.parliament_open = 0;
+Q.year = 1918; Q.month = 1; Q.turn_in_month = 3; Q.month_actions = 0; Q.ym = 1918*12 + 1; Q.tension = 100;
+Q.war_party_led = 1; Q.revolution_preparation = 4;
+var start = {1: 70, 2: 60, 3: 25, 4: 70, 5: 35, 6: 70, 7: 35, 8: -25, 9: -55, 10: -55, 11: -55, 12: -85, 13: -80, 14: -75, 15: -90, 16: -95};
+for (var d = 1; d <= 16; d++) { Q['dc_' + d] = start[d]; }
+Q.red_supplies = 75; Q.red_training = 1; Q.red_guard_strength = 36 + 4*(Q.difficulty || 0); Q.red_guard_control = 55;
+Q.white_guard_strength = 26; Q.white_guard_organization = 3; Q.white_supplies = 55; Q.white_training = 0;
+Q.resources = Q.difficulty < 0 ? 5 : (Q.difficulty > 0 ? 2 : 3); Q.dues = Q.difficulty < 0 ? 3 : (Q.difficulty > 0 ? 1 : 2);
+Q.german_request = 0; Q.swedish_brigade = 0; Q.conscription = 0; Q.mannerheim_trust = 50; Q.camp_policy = 0; Q.white_tampere_seen = 0;
+Q.helsinki_liberated_seen = 0; Q.white_jagers_seen = 0; Q.white_germans_seen = 0;
+var seatsum = 0, redsum = 0;
+for (var dd of Q.districts) { seatsum += dd.seats; redsum += dd.seats*(Q['dc_' + dd.id] + 100)/200; }
+Q.war_balance = 100*redsum/seatsum; Q.war_balance_display = Math.round(Q.war_balance);
+Q.red_power = Math.round((1 + Q.red_guard_strength/15 + 0.3*Q.red_training + (Q.red_supplies - 50)/50 + (Q.red_guard_control - 50)/60)*10)/10;
+Q.white_power = Math.round((1 + Q.white_guard_strength/15 + 0.33*Q.white_guard_organization)*10)/10;
+Q.red_districts = 0; Q.white_districts = 0;
+for (var d = 1; d <= 16; d++) { if (Q['dc_' + d] > 20) { Q.red_districts += 1; } if (Q['dc_' + d] < -20) { Q.white_districts += 1; } }
+for (var t of ['w_conscription', 'w_supplies', 'w_swedes', 'w_germany', 'w_mannerheim', 'w_terror', 'w_training', 'w_propaganda', 'w_partisans', 'w_party']) { Q[t + '_timer'] = 0; }
+
+!}
+
+= The Night of 27 January 1918
+
+The red lantern is lit in the tower of the Workers' Hall in Helsinki. The Red Guards seize the capital, the railways and the southern towns. Most of the Senate escapes: Svinhufvud will flee by icebreaker and through Germany, while the others make their way north to Vaasa, where the Senate meets as the lawful government of Finland. In Ostrobothnia, General Mannerheim's civil guards disarm the Russian garrisons.
+
+[? if player = "nsp" : You lead the republican wing of the Young Finnish Party - lawyers, teachers, journalists and liberal farmers who want Finland to be a democratic republic. Most of you hate the revolution, but you also fear what a White victory built on vengeance and a German king would mean. ?][? if player = "sp" : You lead the Old Finns and the monarchist Young Finns - the party of the Senate, the civil service and the Lutheran clergy. To you, this is a war of liberation against Bolshevism and Russia, and the country will need a strong hand when it is won. ?]
+
+The front runs across the waist of Finland, from Satakunta through Häme to Karelia. North of it, the White government; south of it, the industrial towns and the Red Guards.
+
+The White General Staff card lets you direct the war on a map. The Civil War deck holds the decisions of the Vaasa government.
+
+- @go: Begin.
+
+@go
+go-to: root

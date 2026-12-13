@@ -1,0 +1,26 @@
+title: The Harvest
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_hunger.png
+new-page: true
+subtitle: Everyday politics
+tags: event
+view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 10
+on-arrival: {! Q.dyn_cooldown = 2; Q.ev_variant = Q.dyn_pick % 3; !}
+max-visits: 3
+
+= The Harvest
+
+[? if ev_variant != 2 : The harvest is good this year: the barns are full, and grain prices fall. Farmers complain that they cannot sell at a profit. ?][? if ev_variant = 2 : Rain ruins the harvest in Häme and Savo. Bread prices rise in the towns. ?]
+
+- @farmers: Speak up for the farmers.
+- @consumers: Speak up for the consumers in the towns.
+
+@farmers
+on-arrival: {! Q.ig_farmers += 3; Q['farmers_' + Q.player] *= 1.015; Q.ig_labour -= 1; !}
+
+The Agrarian press notices.
+
+@consumers
+on-arrival: {! Q.ig_labour += 2; Q['workers_' + Q.player] *= 1.01; Q.ig_farmers -= 2; !}
+
+Town newspapers praise our sense.
+

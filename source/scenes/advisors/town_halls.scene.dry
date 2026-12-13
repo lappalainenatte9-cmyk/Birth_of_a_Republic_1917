@@ -229,7 +229,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -586,7 +586,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -895,7 +895,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -1232,7 +1232,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -1576,7 +1576,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -1920,7 +1920,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -2264,7 +2264,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -2608,7 +2608,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -2952,7 +2952,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -3296,7 +3296,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -3640,7 +3640,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -3984,7 +3984,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';
@@ -4328,7 +4328,7 @@ function renderTownHall(elId, Q, i) {
         '<div style="margin-top:10px">Board chairman: ' + pn(g.board) + '</div>' +
         '<div>Government: <b style="color:#8a6d1f">' + esc(g.name) + '</b> (' + g.parties.map(pn).join(' + ') + ')</div>' +
         '<h2 style="letter-spacing:0.12em;font-weight:normal;margin:18px 0 6px 0">' + esc(c.name.toUpperCase()) + ' TOWN COUNCIL</h2>';
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return c.seats[p]; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return c.seats[p]; });
     var hc = (typeof vizHemicycle === 'function') ? vizHemicycle(c.seats, order, col, {width: 420, names: nm, majority: Math.floor(c.size/2) + 1}) : '';
     html += '<div style="max-width:420px;margin:0 auto">' + hc + '</div>' +
         '<div style="margin:6px 0 10px 0">Council chairman: ' + pn(g.chair) + '</div></div>';

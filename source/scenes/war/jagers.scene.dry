@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: German-trained officers arrive in Vaasa
 tags: event
-view-if: war_active = 1 and year = 1918 and month = 2 and turn_in_month >= 3 and jagers_seen = 0
+view-if: (war_active = 1 and year = 1918 and month = 2 and turn_in_month >= 3 and jagers_seen = 0) and player = "sdp"
 on-arrival: jagers_seen = 1; white_guard_organization += 1.5
 max-visits: 1
 

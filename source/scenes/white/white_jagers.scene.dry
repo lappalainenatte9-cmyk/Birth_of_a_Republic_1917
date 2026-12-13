@@ -1,0 +1,12 @@
+title: The Jägers Come Home
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_mobilization.png
+new-page: true
+subtitle: Vaasa, 25 February 1918
+tags: event
+view-if: war_active = 1 and player != "sdp" and year = 1918 and month = 2 and turn_in_month >= 3 and white_jagers_seen = 0
+on-arrival: white_jagers_seen = 1; white_guard_organization += 2; white_training += 1
+max-visits: 1
+
+= The Jägers Come Home
+
+The main body of the Jäger battalion lands at Vaasa: some 950 Finns trained by the German army. Crowds line the harbour. They will lead the companies and battalions of the new army.

@@ -1,0 +1,26 @@
+title: The Civil Guards
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_mobilization.png
+new-page: true
+subtitle: Everyday politics
+tags: event
+view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 13
+on-arrival: {! Q.dyn_cooldown = 2; Q.ev_variant = Q.dyn_pick % 3; !}
+max-visits: 3
+
+= The Civil Guards
+
+[? if ev_variant = 0 : Civil guards break up a workers' meeting in a Häme village. ?][? if ev_variant = 1 : The civil guards hold manoeuvres next to a workers' hall on May Day. ?][? if ev_variant = 2 : A civil guard chief makes a speech against parliamentary democracy. ?] The left demands action.
+
+- @condemn: Condemn it and demand discipline.
+- @defend: Defend the guards: they saved Finland.
+
+@condemn
+on-arrival: {! Q.sdp_relation += 3; Q.sp_relation -= 3; Q.dem_resolve = (Q.dem_resolve || 0) + 2; Q.lapua = Math.max(0, (Q.lapua || 0) - 1); !}
+
+The civil guard command issues a mild reprimand.
+
+@defend
+on-arrival: {! Q.sdp_relation -= 3; Q.sp_relation += 3; Q['farmers_' + Q.player] *= 1.01; Q.lapua = (Q.lapua || 0) + 1; !}
+
+The guards are grateful.
+

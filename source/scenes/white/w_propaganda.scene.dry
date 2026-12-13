@@ -1,0 +1,26 @@
+title: The War of Liberation
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_strategy.png
+subtitle: Words are weapons too
+view-if: war_active = 1 and player != "sdp" and w_propaganda_timer <= 0
+on-arrival: month_actions += 1; w_propaganda_timer = 4
+is-card: true
+tags: civil_war
+new-page: true
+
+= The War of Liberation
+
+Our newspapers in Vaasa and Oulu call the war a war of liberation from Russia and Bolshevism. Should we tell it that way?
+
+- @liberation: A war of liberation against Russia.
+- @reconcile: A war to restore law - and then to reconcile.
+
+@liberation
+on-arrival: {! Q.white_guard_strength += 2; Q.ig_farmers += 3; Q.sdp_relation -= 2; Q['farmers_' + Q.player] *= 1.03; !}
+
+Thousands more volunteers come forward.
+
+@reconcile
+on-arrival: {! Q.sdp_relation += 4; Q.republicans_dissent -= 3; Q.nationalists_dissent += 3; Q['middle_' + Q.player] *= 1.03; !}
+
+Our papers speak of the day after the war, when Finns must live together again.
+

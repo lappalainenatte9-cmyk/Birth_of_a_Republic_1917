@@ -1,0 +1,26 @@
+title: A Province Asks
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_independence.png
+new-page: true
+subtitle: Everyday politics
+tags: event
+view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 15
+on-arrival: {! Q.dyn_cooldown = 2; Q.ev_variant = Q.dyn_pick % 3; !}
+max-visits: 3
+
+= A Province Asks
+
+Delegates from [? if ev_variant = 0 : Lapland ?][? if ev_variant = 1 : North Karelia ?][? if ev_variant = 2 : Kainuu ?] come to Helsinki. They want a railway, a hospital and roads - the same as the south has had for decades.
+
+- @promise: Promise our support. (-1 resource)
+- @later: There are other priorities.
+
+@promise
+on-arrival: {! Q.resources -= 1; Q['farmers_' + Q.player] *= 1.02; Q['landless_' + Q.player] *= 1.02; Q.ig_farmers += 2; !}
+
+The delegates go home with something to show.
+
+@later
+on-arrival: ig_farmers -= 1
+
+The delegates go home empty-handed.
+

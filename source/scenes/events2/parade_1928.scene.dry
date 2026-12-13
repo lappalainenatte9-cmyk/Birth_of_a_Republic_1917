@@ -1,0 +1,26 @@
+title: Ten Years On
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_general.png
+new-page: true
+subtitle: The anniversary of the White victory
+tags: event
+view-if: phase >= 3 and war_active = 0 and parade_1928_seen = 0 and ym >= 1928*12 + 5
+on-arrival: parade_1928_seen = 1
+max-visits: 1
+
+= Ten Years On
+
+On 16 May 1928 the civil guards march through Helsinki to celebrate ten years since the victory parade of 1918. The Social Democrats call it a celebration of the defeat of half the people. Will our party take part?
+
+- @march: March with the civil guards.
+- @boycott: Stay away: the wounds of 1918 should be healed, not celebrated.
+
+@march
+on-arrival: {! Q.sdp_relation -= 6; Q.sp_relation += 4; Q['farmers_' + Q.player] *= 1.02; !}
+
+Our leaders stand on the reviewing stand.
+
+@boycott
+on-arrival: {! Q.sdp_relation += 5; Q.sp_relation -= 4; Q['workers_' + Q.player] *= 1.02; !}
+
+The right calls our absence an insult to the fallen.
+

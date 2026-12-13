@@ -1,0 +1,26 @@
+title: The Jäger Rebellion
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_mobilization.png
+new-page: true
+subtitle: The army quarrels with itself
+tags: event
+view-if: phase >= 3 and war_active = 0 and jager_revolt_seen = 0 and ym >= 1924*12 + 12
+on-arrival: jager_revolt_seen = 1
+max-visits: 1
+
+= The Jäger Rebellion
+
+The young Jäger officers refuse to serve under the older generals who learnt their trade in the Russian army. They threaten to resign en masse. The government must choose between experience and the heroes of 1918.
+
+- @jagers: Side with the Jägers: Finnish officers for a Finnish army.
+- @discipline: Officers do not give ultimatums to the government.
+
+@jagers
+on-arrival: {! Q.sp_relation += 4; Q['farmers_' + Q.player] *= 1.02; for (var f of ['nationalists', 'legitimists']) { if (Q[f + '_dissent'] !== undefined) { Q[f + '_dissent'] -= 4; } } !}
+
+The Russian-trained generals retire. The Jägers take over the army.
+
+@discipline
+on-arrival: {! Q.dem_resolve = (Q.dem_resolve || 0) + 4; Q.sp_relation -= 3; Q.sdp_relation += 2; !}
+
+The rebels are disciplined. The army sulks.
+

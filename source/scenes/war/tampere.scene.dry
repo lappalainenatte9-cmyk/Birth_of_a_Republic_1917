@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: The decisive battle of the war
 tags: event
-view-if: war_active = 1 and year = 1918 and ((month = 3 and turn_in_month >= 3) or month >= 4) and tampere_seen = 0 and dc_5 > -20
+view-if: (war_active = 1 and year = 1918 and ((month = 3 and turn_in_month >= 3) or month >= 4) and tampere_seen = 0 and dc_5 > -20) and player = "sdp"
 on-arrival: tampere_seen = 1; war_dead += 2000; tampere_strength = war_balance + 8*tampere_fortified + dc_5/5; tampere_strength += 4 if red_guard_control >= 60
 max-visits: 1
 

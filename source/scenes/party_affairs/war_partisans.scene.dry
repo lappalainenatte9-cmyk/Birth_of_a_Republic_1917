@@ -1,7 +1,7 @@
 title: Behind White Lines
 card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_radicals.png
 new-page: true
-view-if: war_active = 1 and war_partisans_timer <= 0
+view-if: (war_active = 1 and war_partisans_timer <= 0) and player = "sdp"
 on-arrival: war_partisans_timer = 4; month_actions += 1
 frequency: 80
 is-card: true

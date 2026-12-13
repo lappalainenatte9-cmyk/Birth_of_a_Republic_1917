@@ -8,13 +8,15 @@ go-to: start_menu_2
 
 = Birth of a Republic: 1917
 
-*Mod version 0.8 (December 2026). If this line shows an older version, reload the mod link.*
+*Mod version 0.9 (December 2026). If this line shows an older version, reload the mod link.*
 
 @start_menu_2
 
 - @choose_sdp: Play as the Social Democratic Party (from December 1917)
 - @choose_nsp: Play as the National Progressive Party (from December 1918)
 - @choose_sp: Play as the National Coalition Party (from December 1918)
+- @choose_nsp_war: Play as the republican Young Finns (future Progressives) from the civil war, January 1918
+- @choose_sp_war: Play as the Old Finns and monarchists (future National Coalition) from the civil war, January 1918
 - @credits: Credits
 
 @choose_sdp
@@ -27,6 +29,14 @@ go-to: start
 
 @choose_sp
 on-arrival: player = "sp"
+go-to: start
+
+@choose_nsp_war
+on-arrival: player = "nsp"; white_war = 1
+go-to: start
+
+@choose_sp_war
+on-arrival: player = "sp"; white_war = 1
 go-to: start
 
 
@@ -223,6 +233,7 @@ Q.tampere_held = 0;
 Q.helsinki_fallen = 0;
 Q.red_constitution = 0;
 Q.prohib_on = 0; Q.prohib_seen = 0; Q.smuggling = 0; Q.smuggle_timer = 0; Q.smuggle_drag = 0; Q.prohib_ref_seen = 0; Q.prohib_stance = 0; Q.aland_seen = 0; Q.aland_decided = 0; Q.aland_score = 0; Q.aland_result = ''; Q.karelia_exp_seen = 0; Q.karelia_support = 0;
+Q.white_war = Q.white_war || 0;
 Q.red_regime = 0; Q.white_underground = 0; Q.underground_timer = 0; Q.red_reopen_timer = 0; Q.red_recognition_seen = 0; Q.red_treaty_seen = 0; Q.white_rising_seen = 0; Q.rising_won = 0;
 Q.soviet_treaty = 0;
 Q.leaders_fled = 0;
@@ -414,7 +425,7 @@ go-to: begin_main
 
 @begin_main
 new-page: true
-go-to: 1917_first_decision if player = "sdp"; start_1918 if player != "sdp"
+go-to: 1917_first_decision if player = "sdp"; white_start if player != "sdp" and white_war = 1; start_1918 if player != "sdp" and white_war = 0
 
 @1917_first_decision
 new-page: true

@@ -1,0 +1,26 @@
+title: The Radio Age
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
+new-page: true
+subtitle: Yleisradio is founded
+tags: event
+view-if: phase >= 3 and war_active = 0 and radio_seen = 0 and ym >= 1926*12 + 9
+on-arrival: radio_seen = 1
+max-visits: 1
+
+= The Radio Age
+
+A national broadcasting company, Yleisradio, is founded. Within a few years every farmhouse will have a receiver. Who should control what Finland hears?
+
+- @state: A neutral company under Parliament.
+- @our_voice: Demand broadcasting time for the parties - including ours.
+
+@state
+on-arrival: {! Q.dem_resolve = (Q.dem_resolve || 0) + 2; Q['middle_' + Q.player] *= 1.01; !}
+
+Parliament appoints a board drawn from all parties.
+
+@our_voice
+on-arrival: {! Q.resources -= 1; for (var c of Q.classes) { Q[c + '_' + Q.player] *= 1.015; } !}
+
+Our speakers are on the air every month.
+

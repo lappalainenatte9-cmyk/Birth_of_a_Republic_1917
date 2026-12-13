@@ -1,0 +1,128 @@
+title: Rebellion in the Party
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_radicals.png
+new-page: true
+subtitle: The [+ rebel_name +] threaten to leave
+tags: event
+view-if: phase >= 3 and war_active = 0 and rebel_on = 1
+on-arrival: rebel_on = 0
+max-visits: 20
+
+= Rebellion in the Party
+
+The [+ rebel_name +] have had enough. Led by [+ rebel_leader +], they demand [+ rebel_wants +]. If they are not satisfied, they say, they will found a party of their own: the [+ rebel_split_name +].
+
+- @give: Give them what they want.
+- @face: Face them down.
+- @go: Let them go.
+
+@give
+subtitle: -2 resources. The other factions will not like it.
+choose-if: resources >= 2
+unavailable-subtitle: Needs 2 resources.
+on-arrival: {! var f = Q.rebel_id; Q.resources -= 2; Q[f + '_dissent'] = Math.max(0, Q[f + '_dissent'] - 30); for (var g of Q.factions) { if (g != f) { Q[g + '_dissent'] += 5; } } !}
+
+We give in. The [+ rebel_name +] stay - for now.
+
+@face
+on-arrival: {!
+var FD = {"revolutionary": {"name": "Revolutionaries", "leader": "the left wing", "wants": "class struggle, no compromise with the bourgeois parties, solidarity with Soviet Russia", "split": {"join": "stp", "id": "stp", "name": "Socialist Workers", "fi": "Suomen Sosialistinen Ty\u00f6v\u00e4enpuolue", "color": "#8B0000", "side": "left", "w": {"workers": 1.3, "landless": 1.0, "farmers": 0.4, "middle": 0.3, "swedes": 0.6}}}, "center": {"name": "Centre", "leader": "Oskari Tokoi", "wants": "party unity and a steady reform programme", "split": {"id": "isp", "name": "Independent Socialists", "fi": "Itsen\u00e4inen sosialistipuolue", "color": "#C2185B", "side": "left", "w": {"workers": 1.0, "landless": 1.2, "farmers": 1.0, "middle": 0.8, "swedes": 0.8}}}, "moderate": {"name": "Moderates", "leader": "V\u00e4in\u00f6 Tanner", "wants": "parliamentary reform, cooperation with the Progressives and Agrarians, no revolutionary talk", "split": {"id": "lab", "name": "Labour Party", "fi": "Ty\u00f6v\u00e4enpuolue", "color": "#E57373", "side": "right", "w": {"workers": 0.8, "landless": 0.6, "farmers": 0.9, "middle": 1.5, "swedes": 1.0}}}, "unions": {"name": "Trade unions", "leader": "Matti Paasivuori", "wants": "wages, the eight-hour day and the right to strike", "split": {"id": "tup", "name": "Trade Union Party", "fi": "Ammattiyhdistysv\u00e4en puolue", "color": "#AD1457", "side": "left", "w": {"workers": 1.6, "landless": 0.5, "farmers": 0.2, "middle": 0.3, "swedes": 0.8}}}, "republicans": {"name": "St\u00e5hlberg republicans", "leader": "K. J. St\u00e5hlberg", "wants": "the republic, the rule of law and reconciliation after 1918", "split": {"id": "rep", "name": "Republican Union", "fi": "Tasavaltalainen liitto", "color": "#FFB74D", "side": "left", "w": {"workers": 0.6, "landless": 0.6, "farmers": 0.8, "middle": 1.3, "swedes": 0.8}}}, "social_liberals": {"name": "Social liberals", "leader": "Eero Erkko", "wants": "social reform, amnesty and cooperation with the moderate left", "split": {"id": "rad", "name": "Radical Democrats", "fi": "Radikaalidemokraatit", "color": "#FF7043", "side": "left", "w": {"workers": 1.2, "landless": 0.8, "farmers": 0.6, "middle": 1.2, "swedes": 0.8}}}, "business_liberals": {"name": "Business liberals", "leader": "Risto Ryti", "wants": "free trade, sound money and low taxes", "split": {"id": "lib", "name": "Liberal Union", "fi": "Vapaamielinen liitto", "color": "#FFD54F", "side": "right", "w": {"workers": 0.3, "landless": 0.2, "farmers": 0.5, "middle": 1.8, "swedes": 1.4}}}, "rural_progressives": {"name": "Rural progressives", "leader": "Juho Vennola", "wants": "land reform, schools and roads for the countryside", "split": {"id": "smh", "name": "Smallholders' Party", "fi": "Pienviljelij\u00e4in puolue", "color": "#9CCC65", "side": "right", "w": {"workers": 0.3, "landless": 1.6, "farmers": 1.5, "middle": 0.4, "swedes": 0.4}}}, "legitimists": {"name": "Monarchists", "leader": "P. E. Svinhufvud", "wants": "a strong head of state - ideally a king - and an uncompromising stand against socialism", "split": {"id": "mon", "name": "Monarchist League", "fi": "Kuningasmielinen liitto", "color": "#283593", "side": "right", "w": {"workers": 0.2, "landless": 0.2, "farmers": 1.0, "middle": 1.4, "swedes": 1.2}}}, "moderates": {"name": "Moderate conservatives", "leader": "Lauri Ingman", "wants": "a conservative party that governs with the centre and accepts the republic", "split": {"id": "cvc", "name": "Constitutional Right", "fi": "Perustuslaillinen oikeisto", "color": "#5C6BC0", "side": "left", "w": {"workers": 0.3, "landless": 0.3, "farmers": 0.8, "middle": 1.6, "swedes": 1.0}}}, "industrialists": {"name": "Industrialists", "leader": "the employers' federation", "wants": "low taxes, no strikes and a free hand for the timber companies", "split": {"id": "eco", "name": "Economic Union", "fi": "Talouspoliittinen liitto", "color": "#546E7A", "side": "right", "w": {"workers": 0.2, "landless": 0.1, "farmers": 0.5, "middle": 1.8, "swedes": 1.5}}}, "nationalists": {"name": "Nationalists", "leader": "the Academic Karelia Society", "wants": "a Greater Finland, a Finnish-language university and a hard line against the left", "split": {"id": "ikl", "name": "Patriotic People's Movement", "fi": "Is\u00e4nmaallinen kansanliike", "color": "#212121", "side": "right", "w": {"workers": 0.3, "landless": 0.6, "farmers": 1.4, "middle": 1.2, "swedes": 0.2}}}};
+
+var DEFAULT_ORDER = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']);
+var splitFaction = function(f) {
+    var P = Q.player, sp = FD[f].split, id = sp.join || sp.id;
+    if (Q.factions.indexOf(f) < 0 || Q.factions.length <= 2) { return null; }
+    var share = Math.min(0.6, (Q[f + '_strength'] || 20)/100*0.6 + 0.05);
+    for (var c of Q.classes) {
+        var moved = (Q[c + '_' + P] || 0)*Math.min(0.85, share*(sp.w[c] || 1));
+        Q[c + '_' + P] -= moved;
+        Q[c + '_' + id] = (Q[c + '_' + id] || 0) + moved;
+    }
+    var mySeats = P == 'sdp' && Q.sdp_active_seats !== undefined && Q.phase < 4 ? Q.sdp_active_seats : (Q[P + '_seats'] || 0);
+    var deputies = Math.round(mySeats*share*0.8);
+    Q[P + '_seats'] = Math.max(0, (Q[P + '_seats'] || 0) - deputies);
+    if (P == 'sdp' && Q.sdp_active_seats !== undefined && Q.phase < 4) { Q.sdp_active_seats = Math.max(0, Q.sdp_active_seats - deputies); }
+    Q[id + '_seats'] = (Q[id + '_seats'] || 0) + deputies;
+    Q.party_order = Q.party_order || DEFAULT_ORDER.slice();
+    if (Q.parties.indexOf(id) < 0) {
+        Q.parties.push(id);
+        Q.party_names[id] = sp.name; Q.party_colors[id] = sp.color; Q.party_names_fi = Q.party_names_fi || {}; Q.party_names_fi[id] = sp.fi;
+        Q[id + '_name'] = sp.name;
+        if (id == 'stp') { Q.stp_exists = 1; }
+        Q.party_parent = Q.party_parent || {}; Q.party_parent[id] = P;
+        if (Q.party_order.indexOf(id) < 0) {
+            var at = Q.party_order.indexOf(P);
+            Q.party_order.splice(sp.side == 'left' ? at : at + 1, 0, id);
+        }
+        for (var d of Q.districts) { d.mod = d.mod || {}; d.mod[id] = d.mod[P] || 1; }
+        if (id != 'stp') { Q.splinters = (Q.splinters || []).concat([id]); }
+    }
+    Q[id + '_relation'] = Math.min(Q[id + '_relation'] || 100, 20);
+    // the faction is gone; the others share the party between them
+    Q.factions = Q.factions.filter(function(x) { return x != f; });
+    var tot = 0; for (var g of Q.factions) { tot += Q[g + '_strength'] || 0; }
+    for (var g of Q.factions) { Q[g + '_strength'] = 100*(Q[g + '_strength'] || 0)/Math.max(1, tot); Q[g + '_dissent'] = Math.max(0, (Q[g + '_dissent'] || 0) - 10); }
+    Q[f + '_dissent'] = 0; Q[f + '_split'] = 1;
+    if (Q.in_cabinet) { Q.cabinet_stability -= 15; }
+    Q.split_count = (Q.split_count || 0) + 1;
+    Q.last_split_name = sp.name; Q.last_split_faction = FD[f].name; Q.last_split_deputies = deputies;
+    Q.rival_log = Q.rival_log || []; Q.rival_log.push('The ' + FD[f].name + ' broke away from us and formed the ' + sp.name + ', taking ' + deputies + ' deputies.');
+    return id;
+};
+
+var f = Q.rebel_id;
+Q.rebel_split = Math.random() < Math.max(0.1, (Q[f + '_dissent'] - 50)/60) ? 1 : 0;
+if (Q.rebel_split) { splitFaction(f); } else { Q[f + '_dissent'] -= 8; Q[f + '_strength'] -= 4; }
+!}
+
+[? if rebel_split = 1 : The bluff fails. The [+ last_split_faction +] walk out and found the [+ last_split_name +], taking [+ last_split_deputies +] of our deputies with them. ?][? if rebel_split = 0 : The rebels back down, grumbling. ?]
+
+@go
+on-arrival: {!
+var FD = {"revolutionary": {"name": "Revolutionaries", "leader": "the left wing", "wants": "class struggle, no compromise with the bourgeois parties, solidarity with Soviet Russia", "split": {"join": "stp", "id": "stp", "name": "Socialist Workers", "fi": "Suomen Sosialistinen Ty\u00f6v\u00e4enpuolue", "color": "#8B0000", "side": "left", "w": {"workers": 1.3, "landless": 1.0, "farmers": 0.4, "middle": 0.3, "swedes": 0.6}}}, "center": {"name": "Centre", "leader": "Oskari Tokoi", "wants": "party unity and a steady reform programme", "split": {"id": "isp", "name": "Independent Socialists", "fi": "Itsen\u00e4inen sosialistipuolue", "color": "#C2185B", "side": "left", "w": {"workers": 1.0, "landless": 1.2, "farmers": 1.0, "middle": 0.8, "swedes": 0.8}}}, "moderate": {"name": "Moderates", "leader": "V\u00e4in\u00f6 Tanner", "wants": "parliamentary reform, cooperation with the Progressives and Agrarians, no revolutionary talk", "split": {"id": "lab", "name": "Labour Party", "fi": "Ty\u00f6v\u00e4enpuolue", "color": "#E57373", "side": "right", "w": {"workers": 0.8, "landless": 0.6, "farmers": 0.9, "middle": 1.5, "swedes": 1.0}}}, "unions": {"name": "Trade unions", "leader": "Matti Paasivuori", "wants": "wages, the eight-hour day and the right to strike", "split": {"id": "tup", "name": "Trade Union Party", "fi": "Ammattiyhdistysv\u00e4en puolue", "color": "#AD1457", "side": "left", "w": {"workers": 1.6, "landless": 0.5, "farmers": 0.2, "middle": 0.3, "swedes": 0.8}}}, "republicans": {"name": "St\u00e5hlberg republicans", "leader": "K. J. St\u00e5hlberg", "wants": "the republic, the rule of law and reconciliation after 1918", "split": {"id": "rep", "name": "Republican Union", "fi": "Tasavaltalainen liitto", "color": "#FFB74D", "side": "left", "w": {"workers": 0.6, "landless": 0.6, "farmers": 0.8, "middle": 1.3, "swedes": 0.8}}}, "social_liberals": {"name": "Social liberals", "leader": "Eero Erkko", "wants": "social reform, amnesty and cooperation with the moderate left", "split": {"id": "rad", "name": "Radical Democrats", "fi": "Radikaalidemokraatit", "color": "#FF7043", "side": "left", "w": {"workers": 1.2, "landless": 0.8, "farmers": 0.6, "middle": 1.2, "swedes": 0.8}}}, "business_liberals": {"name": "Business liberals", "leader": "Risto Ryti", "wants": "free trade, sound money and low taxes", "split": {"id": "lib", "name": "Liberal Union", "fi": "Vapaamielinen liitto", "color": "#FFD54F", "side": "right", "w": {"workers": 0.3, "landless": 0.2, "farmers": 0.5, "middle": 1.8, "swedes": 1.4}}}, "rural_progressives": {"name": "Rural progressives", "leader": "Juho Vennola", "wants": "land reform, schools and roads for the countryside", "split": {"id": "smh", "name": "Smallholders' Party", "fi": "Pienviljelij\u00e4in puolue", "color": "#9CCC65", "side": "right", "w": {"workers": 0.3, "landless": 1.6, "farmers": 1.5, "middle": 0.4, "swedes": 0.4}}}, "legitimists": {"name": "Monarchists", "leader": "P. E. Svinhufvud", "wants": "a strong head of state - ideally a king - and an uncompromising stand against socialism", "split": {"id": "mon", "name": "Monarchist League", "fi": "Kuningasmielinen liitto", "color": "#283593", "side": "right", "w": {"workers": 0.2, "landless": 0.2, "farmers": 1.0, "middle": 1.4, "swedes": 1.2}}}, "moderates": {"name": "Moderate conservatives", "leader": "Lauri Ingman", "wants": "a conservative party that governs with the centre and accepts the republic", "split": {"id": "cvc", "name": "Constitutional Right", "fi": "Perustuslaillinen oikeisto", "color": "#5C6BC0", "side": "left", "w": {"workers": 0.3, "landless": 0.3, "farmers": 0.8, "middle": 1.6, "swedes": 1.0}}}, "industrialists": {"name": "Industrialists", "leader": "the employers' federation", "wants": "low taxes, no strikes and a free hand for the timber companies", "split": {"id": "eco", "name": "Economic Union", "fi": "Talouspoliittinen liitto", "color": "#546E7A", "side": "right", "w": {"workers": 0.2, "landless": 0.1, "farmers": 0.5, "middle": 1.8, "swedes": 1.5}}}, "nationalists": {"name": "Nationalists", "leader": "the Academic Karelia Society", "wants": "a Greater Finland, a Finnish-language university and a hard line against the left", "split": {"id": "ikl", "name": "Patriotic People's Movement", "fi": "Is\u00e4nmaallinen kansanliike", "color": "#212121", "side": "right", "w": {"workers": 0.3, "landless": 0.6, "farmers": 1.4, "middle": 1.2, "swedes": 0.2}}}};
+
+var DEFAULT_ORDER = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']);
+var splitFaction = function(f) {
+    var P = Q.player, sp = FD[f].split, id = sp.join || sp.id;
+    if (Q.factions.indexOf(f) < 0 || Q.factions.length <= 2) { return null; }
+    var share = Math.min(0.6, (Q[f + '_strength'] || 20)/100*0.6 + 0.05);
+    for (var c of Q.classes) {
+        var moved = (Q[c + '_' + P] || 0)*Math.min(0.85, share*(sp.w[c] || 1));
+        Q[c + '_' + P] -= moved;
+        Q[c + '_' + id] = (Q[c + '_' + id] || 0) + moved;
+    }
+    var mySeats = P == 'sdp' && Q.sdp_active_seats !== undefined && Q.phase < 4 ? Q.sdp_active_seats : (Q[P + '_seats'] || 0);
+    var deputies = Math.round(mySeats*share*0.8);
+    Q[P + '_seats'] = Math.max(0, (Q[P + '_seats'] || 0) - deputies);
+    if (P == 'sdp' && Q.sdp_active_seats !== undefined && Q.phase < 4) { Q.sdp_active_seats = Math.max(0, Q.sdp_active_seats - deputies); }
+    Q[id + '_seats'] = (Q[id + '_seats'] || 0) + deputies;
+    Q.party_order = Q.party_order || DEFAULT_ORDER.slice();
+    if (Q.parties.indexOf(id) < 0) {
+        Q.parties.push(id);
+        Q.party_names[id] = sp.name; Q.party_colors[id] = sp.color; Q.party_names_fi = Q.party_names_fi || {}; Q.party_names_fi[id] = sp.fi;
+        Q[id + '_name'] = sp.name;
+        if (id == 'stp') { Q.stp_exists = 1; }
+        Q.party_parent = Q.party_parent || {}; Q.party_parent[id] = P;
+        if (Q.party_order.indexOf(id) < 0) {
+            var at = Q.party_order.indexOf(P);
+            Q.party_order.splice(sp.side == 'left' ? at : at + 1, 0, id);
+        }
+        for (var d of Q.districts) { d.mod = d.mod || {}; d.mod[id] = d.mod[P] || 1; }
+        if (id != 'stp') { Q.splinters = (Q.splinters || []).concat([id]); }
+    }
+    Q[id + '_relation'] = Math.min(Q[id + '_relation'] || 100, 20);
+    // the faction is gone; the others share the party between them
+    Q.factions = Q.factions.filter(function(x) { return x != f; });
+    var tot = 0; for (var g of Q.factions) { tot += Q[g + '_strength'] || 0; }
+    for (var g of Q.factions) { Q[g + '_strength'] = 100*(Q[g + '_strength'] || 0)/Math.max(1, tot); Q[g + '_dissent'] = Math.max(0, (Q[g + '_dissent'] || 0) - 10); }
+    Q[f + '_dissent'] = 0; Q[f + '_split'] = 1;
+    if (Q.in_cabinet) { Q.cabinet_stability -= 15; }
+    Q.split_count = (Q.split_count || 0) + 1;
+    Q.last_split_name = sp.name; Q.last_split_faction = FD[f].name; Q.last_split_deputies = deputies;
+    Q.rival_log = Q.rival_log || []; Q.rival_log.push('The ' + FD[f].name + ' broke away from us and formed the ' + sp.name + ', taking ' + deputies + ' deputies.');
+    return id;
+};
+
+splitFaction(Q.rebel_id);
+!}
+
+The [+ last_split_faction +] leave and found the [+ last_split_name +], taking [+ last_split_deputies +] of our deputies with them. The rest of the party breathes more freely.

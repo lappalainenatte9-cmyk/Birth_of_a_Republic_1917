@@ -239,7 +239,7 @@ var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
 
 var el = (typeof document !== 'undefined') ? document.getElementById('pres_viz') : null;
 if (el) {
-    var spectrum = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'];
+    var spectrum = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']);
     var html = '<div style="text-align:center;font-weight:bold;margin-top:6px">' + (Q.pres_mode == 'college' ? 'The electoral college' : 'Parliament') + ' (' + Q.pres_total + ' votes)</div>';
     html += vizHemicycle(Q.pres_electors, spectrum, Q.party_colors, {width: 460, majority: Math.floor(Q.pres_total/2) + 1, names: Q.party_names});
     for (var r of Q.pres_rounds) {
@@ -257,6 +257,7 @@ var pref = {ml: ['ml', 'nsp', 'sp', 'rkp', 'sdp', 'stp'], nsp: ['nsp', 'ml', 'sp
             sp: ['sp', 'rkp', 'ml', 'nsp', 'sdp', 'stp'], rkp: ['rkp', 'sp', 'nsp', 'ml', 'sdp', 'stp'],
             stp: ['stp', 'sdp', 'nsp', 'ml', 'sp', 'rkp'], kp: ['sp', 'ml', 'nsp', 'rkp', 'sdp', 'stp'],
             sdp: ['sdp', 'nsp', 'ml', 'stp', 'rkp', 'sp']};
+for (var p of Q.parties) { if (!pref[p] && Q.party_parent && pref[Q.party_parent[p]]) { pref[p] = pref[Q.party_parent[p]].slice(); } }
 // good relations move the player's party up in a party's preferences
 var P = Q.player;
 for (var p of ['ml', 'nsp', 'sp', 'rkp', 'sdp']) {

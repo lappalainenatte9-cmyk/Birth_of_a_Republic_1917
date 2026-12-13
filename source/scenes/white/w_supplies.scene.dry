@@ -1,0 +1,26 @@
+title: Grain and Rifles
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_hunger.png
+subtitle: Feeding the White army
+view-if: war_active = 1 and player != "sdp" and w_supplies_timer <= 0
+on-arrival: month_actions += 1; w_supplies_timer = 4
+is-card: true
+tags: civil_war
+new-page: true
+
+= Grain and Rifles
+
+The army needs bread, horses and ammunition. The farms of Ostrobothnia can provide them, if they are paid - or ordered.
+
+- @buy: Buy supplies at fair prices.
+- @requisition: Requisition what the army needs.
+
+@buy
+on-arrival: resources -= 1; white_supplies += 15
+
+The farmers sell, and the army eats.
+
+@requisition
+on-arrival: white_supplies += 22; ig_farmers -= 5; ml_relation -= 4
+
+Requisition squads visit every farm. The Agrarians protest.
+

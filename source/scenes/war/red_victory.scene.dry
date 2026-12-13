@@ -16,4 +16,4 @@ Red Finland is now simply Finland. [? if red_constitution = 1 : The People's Del
 - @continue: Continue...
 
 @continue
-go-to: aftermath
+go-to: aftermath if player = "sdp"; white_defeat if player != "sdp"

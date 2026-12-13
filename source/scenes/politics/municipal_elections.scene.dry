@@ -165,7 +165,7 @@ var hemicycle = function(seats, order, colors, w) {
 function renderCouncils(elId, Q) {
     var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
     if (!el || !Q.muni) { return; }
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return Q.parties.indexOf(p) >= 0; });
     var html = '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">';
     for (var c of Q.muni.cities) {
         var list = order.filter(function(p) { return c.seats[p]; }).map(function(p) {
@@ -386,7 +386,7 @@ var hemicycle = function(seats, order, colors, w) {
 function renderCouncils(elId, Q) {
     var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
     if (!el || !Q.muni) { return; }
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return Q.parties.indexOf(p) >= 0; });
     var html = '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">';
     for (var c of Q.muni.cities) {
         var list = order.filter(function(p) { return c.seats[p]; }).map(function(p) {

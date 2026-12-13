@@ -1,0 +1,12 @@
+title: Helsinki Is Taken
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_general.png
+new-page: true
+subtitle: The capital is in White hands
+tags: event
+view-if: war_active = 1 and player != "sdp" and dc_1 < -20 and helsinki_liberated_seen = 0
+on-arrival: helsinki_liberated_seen = 1; red_supplies -= 10
+max-visits: 1
+
+= Helsinki Is Taken
+
+[? if german_intervention = 1 : German troops march into Helsinki and are greeted with flowers by the bourgeoisie of the capital. ?][? if german_intervention = 0 : The White army enters Helsinki after hard fighting in the northern suburbs. ?] The People's Delegation has fled east to Viipuri. The Senate can return to its building on the Senate Square.

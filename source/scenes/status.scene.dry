@@ -177,7 +177,7 @@ if (el && Q.cabinet) {
     var names = c.caretaker ? '<i>Caretaker cabinet of officials</i>' : c.parties.map(function(p) { return '<b style="color:inherit;border-bottom:3px solid ' + Q.party_colors[p] + '">' + Q.party_names[p] + '</b>'; }).join(', ');
     var seats = {};
     for (var p of Q.parties) { seats[p] = p == 'sdp' ? (Q.sdp_active_seats !== undefined ? Q.sdp_active_seats : Q.sdp_seats) : (Q[p + '_seats'] || 0); }
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return Q.parties.indexOf(p) >= 0; });
     var cols = {};
     for (var p of order) { cols[p] = (c.parties.indexOf(p) >= 0) ? Q.party_colors[p] : '#c8c8c8'; }
     el.innerHTML = '<div style="text-align:center"><div style="font-size:1.3em;letter-spacing:0.08em">' + c.name.toUpperCase() + '</div>' +
@@ -209,6 +209,8 @@ Swedish People's Party: [+ rkp_relation : relationships +]
 
 [? if stp_exists = 1 : Socialist Workers: [+ stp_relation : relationships +] ?]
 
+[? if splinter_rel_text != 0 : [+ splinter_rel_text +] ?]
+
 [? if phase1_over = 0 : The Senate: [+ senate_relation : relationships +] ?]
 
 [? if player = "sdp" : Soviet Russia: [+ soviet_relation : relationships +] ?]
@@ -222,7 +224,7 @@ on-arrival: {!
 var __Q = Q;
 if (typeof setTimeout !== 'undefined') { setTimeout(function() { var Q = __Q;
 var el = document.getElementById('polls_panel'); if (!el) { return; }
-var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return Q.parties.indexOf(p) >= 0 && parseFloat(Q[p + '_votes']) > 0.2; });
+var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return Q.parties.indexOf(p) >= 0 && parseFloat(Q[p + '_votes']) > 0.2; });
 var nm = Q.party_names, col = Q.party_colors;
 var rows = order.slice().sort(function(a, b) { return parseFloat(Q[b + '_votes']) - parseFloat(Q[a + '_votes']); });
 var h = '<div style="font-size:0.85em">If an election were held now (district by district, as on election day):</div><table style="width:100%;border-collapse:collapse;font-size:0.9em;margin-top:6px">';

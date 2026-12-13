@@ -11,9 +11,9 @@ max-visits: 1
 
 [? if german_intervention = 1 : Viipuri falls to the Whites at the end of April, and the last Red Guards surrender in the south-east in early May. ?][? if german_intervention = 0 : Without German help, it takes the Whites longer, but by May the last Red strongholds have fallen. ?] On 16 May, Mannerheim's army holds a victory parade in Helsinki.
 
-The war is over. What follows is worse: some 80,000 Reds are herded into prison camps, where thousands will die of hunger and disease in the summer of 1918. [? if leaders_fled = 1 : The party's leaders are in Petrograd, where some of them will soon found a Finnish Communist Party. ?][? if leaders_fled = 0 and war_party_led = 1 : The party's leaders who stayed are in prison, awaiting trial for treason. ?]
+The war is over. What follows is worse: some 80,000 Reds are herded into prison camps, where thousands will die of hunger and disease in the summer of 1918. [? if player != "sdp" : For the Senate and for us, it is a victory for law and freedom - the War of Liberation, our newspapers already call it. For half the country it is a catastrophe. ?][? if leaders_fled = 1 and player = "sdp" : The party's leaders are in Petrograd, where some of them will soon found a Finnish Communist Party. ?][? if leaders_fled = 0 and war_party_led = 1 and player = "sdp" : The party's leaders who stayed are in prison, awaiting trial for treason. ?]
 
 - @continue: Continue...
 
 @continue
-go-to: aftermath
+go-to: aftermath if player = "sdp"; white_aftermath if player != "sdp"

@@ -1,0 +1,32 @@
+title: The Spanish Flu
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_hunger.png
+new-page: true
+subtitle: Influenza in a hungry country
+tags: event
+view-if: phase >= 3 and war_active = 0 and flu_seen = 0 and ym >= 1918*12 + 11 and ym <= 1919*12 + 3
+on-arrival: flu_seen = 1
+max-visits: 1
+
+= The Spanish Flu
+
+The influenza that is sweeping the world reaches Finland in a country still weak from war and hunger. Schools close; in the prison camps and the poor districts of the towns it kills thousands. Doctors ask the government for money for field hospitals.
+
+- @hospitals: Demand emergency hospitals, whatever the cost.
+- @camps: Demand that the sick prisoners be released.
+- @nothing: There is no money for it.
+
+@hospitals
+on-arrival: {! Q.ig_labour += 3; Q.ig_middle += 2; Q['workers_' + Q.player] *= 1.02; Q.resources -= 1; !}
+
+Field hospitals open in schools and halls. The epidemic passes by spring.
+
+@camps
+on-arrival: {! Q.sdp_relation += 4; Q.sp_relation -= 2; Q['workers_' + Q.player] *= 1.02; !}
+
+Hundreds of sick prisoners are sent home. The right complains.
+
+@nothing
+on-arrival: ig_labour -= 2
+
+The epidemic runs its course.
+

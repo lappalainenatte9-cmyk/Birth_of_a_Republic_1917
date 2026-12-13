@@ -1,0 +1,26 @@
+title: Church and School
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_parliament.png
+new-page: true
+subtitle: Everyday politics
+tags: event
+view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 14
+on-arrival: {! Q.dyn_cooldown = 2; Q.ev_variant = Q.dyn_pick % 3; !}
+max-visits: 3
+
+= Church and School
+
+[? if ev_variant = 0 : The bishops ask that religious education remain compulsory in the folk schools. ?][? if ev_variant = 1 : A parish refuses to bury a freethinker in its churchyard. ?][? if ev_variant = 2 : The Church asks the state for money to rebuild churches damaged in 1918. ?]
+
+- @church: Side with the Church.
+- @secular: Side with freedom of conscience.
+
+@church
+on-arrival: {! Q['farmers_' + Q.player] *= 1.015; Q.sdp_relation -= 2; Q.sp_relation += 2; !}
+
+The bishops thank us.
+
+@secular
+on-arrival: {! Q['workers_' + Q.player] *= 1.01; Q['middle_' + Q.player] *= 1.005; Q.sp_relation -= 2; Q.sdp_relation += 2; !}
+
+The freethinkers' union thanks us; the parishes do not.
+

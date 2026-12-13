@@ -1,0 +1,26 @@
+title: The Frost Summer
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_hunger.png
+new-page: true
+subtitle: Crop failure in the north
+tags: event
+view-if: phase >= 3 and war_active = 0 and frost_1928_seen = 0 and ym >= 1928*12 + 9
+on-arrival: frost_1928_seen = 1
+max-visits: 1
+
+= The Frost Summer
+
+Night frosts in August destroy the harvest across Ostrobothnia, Kainuu and Lapland. Small farmers will have neither bread nor seed for next spring.
+
+- @relief: Demand emergency grain and seed loans.
+- @market: Let the market and the municipalities handle it.
+
+@relief
+on-arrival: {! Q.ig_farmers += 4; Q.ml_relation += 3; Q['farmers_' + Q.player] *= 1.02; Q['landless_' + Q.player] *= 1.02; Q.econ_policy -= 0.3; !}
+
+Grain trains roll north before the winter.
+
+@market
+on-arrival: {! Q.ig_farmers -= 4; Q.ml_relation -= 3; Q['farmers_' + Q.player] *= 0.98; !}
+
+The poor parishes ask for help in vain.
+

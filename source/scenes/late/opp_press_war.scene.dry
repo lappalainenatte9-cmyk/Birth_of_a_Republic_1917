@@ -5,7 +5,7 @@ subtitle: Politics as usual
 tags: event
 view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 3 and in_cabinet = 0
 on-arrival: dyn_cooldown = 2
-max-visits: 30
+max-visits: 4
 
 = A Press War
 

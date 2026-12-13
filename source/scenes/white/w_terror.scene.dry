@@ -1,0 +1,26 @@
+title: Field Courts
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_order_authority.png
+subtitle: What to do with captured Reds?
+view-if: war_active = 1 and player != "sdp" and year = 1918 and month >= 2 and w_terror_timer <= 0
+on-arrival: month_actions += 1; w_terror_timer = 4
+is-card: true
+tags: civil_war
+new-page: true
+
+= Field Courts
+
+Behind the front, civil guards shoot captured Red Guards, sometimes after a hearing of a few minutes, sometimes without. Reports reach Vaasa every day.
+
+- @restrain: Order regular trials for all prisoners.
+- @allow: War is war.
+
+@restrain
+on-arrival: white_terror -= 1; nationalists_dissent += 3; legitimists_dissent += 2; sdp_relation += 3
+
+The order goes out. Not every commander obeys it, but the shootings slow down.
+
+@allow
+on-arrival: white_terror += 2; war_dead += 1500; white_guard_strength += 1; social_liberals_dissent += 5; republicans_dissent += 4; sdp_relation -= 5
+
+The executions continue. In some villages every Red man is shot.
+

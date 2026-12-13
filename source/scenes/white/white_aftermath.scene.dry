@@ -1,0 +1,66 @@
+title: After the War
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_general.png
+new-page: true
+on-arrival: {!
+var mul = function(key, f) { Q[key] = Q[key]*f; };
+if (Q.war_result == 'white') {
+    mul('workers_sdp', 0.92); mul('landless_sdp', 0.78); mul('farmers_sdp', 0.7); mul('middle_sdp', 0.7);
+    mul('landless_ml', 1.45); mul('farmers_ml', 1.4); mul('farmers_sp', 0.85); mul('middle_nsp', 1.05); mul('swedes_sdp', 0.8);
+} else {
+    mul('workers_sdp', 0.95); mul('landless_sdp', 0.8); mul('farmers_sdp', 0.8); mul('landless_ml', 1.4); mul('farmers_ml', 1.3);
+}
+var wt = Q.white_terror || 0;
+if (wt > 2) { Q.sdp_relation -= 3*wt; mul('workers_sdp', 1 + 0.02*wt); }
+!}
+
+= After the War
+
+[? if war_result = "white" : The war is won. Some 80,000 Reds are in prison camps hastily built at Suomenlinna, Tammisaari, Hämeenlinna and Lahti. There is little food in Finland, and less in the camps. The Senate must decide what to do with them. ?][? if war_result = "armistice" : The war ends in an armistice, not a victory. Both guards are to be disarmed, prisoners exchanged, and Parliament recalled - with the Social Democrats in it. The monarchists call it treason; the republicans call it peace. ?]
+
+- @courts: Try them all for treason in special courts, and keep them in the camps until then.
+- @release: Release the rank and file quickly; try only the leaders and those accused of murder.
+- @armistice_ok: Accept the armistice and work for reconciliation.
+
+@courts
+view-if: war_result = "white"
+on-arrival: camp_policy = 1; war_dead += 12000; sdp_relation -= 12; legitimists_dissent -= 4; nationalists_dissent -= 4; social_liberals_dissent += 6; republicans_dissent += 4; camp_text = "Special courts convicted most of the 80,000 Reds in the camps; some 12,000 died of hunger and disease over the summer."
+go-to: monarchy
+
+@release
+view-if: war_result = "white"
+on-arrival: {! Q.camp_policy = 2; Q.war_dead += 4000; Q.sdp_relation += 8; Q.nationalists_dissent += 6; Q.legitimists_dissent += 4; Q.republicans_dissent -= 5; Q.social_liberals_dissent -= 5; Q['workers_' + Q.player] *= 1.05; Q.camp_text = "Most of the Red prisoners were released by the autumn, though some 4,000 died in the camps before that."; !}
+go-to: monarchy
+
+@armistice_ok
+view-if: war_result = "armistice"
+on-arrival: camp_policy = 3; sdp_relation += 10; nationalists_dissent += 8; legitimists_dissent += 6; camp_text = ""
+go-to: monarchy
+
+@monarchy
+new-page: true
+
+= A King for Finland?
+
+In the summer of 1918, the rump Parliament debates the form of government. The monarchists want a German prince on the throne; Friedrich Karl of Hesse is their candidate. The republicans want a president.
+
+- @king: Vote for the King.
+- @republic: Vote for a republic.
+
+@king
+on-arrival: legitimists_dissent -= 6; republicans_dissent += 8; social_liberals_dissent += 4; monarchy_vote = 1
+go-to: transition
+
+@republic
+on-arrival: republicans_dissent -= 6; legitimists_dissent += 8; monarchy_vote = 2
+go-to: transition
+
+@transition
+new-page: true
+on-arrival: {! Q.year = 1918; Q.month = 12; Q.turn_in_month = 0; Q.ym = 1918*12 + 12; Q.month_actions = 0; !}
+
+In October, the rump Parliament elects Friedrich Karl King of Finland. A month later Germany loses the World War, and the King-elect renounces the throne. Finland will be a republic after all - but first it needs a new Parliament.
+
+- @next: Continue to December 1918.
+
+@next
+go-to: start_1918

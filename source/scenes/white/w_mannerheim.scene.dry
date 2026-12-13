@@ -1,0 +1,26 @@
+title: Mannerheim and the Senate
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_strategy.png
+subtitle: Who commands?
+view-if: war_active = 1 and player != "sdp" and mannerheim_trust >= 0 and w_mannerheim_timer <= 0
+on-arrival: month_actions += 1; w_mannerheim_timer = 4
+is-card: true
+tags: civil_war
+new-page: true
+
+= Mannerheim and the Senate
+
+General Mannerheim demands a free hand: martial law behind the front, power over the civil guards, and no interference from politicians.
+
+- @free_hand: Give him what he asks.
+- @control: Keep the army under civilian control.
+
+@free_hand
+on-arrival: white_guard_organization += 1.5; mannerheim_trust += 10; white_terror += 1; republicans_dissent += 3
+
+Mannerheim gets his free hand. His field courts are quick.
+
+@control
+on-arrival: mannerheim_trust -= 8; white_guard_organization += 0.3; republicans_dissent -= 3; social_liberals_dissent -= 2
+
+The Senate keeps the last word. Mannerheim threatens to resign, then does not.
+

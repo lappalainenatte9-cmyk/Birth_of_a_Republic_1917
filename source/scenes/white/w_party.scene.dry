@@ -1,0 +1,32 @@
+title: Politics in Vaasa
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
+subtitle: The party during the war
+view-if: war_active = 1 and player != "sdp" and w_party_timer <= 0
+on-arrival: month_actions += 1; w_party_timer = 4
+is-card: true
+tags: civil_war
+new-page: true
+
+= Politics in Vaasa
+
+Even in war, politics goes on in Vaasa: the senators argue about the future of Finland - a kingdom or a republic.
+
+- @kingdom: Speak for a monarchy.
+- @republic: Speak for a republic.
+- @unity: Say that such questions must wait for victory.
+
+@kingdom
+on-arrival: legitimists_dissent -= 5; republicans_dissent += 6; social_liberals_dissent += 3
+
+The monarchists are delighted.
+
+@republic
+on-arrival: republicans_dissent -= 5; legitimists_dissent += 6; nationalists_dissent += 2
+
+The republicans are delighted.
+
+@unity
+on-arrival: resources += 1
+
+Party members send money for the war effort.
+

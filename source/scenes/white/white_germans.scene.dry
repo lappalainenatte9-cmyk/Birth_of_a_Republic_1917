@@ -1,0 +1,12 @@
+title: The Germans Land
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_diplomacy.png
+new-page: true
+subtitle: Hanko, April 1918
+tags: event
+view-if: war_active = 1 and player != "sdp" and year = 1918 and month = 4 and white_germans_seen = 0 and german_request = 1
+on-arrival: white_germans_seen = 1; german_intervention = 1; legitimists_dissent -= 3; republicans_dissent += 3
+max-visits: 1
+
+= The Germans Land
+
+General von der Goltz's Baltic Division lands at Hanko and marches on Helsinki. Another German detachment lands at Loviisa. The Reds must now fight on two fronts. The price will be paid later: a German prince on a Finnish throne, if Berlin has its way.

@@ -1,7 +1,7 @@
 title: Mobilization
 card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_mobilization.png
 new-page: true
-view-if: war_active = 1 and war_mobilization_timer <= 0
+view-if: (war_active = 1 and war_mobilization_timer <= 0) and player = "sdp"
 on-arrival: war_mobilization_timer = 4; month_actions += 1
 frequency: 150
 is-card: true

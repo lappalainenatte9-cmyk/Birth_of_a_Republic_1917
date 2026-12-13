@@ -1,0 +1,26 @@
+title: The Swedish Brigade
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_diplomacy.png
+subtitle: Volunteers from Sweden
+view-if: war_active = 1 and player != "sdp" and swedish_brigade = 0
+on-arrival: month_actions += 1
+is-card: true
+tags: civil_war
+new-page: true
+
+= The Swedish Brigade
+
+A few hundred Swedish officers and volunteers offer to fight for White Finland. Sweden's government stays neutral, but closes its eyes.
+
+- @accept: Welcome the Swedish Brigade.
+- @decline: Decline: this is a Finnish war.
+
+@accept
+on-arrival: swedish_brigade = 1; white_guard_organization += 1; rkp_relation += 6; nationalists_dissent += 2
+
+The Swedes fight at Tampere, where many of them fall.
+
+@decline
+on-arrival: nationalists_dissent -= 3; rkp_relation -= 3
+
+The volunteers are thanked and sent home.
+

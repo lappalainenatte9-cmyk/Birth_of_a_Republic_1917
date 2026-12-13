@@ -1,0 +1,32 @@
+title: Trouble at the Mill
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_radicals.png
+new-page: true
+subtitle: Everyday politics
+tags: event
+view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 8
+on-arrival: {! Q.dyn_cooldown = 2; Q.ev_variant = Q.dyn_pick % 3; !}
+max-visits: 3
+
+= Trouble at the Mill
+
+[? if ev_variant = 0 : At the sawmills of Kotka ?][? if ev_variant = 1 : At the Varkaus works ?][? if ev_variant = 2 : At the timber port of Kemi ?] the workers have walked out over a wage cut. The owners threaten to close the mill for the winter.
+
+- @workers: Back the workers.
+- @owners: Back the owners: the export trade comes first.
+- @mediate: Send a mediator.
+
+@workers
+on-arrival: {! Q.ig_labour += 3; Q.ig_industry -= 3; Q['workers_' + Q.player] *= 1.015; !}
+
+The owners give way on half the cut.
+
+@owners
+on-arrival: {! Q.ig_industry += 3; Q.ig_labour -= 3; Q['middle_' + Q.player] *= 1.01; !}
+
+The strike collapses after two weeks.
+
+@mediate
+on-arrival: ig_labour += 1; ig_industry += 1
+
+A compromise is found.
+

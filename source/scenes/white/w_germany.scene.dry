@@ -1,0 +1,26 @@
+title: A German Army?
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_diplomacy.png
+subtitle: The Senate in Berlin asks for help
+view-if: war_active = 1 and player != "sdp" and german_request = 0 and year = 1918 and month <= 3
+on-arrival: month_actions += 1
+is-card: true
+tags: civil_war
+new-page: true
+
+= A German Army?
+
+The Senate's envoys in Berlin can bring a German division to Finland. It would end the war quickly - and make Finland a German client. Mannerheim is against it; he wants the Finns to free Finland themselves.
+
+- @request: Ask Germany to intervene.
+- @refuse: Finland will free itself.
+
+@request
+on-arrival: german_request = 1; mannerheim_trust -= 15; legitimists_dissent -= 5; republicans_dissent += 8; social_liberals_dissent += 5
+
+Ludendorff agrees. The Baltic Division will sail for Hanko in April.
+
+@refuse
+on-arrival: german_request = -1; mannerheim_trust += 10; legitimists_dissent += 6; republicans_dissent -= 4; white_guard_organization += 0.5
+
+Mannerheim is pleased. Some senators wonder whether pride will cost us the war.
+

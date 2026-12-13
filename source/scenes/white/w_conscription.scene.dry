@@ -1,0 +1,26 @@
+title: Conscription
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_mobilization.png
+subtitle: Mannerheim wants an army, not volunteers
+view-if: war_active = 1 and player != "sdp" and conscription = 0
+on-arrival: month_actions += 1
+is-card: true
+tags: civil_war
+new-page: true
+
+= Conscription
+
+The civil guards are brave but few. Mannerheim asks the Senate to revive the conscription law of 1878 and call up every young man in White Finland.
+
+- @yes: Proclaim conscription.
+- @volunteers: Rely on volunteers.
+
+@yes
+on-arrival: conscription = 1; white_guard_strength += 8; ig_farmers -= 4; mannerheim_trust += 10; republicans_dissent += 2; social_liberals_dissent += 3
+
+Some 60,000 young men are called up across Ostrobothnia and the north. Not all of them come willingly.
+
+@volunteers
+on-arrival: white_guard_strength += 3; mannerheim_trust -= 10; ig_farmers += 2
+
+The Senate trusts the volunteers. Mannerheim does not hide his contempt.
+

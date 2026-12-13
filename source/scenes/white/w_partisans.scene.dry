@@ -1,0 +1,26 @@
+title: Behind the Red Lines
+card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_weapons_train.png
+subtitle: Civil guards in the south
+view-if: war_active = 1 and player != "sdp" and w_partisans_timer <= 0
+on-arrival: month_actions += 1; w_partisans_timer = 4
+is-card: true
+tags: civil_war
+new-page: true
+
+= Behind the Red Lines
+
+In the occupied south, civil guards hide in the forests and wait. They could rise, or slip north to join the army.
+
+- @rise: Order them to rise and cut the railways.
+- @north: Bring them north to the army.
+
+@rise
+on-arrival: red_supplies -= 12; white_terror += 0.5; war_dead += 400
+
+Trains are derailed near Hämeenlinna. The Reds take reprisals.
+
+@north
+on-arrival: white_guard_strength += 2
+
+Through forests and across the ice, hundreds reach the White lines.
+

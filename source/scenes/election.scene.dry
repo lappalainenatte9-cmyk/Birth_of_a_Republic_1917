@@ -84,7 +84,7 @@ var votes = res.votes, seats = res.seats;
 var title = 'Parliamentary election, ' + ['January','February','March','April','May','June','July','August','September','October','November','December'][Q.month-1] + ' ' + Q.year;
 if (Q.war_result == 'red' && Q.year == 1919) { title = 'Constituent assembly election, March 1919'; }
 Q.last_election = {title: title, year: Q.year, month: Q.month, parties: parties.slice(), districts: res.districts, votes: votes, seats: seats, prev_seats: prev};
-for (var p of ['sdp', 'ml', 'sp', 'nsp', 'kp', 'rkp', 'stp']) { Q[p+'_seats'] = seats[p] || 0; }
+for (var p of ['sdp', 'ml', 'sp', 'nsp', 'kp', 'rkp', 'stp'].concat(Q.parties)) { Q[p+'_seats'] = seats[p] || 0; }
 Q.sdp_active_seats = Q.sdp_seats;
 var rec = {'date': new Date(Q.year, Q.month - 1)};
 for (var p of parties) { rec[p] = 100*votes[p]; }
@@ -231,7 +231,7 @@ function renderFinnishElection(elId, Q) {
     svg += '</svg>';
     // ---- national results: animated hemicycle and bars ----
     var order = parties.slice().sort(function(a, b) { return E.seats[b] - E.seats[a] || E.votes[b] - E.votes[a]; });
-    var spectrum = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return parties.indexOf(p) >= 0; });
+    var spectrum = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return parties.indexOf(p) >= 0; });
     var total = 0; for (var p of order) { total += E.seats[p]; }
     var hemi = vizHemicycle(E.seats, spectrum, colors, {width: 460, majority: Math.floor(total/2) + 1, names: names});
     var rows = order.map(function(p) {

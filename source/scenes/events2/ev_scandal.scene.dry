@@ -1,0 +1,26 @@
+title: A Member in Trouble
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
+new-page: true
+subtitle: Everyday politics
+tags: event
+view-if: phase = 4 and war_active = 0 and dyn_cooldown <= 0 and dyn_roll < 0.85 and dyn_slot = 9
+on-arrival: {! Q.dyn_cooldown = 2; Q.ev_variant = Q.dyn_pick % 3; !}
+max-visits: 3
+
+= A Member in Trouble
+
+[? if ev_variant = 0 : One of our local chairmen has been caught selling smuggled spirit. ?][? if ev_variant = 1 : One of our deputies is accused of taking money from a timber company. ?][? if ev_variant = 2 : One of our councillors has been found to have lied about his part in 1918. ?] The opposition press is delighted.
+
+- @expel: Expel him at once.
+- @defend: Defend him: the charges are politically motivated.
+
+@expel
+on-arrival: {! for (var f of Q.factions) { Q[f + '_dissent'] += 1; } Q['middle_' + Q.player] *= 1.01; !}
+
+The story dies within a week.
+
+@defend
+on-arrival: {! Q['middle_' + Q.player] *= 0.98; Q['farmers_' + Q.player] *= 0.99; !}
+
+The story runs for a month.
+

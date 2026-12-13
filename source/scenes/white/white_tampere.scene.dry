@@ -1,0 +1,25 @@
+title: The Battle of Tampere
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_clashes.png
+new-page: true
+subtitle: The Red stronghold
+tags: event
+view-if: war_active = 1 and player != "sdp" and year = 1918 and ((month = 3 and turn_in_month >= 3) or month >= 4) and white_tampere_seen = 0 and dc_5 > -20
+on-arrival: white_tampere_seen = 1
+max-visits: 1
+
+= The Battle of Tampere
+
+The White army has surrounded Tampere, the largest industrial town in Finland and the heart of the Red front. Thousands of Red Guards are trapped inside.
+
+- @storm: Storm the town now.
+- @siege: Starve it out.
+
+@storm
+on-arrival: {! Q.dc_5 -= 60 + 10*(Q.white_power - Q.red_power); Q.war_dead += 3000; Q.white_guard_strength -= 3; Q.white_terror += 1; Q.red_guard_strength -= 5; !}
+
+The Whites storm the town street by street. On 6 April, Tampere falls. 11,000 Red prisoners are taken.
+
+@siege
+on-arrival: {! Q.dc_5 -= 35; Q.war_dead += 1500; Q.red_supplies -= 15; !}
+
+The siege tightens slowly. The Reds hold out for weeks, starving.

@@ -24,7 +24,7 @@ Background on Finland in the winter of 1917-18.
 title: Game report
 on-arrival: {!
 var r = [];
-r.push('Mod 0.8');
+r.push('Mod 0.9');
 r.push('player=' + Q.player + ' date=' + Q.year + '-' + Q.month + ' phase=' + Q.phase + ' war=' + Q.war_active + ' result=' + (Q.war_result || '-') + ' diff=' + Q.difficulty);
 r.push('seats: ' + (Q.parties || []).map(function(p) { return p + ' ' + (Q[p + '_seats'] || 0); }).join(', '));
 r.push('polls: ' + (Q.parties || []).map(function(p) { return p + ' ' + (Q[p + '_votes'] || 0); }).join(', '));
@@ -296,7 +296,7 @@ var hemicycle = function(seats, order, colors, w) {
 function renderCouncils(elId, Q) {
     var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
     if (!el || !Q.muni) { return; }
-    var order = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return Q.parties.indexOf(p) >= 0; });
+    var order = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return Q.parties.indexOf(p) >= 0; });
     var html = '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">';
     for (var c of Q.muni.cities) {
         var list = order.filter(function(p) { return c.seats[p]; }).map(function(p) {
@@ -485,7 +485,7 @@ function renderFinnishElection(elId, Q) {
     svg += '</svg>';
     // ---- national results: animated hemicycle and bars ----
     var order = parties.slice().sort(function(a, b) { return E.seats[b] - E.seats[a] || E.votes[b] - E.votes[a]; });
-    var spectrum = ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp'].filter(function(p) { return parties.indexOf(p) >= 0; });
+    var spectrum = ((typeof Q !== 'undefined' && Q.party_order) || ['stp', 'sdp', 'nsp', 'ml', 'kp', 'rkp', 'sp']).filter(function(p) { return parties.indexOf(p) >= 0; });
     var total = 0; for (var p of order) { total += E.seats[p]; }
     var hemi = vizHemicycle(E.seats, spectrum, colors, {width: 460, majority: Math.floor(total/2) + 1, names: names});
     var rows = order.map(function(p) {

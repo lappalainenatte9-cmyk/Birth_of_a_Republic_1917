@@ -3,10 +3,12 @@ new-page: true
 on-arrival: {!
 var mul = function(key, f) { Q[key] = Q[key]*f; };
 // the civil war happened as in history: a White victory
-Q.war_result = 'white'; Q.civil_war = 1; Q.phase1_over = 1; Q.war_active = 0; Q.peace = 0;
-Q.war_dead = 36000;
+if (!Q.white_war) {
+Q.war_result = 'white'; Q.war_dead = 36000;
 mul('workers_sdp', 0.92); mul('landless_sdp', 0.78); mul('farmers_sdp', 0.7); mul('middle_sdp', 0.7);
 mul('landless_ml', 1.45); mul('farmers_ml', 1.4); mul('farmers_sp', 0.85); mul('middle_nsp', 1.05); mul('swedes_sdp', 0.8);
+}
+Q.civil_war = 1; Q.phase1_over = 1; Q.war_active = 0; Q.peace = 0;
 for (var c of Q.classes) {
     Q[c + '_sp'] += Q[c + '_kp']*0.5; Q[c + '_nsp'] += Q[c + '_kp']*0.5; Q[c + '_kp'] = 0;
 }
@@ -17,7 +19,7 @@ Q.sp_name = 'National Coalition'; Q.nsp_name = 'National Progressive';
 Q.alliances = [];
 // the rump Parliament elected in 1917: almost all socialist deputies are dead, in prison or in exile
 Q.sp_seats = 35; Q.nsp_seats = 26; Q.kp_seats = 0; Q.ml_seats = 26; Q.rkp_seats = 21; Q.sdp_seats = 92;
-Q.sdp_active_seats = 1;
+Q.sdp_active_seats = (Q.white_war && Q.war_result == 'armistice') ? 80 : 1;
 Q.year = 1918; Q.month = 12; Q.turn_in_month = 0; Q.month_actions = 0;
 Q.phase = 3; Q.actions_per_month = 2; Q.ym = 1918*12 + 12;
 Q.parliament_open = 1;
@@ -27,6 +29,7 @@ for (var f of ['independence_vote_seen', 'soviet_recognition_seen', 'order_autho
 Q.skp_founded = 1;
 // no SDP advisors
 for (var a of ['manner', 'kuusinen', 'tanner', 'tokoi']) { Q[a + '_advisor'] = 0; }
+if (!Q.white_war) {
 Q.resources = Q.difficulty < 0 ? 5 : (Q.difficulty > 0 ? 1 : 3); Q.dues = Q.difficulty < 0 ? 3 : (Q.difficulty > 0 ? 1 : 2); Q.tension = 30; Q.food_supply = 45;
 if (Q.player == 'nsp') {
     Q.factions = ['republicans', 'social_liberals', 'business_liberals', 'rural_progressives'];
@@ -46,6 +49,7 @@ if (Q.player == 'nsp') {
     Q.sdp_relation = 10; Q.ml_relation = 45; Q.nsp_relation = 40; Q.rkp_relation = 60; Q.stp_relation = 0; Q.sp_relation = 100;
     Q.ingman_advisor = 1; Q.setala_advisor = 1; Q.svinhufvud_advisor = 1;
     Q.ig_farmers = 50; Q.ig_industry = 70; Q.ig_labour = 15; Q.ig_middle = 55;
+}
 }
 Q.player_name = {sdp: 'SDP', nsp: 'National Progressive Party', sp: 'National Coalition Party'}[Q.player];
 var CAB_HIST = [
@@ -105,11 +109,11 @@ setCabinet(histCabinetFor(Q.ym), true);
 
 = December 1918
 
-The civil war ended in May with a White victory. Some 80,000 Reds were held in prison camps, and thousands died there over the summer. In October, the rump Parliament elected a German prince as King of Finland; with Germany's defeat in November, the plan collapsed, and General Mannerheim is about to become Regent.
+[? if white_war = 0 : The civil war ended in May with a White victory. Some 80,000 Reds were held in prison camps, and thousands died there over the summer. ?][? if white_war = 1 and war_result = "white" : Seven months have passed since the victory parade. [+ camp_text +] ?][? if white_war = 1 and war_result = "armistice" : Seven months have passed since the armistice. The guards of both sides have been disarmed, and the Social Democrats sit in Parliament again. ?] In October, the rump Parliament elected a German prince as King of Finland; with Germany's defeat in November, the plan collapsed, and General Mannerheim is about to become Regent.
 
 [? if player = "nsp" : The republicans among the Young Finns have now founded the **National Progressive Party**. Its program: a democratic republic, the rule of law, social reform, and reconciliation after 1918. Its best-known figure is the jurist K. J. Ståhlberg. ?][? if player = "sp" : The monarchists of the old Finnish Party and part of the Young Finns have founded the **National Coalition Party**. Its program: a strong state, order, national unity and, many members hope, a monarchy one day. Its leaders include Lauri Ingman and E. N. Setälä. ?]
 
-The first election of the new era is due in March 1919. Until then, the rump Parliament governs - with a single Social Democrat present.
+The first election of the new era is due in March 1919. [? if sdp_active_seats = 1 : Until then, the rump Parliament governs - with a single Social Democrat present. ?]
 
 - @continue: Begin.
 

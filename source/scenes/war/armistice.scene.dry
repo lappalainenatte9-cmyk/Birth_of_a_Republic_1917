@@ -16,4 +16,4 @@ Thousands are dead, and the hatred will last for generations. But the country ha
 - @continue: Continue...
 
 @continue
-go-to: aftermath
+go-to: aftermath if player = "sdp"; white_aftermath if player != "sdp"

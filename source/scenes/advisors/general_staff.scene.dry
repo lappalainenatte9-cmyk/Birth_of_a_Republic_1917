@@ -2,7 +2,7 @@ title: General Staff
 card-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_strategy.png
 is-pinned-card: true
 tags: advisor
-view-if: war_active = 1
+view-if: war_active = 1 and player = "sdp"
 new-page: true
 on-arrival: {!
 var adj = Q.district_adjacency;

@@ -1,3 +1,10 @@
+v0.9:
+
+- The civil war from the White side: new starts for the republican Young Finns (future Progressives) and the Old Finns/monarchists (future Coalition) in January 1918. White General Staff map, a White war deck (conscription, supplies, the Swedish Brigade, asking Germany for an army, Mannerheim and the Senate, field courts, Jäger officers, propaganda, partisans, politics in Vaasa), the Jägers' return, the German landing, the battle of Tampere, Helsinki taken, an aftermath with the prison camps and the monarchy vote, and a defeat ending.
+- Factions as a real part of the game: a Party Factions screen with each faction's leader, share, mood and demands; concessions, posts, discipline or expulsion; rebellions when a faction is angry; breakaway parties that take voters and deputies (twelve possible splinters, e.g. the Labour Party, Smallholders' Party, Monarchist League, Patriotic People's Movement), which can later ask to come back.
+- 12 new one-off historical events (the Spanish flu, Nurmi at Antwerp and Paris, the murder of Ritavuori, the Academic Karelia Society, Lex Kallio, the Jäger rebellion, Yleisradio, a woman in the cabinet, the 1928 parade, the dockers' strike, the frost summer) and 8 recurring everyday events with variants; older recurring events repeat less.
+- Fix: seat totals stay at 200 when new parties appear.
+
 v0.8:
 
 - Version number on the start screen, and a Game report page in the Library for bug reports.

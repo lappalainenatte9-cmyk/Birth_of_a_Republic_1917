@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: German troops enter the capital
 tags: event
-view-if: war_active = 1 and helsinki_seen = 0 and dc_1 < -20
+view-if: (war_active = 1 and helsinki_seen = 0 and dc_1 < -20) and player = "sdp"
 on-arrival: helsinki_seen = 1; helsinki_fallen = 1; war_dead += 500; red_supplies -= 15; red_guard_control -= 5
 max-visits: 1
 

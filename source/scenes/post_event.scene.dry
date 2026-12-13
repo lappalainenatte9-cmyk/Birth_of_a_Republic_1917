@@ -217,7 +217,7 @@ if (Q.month_actions >= 1) {
         if (Q.food_supply < 20) { rp -= 0.4; }
         if (Q.difficulty < 0) { rp += 0.5; }
         if (Q.difficulty >= 1) { rp -= 0.4; }
-        var wp = 1 + Q.white_guard_strength/15 + 0.33*Q.white_guard_organization;
+        var wp = 1 + Q.white_guard_strength/15 + 0.33*Q.white_guard_organization + (Q.white_war ? 0.25*(Q.white_training || 0) + ((Q.white_supplies || 50) - 50)/60 + ((Q.mannerheim_trust || 50) - 50)/100 : 0);
         var south = {1: 1, 2: 1, 4: 1, 6: 1};
         Q.red_power = Math.round(rp*10)/10;
         Q.white_power = Math.round(wp*10)/10;
@@ -254,6 +254,20 @@ if (Q.month_actions >= 1) {
         Q.war_dead += 700 + 120*Q.red_terror + 120*Q.white_terror;
         if (Q.german_intervention) { Q.war_dead += 400; }
     }
+// BEGIN WHITE
+
+if (Q.white_war && Q.war_active) {
+    Q.white_supplies = Math.max(0, Math.min(100, (Q.white_supplies || 50) - 1.5));
+    if (Q.year == 1918 && Q.month <= 3) { Q.red_supplies = Math.min(100, Q.red_supplies + 2.4); }
+    // the Red command is not idle: it attacks a weak White district now and then
+    if (Math.random() < 0.5 + 0.15*(Q.difficulty || 0)) {
+        var adj = Q.district_adjacency, cands = [];
+        for (var d = 1; d <= 16; d++) { if (Q['dc_' + d] <= 20) { for (var n of adj[d]) { if (Q['dc_' + n] > 20) { cands.push(d); break; } } } }
+        if (cands.length) { var t = cands[Math.floor(Math.random()*cands.length)]; Q['dc_' + t] = Math.min(100, Q['dc_' + t] + Math.max(3, 24 + 7*(Q.red_power - Q.white_power) + 4*(Q.difficulty || 0))); }
+    }
+    for (var tm of ['w_supplies', 'w_mannerheim', 'w_terror', 'w_training', 'w_propaganda', 'w_partisans', 'w_party']) { if (Q[tm + '_timer'] > 0 && Q.town_tick) { Q[tm + '_timer'] -= 1; } }
+}
+// END WHITE
     if (Q.war_active || Q.phase == 2) {
         var seatsum = 0, redsum = 0;
         for (var d of Q.districts) {
@@ -277,6 +291,35 @@ clamp('mediation_progress', 0, 10);
 Q.war_balance_display = Math.round(Q.war_balance);
 Q.war_dead_display = Math.round(Q.war_dead/100)*100;
 Q.ym = Q.year*12 + Q.month;
+// BEGIN FACTIONS
+var FD = {"revolutionary": {"name": "Revolutionaries", "leader": "the left wing", "wants": "class struggle, no compromise with the bourgeois parties, solidarity with Soviet Russia", "split": {"join": "stp", "id": "stp", "name": "Socialist Workers", "fi": "Suomen Sosialistinen Ty\u00f6v\u00e4enpuolue", "color": "#8B0000", "side": "left", "w": {"workers": 1.3, "landless": 1.0, "farmers": 0.4, "middle": 0.3, "swedes": 0.6}}}, "center": {"name": "Centre", "leader": "Oskari Tokoi", "wants": "party unity and a steady reform programme", "split": {"id": "isp", "name": "Independent Socialists", "fi": "Itsen\u00e4inen sosialistipuolue", "color": "#C2185B", "side": "left", "w": {"workers": 1.0, "landless": 1.2, "farmers": 1.0, "middle": 0.8, "swedes": 0.8}}}, "moderate": {"name": "Moderates", "leader": "V\u00e4in\u00f6 Tanner", "wants": "parliamentary reform, cooperation with the Progressives and Agrarians, no revolutionary talk", "split": {"id": "lab", "name": "Labour Party", "fi": "Ty\u00f6v\u00e4enpuolue", "color": "#E57373", "side": "right", "w": {"workers": 0.8, "landless": 0.6, "farmers": 0.9, "middle": 1.5, "swedes": 1.0}}}, "unions": {"name": "Trade unions", "leader": "Matti Paasivuori", "wants": "wages, the eight-hour day and the right to strike", "split": {"id": "tup", "name": "Trade Union Party", "fi": "Ammattiyhdistysv\u00e4en puolue", "color": "#AD1457", "side": "left", "w": {"workers": 1.6, "landless": 0.5, "farmers": 0.2, "middle": 0.3, "swedes": 0.8}}}, "republicans": {"name": "St\u00e5hlberg republicans", "leader": "K. J. St\u00e5hlberg", "wants": "the republic, the rule of law and reconciliation after 1918", "split": {"id": "rep", "name": "Republican Union", "fi": "Tasavaltalainen liitto", "color": "#FFB74D", "side": "left", "w": {"workers": 0.6, "landless": 0.6, "farmers": 0.8, "middle": 1.3, "swedes": 0.8}}}, "social_liberals": {"name": "Social liberals", "leader": "Eero Erkko", "wants": "social reform, amnesty and cooperation with the moderate left", "split": {"id": "rad", "name": "Radical Democrats", "fi": "Radikaalidemokraatit", "color": "#FF7043", "side": "left", "w": {"workers": 1.2, "landless": 0.8, "farmers": 0.6, "middle": 1.2, "swedes": 0.8}}}, "business_liberals": {"name": "Business liberals", "leader": "Risto Ryti", "wants": "free trade, sound money and low taxes", "split": {"id": "lib", "name": "Liberal Union", "fi": "Vapaamielinen liitto", "color": "#FFD54F", "side": "right", "w": {"workers": 0.3, "landless": 0.2, "farmers": 0.5, "middle": 1.8, "swedes": 1.4}}}, "rural_progressives": {"name": "Rural progressives", "leader": "Juho Vennola", "wants": "land reform, schools and roads for the countryside", "split": {"id": "smh", "name": "Smallholders' Party", "fi": "Pienviljelij\u00e4in puolue", "color": "#9CCC65", "side": "right", "w": {"workers": 0.3, "landless": 1.6, "farmers": 1.5, "middle": 0.4, "swedes": 0.4}}}, "legitimists": {"name": "Monarchists", "leader": "P. E. Svinhufvud", "wants": "a strong head of state - ideally a king - and an uncompromising stand against socialism", "split": {"id": "mon", "name": "Monarchist League", "fi": "Kuningasmielinen liitto", "color": "#283593", "side": "right", "w": {"workers": 0.2, "landless": 0.2, "farmers": 1.0, "middle": 1.4, "swedes": 1.2}}}, "moderates": {"name": "Moderate conservatives", "leader": "Lauri Ingman", "wants": "a conservative party that governs with the centre and accepts the republic", "split": {"id": "cvc", "name": "Constitutional Right", "fi": "Perustuslaillinen oikeisto", "color": "#5C6BC0", "side": "left", "w": {"workers": 0.3, "landless": 0.3, "farmers": 0.8, "middle": 1.6, "swedes": 1.0}}}, "industrialists": {"name": "Industrialists", "leader": "the employers' federation", "wants": "low taxes, no strikes and a free hand for the timber companies", "split": {"id": "eco", "name": "Economic Union", "fi": "Talouspoliittinen liitto", "color": "#546E7A", "side": "right", "w": {"workers": 0.2, "landless": 0.1, "farmers": 0.5, "middle": 1.8, "swedes": 1.5}}}, "nationalists": {"name": "Nationalists", "leader": "the Academic Karelia Society", "wants": "a Greater Finland, a Finnish-language university and a hard line against the left", "split": {"id": "ikl", "name": "Patriotic People's Movement", "fi": "Is\u00e4nmaallinen kansanliike", "color": "#212121", "side": "right", "w": {"workers": 0.3, "landless": 0.6, "farmers": 1.4, "middle": 1.2, "swedes": 0.2}}}};
+
+if (Q.town_tick && Q.phase >= 3 && !Q.war_active && Q.factions) {
+    // a faction that stays furious may simply walk out
+    for (var f of Q.factions) {
+        if (!FD[f]) { continue; }
+        var dz = Q[f + '_dissent'] || 0;
+        Q.rebel_cool = Q.rebel_cool || {};
+        if (dz >= 62 && !Q.rebel_on && Q.ym >= (Q.rebel_cool[f] || 0)) {
+            Q.rebel_on = 1; Q.rebel_id = f; Q.rebel_name = FD[f].name; Q.rebel_leader = FD[f].leader; Q.rebel_wants = FD[f].wants;
+            Q.rebel_split_name = FD[f].split.name; Q.rebel_split = 0; Q.rebel_cool[f] = Q.ym + 8;
+        }
+    }
+    // splinter parties slowly lose voters back to their parent party; a weak one may ask to come back
+    for (var id of (Q.splinters || [])) {
+        var par = (Q.party_parent || {})[id];
+        if (!par || Q.parties.indexOf(id) < 0) { continue; }
+        for (var c of Q.classes) { var back = (Q[c + '_' + id] || 0)*0.006; Q[c + '_' + id] -= back; Q[c + '_' + par] += back; }
+        if (!Q.rejoin_on && Math.random() < 0.02 && (Q[id + '_relation'] || 0) >= 40 && parseFloat(Q[id + '_votes'] || 0) < 4) {
+            Q.rejoin_on = 1; Q.rejoin_id = id; Q.rejoin_name = Q.party_names[id];
+        }
+        if (Q[id + '_relation'] !== undefined) { Q[id + '_relation'] += 0.3; }
+    }
+}
+var srt = [];
+for (var id of (Q.splinters || [])) { if (Q.parties.indexOf(id) >= 0) { srt.push(Q.party_names[id] + ': ' + Math.round(Q[id + '_relation'] || 0)); } }
+Q.splinter_rel_text = srt.length ? 'Breakaway parties (relations): ' + srt.join(', ') : 0;
+// END FACTIONS
 // BEGIN WORLD
 
 if (Q.town_tick && Q.prohib_on) {
@@ -595,7 +638,7 @@ if (Q.town_tick) {
     if (Q.dyn_cooldown > 0) { Q.dyn_cooldown -= 1; }
     Q.dyn_roll = Math.random();
     Q.dyn_pick = Math.floor(Math.random()*1000);
-    Q.dyn_slot = Q.dyn_pick % 8;
+    Q.dyn_slot = Q.dyn_pick % 16;
 }
 Q.has_event = 0;
 // check if there are any cards in #event, and then go to main if not.

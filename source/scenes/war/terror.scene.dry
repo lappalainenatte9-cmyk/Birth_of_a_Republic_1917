@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: Killings behind the lines
 tags: event
-view-if: war_active = 1 and year = 1918 and month = 3 and turn_in_month >= 2 and terror_seen = 0
+view-if: (war_active = 1 and year = 1918 and month = 3 and turn_in_month >= 2 and terror_seen = 0) and player = "sdp"
 on-arrival: terror_seen = 1; white_terror += 2
 max-visits: 1
 

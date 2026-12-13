@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: Red Finland gets a government
 tags: event
-view-if: war_active = 1 and peoples_delegation_seen = 0 and war_party_led = 1
+view-if: (war_active = 1 and peoples_delegation_seen = 0 and war_party_led = 1) and player = "sdp"
 on-arrival: peoples_delegation_seen = 1
 max-visits: 1
 

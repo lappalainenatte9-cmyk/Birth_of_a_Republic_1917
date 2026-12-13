@@ -1,0 +1,26 @@
+title: Lex Kallio
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_parliament.png
+new-page: true
+subtitle: Land for the landless
+tags: event
+view-if: phase >= 3 and war_active = 0 and lex_kallio_seen = 0 and ym >= 1922*12 + 10 and parliament_open = 1
+on-arrival: lex_kallio_seen = 1
+max-visits: 1
+
+= Lex Kallio
+
+The Agrarian Kyösti Kallio brings his land purchase law to Parliament: the state will buy land and sell it cheaply to the landless and to small farmers. The Agrarians and the Social Democrats support it; landowners and the Swedish People's Party fight it.
+
+- @yes: Vote for Lex Kallio.
+- @no: Vote against it.
+
+@yes
+on-arrival: {! Q.ml_relation += 6; Q.ig_farmers += 4; Q['landless_' + Q.player] *= 1.04; Q.rkp_relation -= 3; Q.lex_kallio = 1; !}
+
+The law passes. Tens of thousands of families will get land of their own.
+
+@no
+on-arrival: {! Q.ml_relation -= 6; Q.rkp_relation += 3; Q['landless_' + Q.player] *= 0.97; Q.lex_kallio = 1; !}
+
+The law passes anyway, and the Agrarians remember who opposed it.
+

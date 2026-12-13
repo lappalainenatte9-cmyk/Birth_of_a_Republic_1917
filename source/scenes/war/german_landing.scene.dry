@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: Germany intervenes
 tags: event
-view-if: war_active = 1 and year = 1918 and month = 4 and german_seen = 0
+view-if: (war_active = 1 and year = 1918 and month = 4 and german_seen = 0) and player = "sdp"
 on-arrival: german_seen = 1
 max-visits: 1
 

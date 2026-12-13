@@ -1,0 +1,26 @@
+title: The Academic Karelia Society
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_radicals.png
+new-page: true
+subtitle: Students for a Greater Finland
+tags: event
+view-if: phase >= 3 and war_active = 0 and aks_seen = 0 and ym >= 1922*12 + 3
+on-arrival: aks_seen = 1
+max-visits: 1
+
+= The Academic Karelia Society
+
+Students who fought in the kinship wars found the Academic Karelia Society. They swear an oath of hatred against Russia, demand a Greater Finland reaching to the White Sea and want the University to be purely Finnish. Their speakers are brilliant, and the young love them.
+
+- @court: Court the students.
+- @warn: Warn against chauvinism.
+
+@court
+on-arrival: {! Q['middle_' + Q.player] *= 1.02; Q.rkp_relation -= 5; Q.lapua = (Q.lapua || 0) + 1; for (var f of ['nationalists', 'rural_progressives']) { if (Q[f + '_dissent'] !== undefined) { Q[f + '_dissent'] -= 4; } } !}
+
+The students cheer our speakers.
+
+@warn
+on-arrival: {! Q.rkp_relation += 4; for (var f of ['nationalists']) { if (Q[f + '_dissent'] !== undefined) { Q[f + '_dissent'] += 5; } } !}
+
+The students call us cowards.
+
