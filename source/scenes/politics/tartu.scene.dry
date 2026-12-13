@@ -15,40 +15,104 @@ Finland and Soviet Russia sign a peace treaty at Tartu. The border is settled, a
 
 @welcome
 on-arrival: {!
-var KR = {"petsamo": {"name": "Petsamo", "adj": ["finland"], "district": 16, "w": 0.3, "own": 0, "poly": [[505, 285], [510, 245], [540, 200], [610, 180], [620, 165], [650, 165], [648, 185], [620, 200], [525, 330]], "lab": [555, 262]}, "viena": {"name": "White Karelia (Viena)", "adj": ["finland", "middle", "repola"], "district": 15, "w": 1.5, "own": 0, "poly": [[530, 470], [555, 450], [620, 450], [635, 480], [640, 550], [665, 630], [680, 690], [640, 710], [565, 710], [550, 705], [500, 710], [495, 670], [510, 600], [525, 550]], "lab": [585, 590]}, "middle": {"name": "Rukaj\u00e4rvi and Seesj\u00e4rvi", "adj": ["viena", "repola", "porajarvi", "aunus"], "district": 10, "w": 0.6, "own": 0, "poly": [[565, 710], [640, 710], [680, 690], [670, 770], [645, 790], [630, 850], [595, 850], [595, 790], [560, 750]], "lab": [620, 770]}, "repola": {"name": "Repola", "adj": ["finland", "viena", "middle", "porajarvi"], "district": 10, "w": 0.4, "own": 0, "poly": [[465, 740], [495, 710], [510, 708], [555, 720], [560, 750], [545, 780], [530, 785], [510, 775], [480, 770]], "lab": [512, 745]}, "porajarvi": {"name": "Poraj\u00e4rvi", "adj": ["finland", "repola", "middle", "aunus", "ladoga"], "district": 7, "w": 0.3, "own": 0, "poly": [[505, 800], [530, 785], [545, 790], [575, 810], [595, 830], [590, 880], [570, 890], [540, 850], [510, 830]], "lab": [552, 830]}, "aunus": {"name": "Olonets (Aunus)", "adj": ["porajarvi", "middle", "ladoga"], "district": 7, "w": 2.0, "own": 0, "poly": [[540, 850], [570, 890], [590, 880], [630, 850], [650, 910], [670, 950], [650, 1010], [620, 1030], [540, 1030], [520, 1000], [510, 950], [505, 910]], "lab": [585, 960]}, "ladoga": {"name": "Ladoga Karelia (Finnish)", "adj": ["finland", "porajarvi", "aunus"], "district": 7, "w": -1.5, "own": 1, "poly": [[440, 870], [505, 840], [510, 910], [505, 950], [480, 970], [450, 950], [420, 940]], "lab": [468, 905]}, "inkeri": {"name": "Ingria (Inkeri)", "adj": ["finland"], "district": 6, "w": 2.0, "own": 0, "poly": [[440, 1070], [540, 1050], [620, 1070], [630, 1135], [420, 1135]], "lab": [530, 1100]}};
+var KR = {"petsamo": {"name": "Petsamo", "short": "Petsamo", "adj": ["finland"], "district": 16, "w": 0.3, "own": 0, "chip": 1.0, "cost": 2.0, "eth": {"sami": 40, "finnish": 35, "russian": 25}, "mix": [11.2, 45, 36.2, 10, 0], "mod": {"sdp": 1.25, "stp": 1.3, "ml": 1.2, "sp": 0.8, "nsp": 0.8, "rkp": 0.05, "kp": 0.4}, "town": "Petsamo", "dname": 0, "karelia": 0}, "viena": {"name": "White Karelia (Viena)", "short": "Viena", "adj": ["finland", "middle", "repola"], "district": 18, "w": 1.5, "own": 0, "chip": 2.5, "cost": 5.0, "eth": {"karelian": 90, "russian": 8, "finnish": 2}, "mix": [7.0, 45, 38.8, 10, 0], "mod": {"sdp": 1.08, "stp": 1.1, "ml": 1.45, "sp": 0.8, "nsp": 0.8, "rkp": 0.05, "kp": 0.4}, "town": "Uhtua", "dname": "Viena", "karelia": 1}, "middle": {"name": "Rukajärvi", "short": "Rukajärvi", "adj": ["viena", "repola", "porajarvi", "aanisniemi"], "district": 19, "w": 0.6, "own": 0, "chip": 1.5, "cost": 3.5, "eth": {"karelian": 85, "russian": 13, "finnish": 2}, "mix": [8.2, 45, 38.0, 10, 0], "mod": {"sdp": 1.13, "stp": 1.16, "ml": 1.43, "sp": 0.8, "nsp": 0.8, "rkp": 0.05, "kp": 0.4}, "town": 0, "dname": "Rukajärvi", "karelia": 1}, "repola": {"name": "Repola", "short": "Repola", "adj": ["finland", "viena", "middle", "porajarvi"], "district": 10, "w": 0.4, "own": 0, "chip": 1.0, "cost": 2.0, "eth": {"karelian": 95, "russian": 3, "finnish": 2}, "mix": [5.8, 45, 39.5, 10, 0], "mod": {"sdp": 1.03, "stp": 1.04, "ml": 1.48, "sp": 0.8, "nsp": 0.8, "rkp": 0.05, "kp": 0.4}, "town": 0, "dname": 0, "karelia": 1}, "porajarvi": {"name": "Porajärvi", "short": "Porajärvi", "adj": ["finland", "repola", "middle", "aanisniemi", "aunus", "ladoga"], "district": 10, "w": 0.4, "own": 0, "chip": 1.0, "cost": 2.5, "eth": {"karelian": 95, "russian": 3, "finnish": 2}, "mix": [5.8, 45, 39.5, 10, 0], "mod": {"sdp": 1.03, "stp": 1.04, "ml": 1.48, "sp": 0.8, "nsp": 0.8, "rkp": 0.05, "kp": 0.4}, "town": 0, "dname": 0, "karelia": 1}, "aanisniemi": {"name": "Äänisniemi and Karhumäki", "short": "Äänisniemi", "adj": ["middle", "porajarvi", "aunus"], "district": 22, "w": 1.0, "own": 0, "chip": 2.0, "cost": 4.5, "eth": {"karelian": 45, "russian": 50, "vepsian": 5}, "mix": [17.5, 45, 32.5, 10, 0], "mod": {"sdp": 1.5, "stp": 1.6, "ml": 1.25, "sp": 0.8, "nsp": 0.8, "rkp": 0.05, "kp": 0.4}, "town": "Karhumäki", "dname": "Äänisniemi", "karelia": 1}, "aunus": {"name": "Olonets (Aunus)", "short": "Aunus", "adj": ["porajarvi", "aanisniemi", "ladoga"], "district": 23, "w": 2.5, "own": 0, "chip": 3.0, "cost": 6.5, "eth": {"karelian": 55, "russian": 30, "vepsian": 15}, "mix": [12.5, 45, 35.5, 10, 0], "mod": {"sdp": 1.3, "stp": 1.36, "ml": 1.35, "sp": 0.8, "nsp": 0.8, "rkp": 0.05, "kp": 0.4}, "town": "Äänislinna", "dname": "Aunus", "karelia": 1}, "ladoga": {"name": "Ladoga Karelia (Salmi and Suojärvi)", "short": "Raja-Karjala", "adj": ["finland", "porajarvi", "aunus"], "district": 7, "w": -1.5, "own": 1, "chip": 0, "cost": 2.5, "eth": {"karelian": 60, "finnish": 35, "russian": 5}, "mix": [6.2, 45, 39.2, 10, 0], "mod": {"sdp": 1.05, "stp": 1.06, "ml": 1.3, "sp": 0.8, "nsp": 0.8, "rkp": 0.05, "kp": 0.4}, "town": 0, "dname": 0, "karelia": 0}, "inkeri": {"name": "Ingria (Inkeri)", "short": "Inkeri", "adj": ["finland"], "district": 24, "w": 2.0, "own": 0, "chip": 3.0, "cost": 9.0, "eth": {"ingrian": 35, "russian": 62, "votic": 3}, "mix": [20.5, 45, 30.7, 10, 0], "mod": {"sdp": 1.62, "stp": 1.74, "ml": 1.19, "sp": 0.8, "nsp": 0.8, "rkp": 0.05, "kp": 0.4}, "town": "Hatsina", "dname": "Inkeri", "karelia": 0}};
+var KT = {"Äänislinna": {"size": 27, "district": 23, "mix": [45, 10, 5, 40, 0]}, "Uhtua": {"size": 13, "district": 18, "mix": [8, 50, 30, 12, 0]}, "Karhumäki": {"size": 13, "district": 22, "mix": [30, 30, 20, 20, 0]}, "Petsamo": {"size": 13, "district": 16, "mix": [20, 40, 20, 20, 0]}, "Hatsina": {"size": 27, "district": 24, "mix": [40, 15, 10, 35, 0]}};
 
-// a region joins Finland (or, for Ladoga Karelia, is lost): the electoral districts change with it
+// Parliament stays at 200 seats; every district keeps at least one (largest remainder)
+var kinApportion = function() {
+    var tot = 0; for (var d of Q.districts) { tot += d.weight; }
+    var fl = 0, rem = [];
+    for (var d of Q.districts) { var raw = 200*d.weight/tot; d.seats = Math.max(1, Math.floor(raw)); fl += d.seats; rem.push([raw - Math.floor(raw), d]); }
+    rem.sort(function(a, b) { return b[0] - a[0]; });
+    for (var i = 0; fl < 200; i++) { rem[i % rem.length][1].seats += 1; fl += 1; }
+    rem.reverse();
+    for (var i = 0; fl > 200; i++) { var dd = rem[i % rem.length][1]; if (dd.seats > 1) { dd.seats -= 1; fl -= 1; } }
+};
+// a new town gets a council at once (shares by class, as in the municipal elections)
+var kinAddTown = function(name) {
+    for (var c0 of Q.cities) { if (c0.name == name) { return; } }
+    var t = KT[name]; if (!t) { return; }
+    var c = {name: name, size: t.size, district: t.district, x: 0, y: 0, mix: t.mix.slice()};
+    Q.cities.push(c);
+    var i = Q.cities.length - 1;
+    Q.city_gov[i] = 'opposition'; Q.city_partners[i] = []; Q.city_stability[i] = 0;
+    if (Q.city_partners_pending) { Q.city_partners_pending[i] = []; }
+    if (Q.city_next_ym) { Q.city_next_ym[i] = 0; }
+    if (Q.city_enacted) { Q.city_enacted[i] = []; }
+    if (Q.city_campaign) { Q.city_campaign[i] = 0; }
+    Q['gov_declined_' + i] = 0; Q['gov_fresh_' + i] = 1; Q['town_name_' + i] = name; Q['council_red_' + i] = 0;
+    if (!Q.muni || Q.muni.cities.length != i) { return; }
+    var sh = {}, sum = 0;
+    for (var p of Q.parties) {
+        var v = 0;
+        for (var k = 0; k < Q.classes.length; k++) {
+            var cl = Q.classes[k], tt = 0;
+            for (var pp of Q.parties) { tt += Math.max(0, Q[cl + '_' + pp] || 0); }
+            v += c.mix[k]*(tt > 0 ? Math.max(0, Q[cl + '_' + p] || 0)/tt : 0);
+        }
+        sh[p] = v; sum += v;
+    }
+    for (var p in sh) { sh[p] = sum > 0 ? sh[p]/sum : 0; }
+    var seats = {}; for (var p in sh) { seats[p] = 0; }
+    for (var s = 0; s < c.size; s++) { var best = null, bv = -1; for (var p in sh) { var q = sh[p]/(seats[p] + 1); if (q > bv) { bv = q; best = p; } } seats[best] += 1; }
+    var socs = (seats.sdp || 0) + (seats.stp || 0);
+    Q.muni.cities.push({name: name, district: c.district, x: 0, y: 0, size: c.size, soc: socs > c.size/2 ? 0.51 : 0.4, sdp: sh.sdp || 0, stp: sh.stp || 0, shares: sh, seats: seats, soc_seats: socs});
+    var mine = (seats[Q.player] || 0) + (Q.player == 'sdp' ? (seats.stp || 0) : 0);
+    if (mine > c.size/2) { Q.city_gov[i] = 'ours'; Q.city_stability[i] = 100; }
+    Q['gov_fresh_' + i] = 0;
+};
+// a region joins Finland (or, for Ladoga Karelia, is lost): the electoral map changes with it
 var kinBorder = function(id, gained) {
     var r = KR[id];
     Q.kin_border = Q.kin_border || {};
     if (Q.kin_border[id] == (gained ? 1 : -1)) { return; }
+    var was = Q.kin_border[id];
     Q.kin_border[id] = gained ? 1 : -1;
-    var w = r.own ? (gained ? 0 : r.w) : (gained ? r.w : 0);
-    if (w == 0) { return; }
-    for (var d of Q.districts) {
-        if (d.id != r.district) { continue; }
-        d.weight = (d.weight || d.seats) + w;
-        // the new voters are Karelian smallholders and crofters, many of them Orthodox
-        if (w > 0) {
-            var f = w/(d.weight);
-            var add = [0.05, 0.5, 0.4, 0.05, 0];
-            d.mix = d.mix.map(function(m, i) { return m*(1 - f) + add[i]*f; });
-            d.mod = d.mod || {};
-            d.mod.ml = (d.mod.ml || 1)*(1 + 0.4*f); d.mod.sp = (d.mod.sp || 1)*(1 + 0.3*f); d.mod.rkp = (d.mod.rkp || 1)*(1 - 0.5*f);
+    Q['kc_' + id] = gained ? 100 : -100;
+    for (var d of Q.districts) { if (!d.weight) { d.weight = d.seats; } }
+    if (r.own) {
+        for (var d of Q.districts) { if (d.id == r.district) {
+            if (!gained) { d.weight = Math.max(1, d.weight + r.w); } else if (was == -1) { d.weight -= r.w; }
+            d.name_base = d.name_base || d.name;
+            d.name = d.name_base + (gained ? '' : ' (without Salmi and Suojärvi)');
+        } }
+    } else if (r.district >= 17) {
+        if (gained) {
+            Q.districts.push({id: r.district, name: r.dname, seats: 1, weight: r.w, mix: r.mix.slice(), mod: JSON.parse(JSON.stringify(r.mod)), region: id, karelian: r.karelia ? 1 : 0});
+        } else {
+            Q.districts = Q.districts.filter(function(d) { return d.id != r.district; });
         }
-        d.name_base = d.name_base || d.name;
-        var parts = [];
-        for (var k in Q.kin_border) { if (Q.kin_border[k] == 1 && KR[k].district == d.id && !KR[k].own) { parts.push(KR[k].name.replace(/ \(.*\)/, '')); } }
-        d.name = d.name_base + (parts.length ? ' & ' + parts.join(' & ') : '') + ((Q.kin_border.ladoga == -1 && d.id == 7) ? ' (without Salmi and Suojärvi)' : '');
+    } else {
+        for (var d of Q.districts) { if (d.id == r.district) {
+            var w = gained ? r.w : -r.w, f = Math.abs(w)/(d.weight + Math.max(0, w));
+            d.weight = Math.max(0.5, d.weight + w);
+            if (gained) {
+                d.mix = d.mix.map(function(m, k) { return m*(1 - f) + r.mix[k]*f; });
+                d.mod = d.mod || {};
+                for (var p in r.mod) { d.mod[p] = (d.mod[p] || 1)*(1 + (r.mod[p] - 1)*f); }
+            }
+            d.name_base = d.name_base || d.name;
+            var parts = [];
+            for (var k in Q.kin_border) { if (Q.kin_border[k] == 1 && KR[k].district == d.id && !KR[k].own) { parts.push(KR[k].short); } }
+            d.name = d.name_base + (parts.length ? ' & ' + parts.join(' & ') : '');
+        } }
     }
-    // Parliament stays at 200 seats: share them out again by electorate (largest remainder)
-    var tot = 0; for (var d of Q.districts) { tot += (d.weight || d.seats); }
-    var fl = 0, rem = [];
-    for (var d of Q.districts) { var raw = 200*(d.weight || d.seats)/tot; d.seats = Math.floor(raw); fl += d.seats; rem.push([raw - d.seats, d]); }
-    rem.sort(function(a, b) { return b[0] - a[0]; });
-    for (var i = 0; i < 200 - fl; i++) { rem[i][1].seats += 1; }
-    Q.kin_border_text = Object.keys(Q.kin_border).filter(function(k) { return Q.kin_border[k] == 1 && !KR[k].own; }).map(function(k) { return KR[k].name; }).join(', ');
-    Q.kin_lost_text = Q.kin_border.ladoga == -1 ? 'Ladoga Karelia (Salmi and Suojärvi)' : '';
+    kinApportion();
+    if (gained && r.town) { kinAddTown(r.town); }
+    if (gained && r.karelia && r.district >= 17) { Q.kar_eligible = 1; }
+    kinTexts();
+};
+var kinTexts = function() {
+    var b = Q.kin_border || {};
+    Q.kin_border_text = Object.keys(b).filter(function(k) { return b[k] == 1 && !KR[k].own; }).map(function(k) { return KR[k].name; }).join(', ') || 0;
+    Q.kin_lost_text = b.ladoga == -1 ? 'Ladoga Karelia (Salmi and Suojärvi)' : 0;
+};
+// control of a region as the map shows it: the front while the war lasts, the border afterwards
+var kinCtl = function(id) {
+    var b = Q.kin_border || {};
+    if (Q.kin_active && Q['kc_' + id] !== undefined) { return Q['kc_' + id]; }
+    if (KR[id].own) { return b[id] == -1 ? -100 : 100; }
+    return b[id] == 1 ? 100 : -100;
 };
 
 kinBorder('petsamo', true); Q['middle_' + Q.player] += 1;

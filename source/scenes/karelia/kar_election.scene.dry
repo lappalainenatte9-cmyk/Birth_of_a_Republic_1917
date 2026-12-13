@@ -1,0 +1,259 @@
+title: Karelian Council Election
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/kinship_card.png
+new-page: true
+subtitle: Thirty seats in Äänislinna
+tags: event
+view-if: phase >= 3 and war_active = 0 and kar_status = "autonomous" and ym >= kar_next_election
+on-arrival: {!
+var KAR_REG = {"viena": {"w": 1.5, "eth": {"karelian": 90, "russian": 8, "finnish": 2}}, "middle": {"w": 0.6, "eth": {"karelian": 85, "russian": 13, "finnish": 2}}, "repola": {"w": 0.4, "eth": {"karelian": 95, "russian": 3, "finnish": 2}}, "porajarvi": {"w": 0.4, "eth": {"karelian": 95, "russian": 3, "finnish": 2}}, "aanisniemi": {"w": 1.0, "eth": {"karelian": 45, "russian": 50, "vepsian": 5}}, "aunus": {"w": 2.5, "eth": {"karelian": 55, "russian": 30, "vepsian": 15}}};
+var KAR_PREF = {"karelian": {"kl": 44, "ml": 24, "sdp": 12, "sp": 7, "nsp": 5, "krt": 8}, "russian": {"krt": 38, "sdp": 32, "kl": 8, "nsp": 10, "sp": 7, "ml": 5}, "vepsian": {"kl": 35, "ml": 25, "sdp": 20, "krt": 15, "nsp": 5}, "finnish": {"sp": 30, "ml": 30, "nsp": 20, "sdp": 20}};
+var KAR_ETHNAME = {"karelian": "Karelians", "russian": "Russians", "vepsian": "Vepsians", "finnish": "Finns"};
+var KAR_ETHCOL = {"karelian": "#2e8b57", "russian": "#b03a2e", "vepsian": "#d4a017", "finnish": "#2f5d8c"};
+var KAR_POL = {"lang": "Karelian as the language of schools and offices", "church": "Autonomy for the Orthodox Church of Karelia", "land": "Crown forests and estates to the peasants", "forest": "Logging concessions for Finnish companies", "border": "Border trade with Soviet Karelia", "guard": "A Karelian civil guard", "rail": "Roads, the railway and Onega steamers", "finnish": "Finnish-language schools"};
+
+var KAR_PARTIES = ['krt', 'sdp', 'kl', 'ml', 'nsp', 'sp'];
+var KAR_POS = {krt: -3, sdp: -2, kl: 0, ml: 0.6, nsp: 1, sp: 2};
+var karName = function(p) { return p == 'kl' ? 'Karelian Union' : (p == 'krt' ? "Karelian Workers' Union" : (Q.party_names[p] || p)); };
+var karCol = function(p) { return p == 'kl' ? '#2e8b57' : (p == 'krt' ? '#9b2335' : (Q.party_colors[p] || '#999')); };
+var karEthnic = function() {
+    var tot = 0, e = {};
+    for (var id in KAR_REG) { if (Q.kin_border && Q.kin_border[id] == 1) { var r = KAR_REG[id]; tot += r.w; for (var g in r.eth) { e[g] = (e[g] || 0) + r.w*r.eth[g]/100; } } }
+    for (var g in e) { e[g] /= Math.max(0.01, tot); }
+    Q.kar_pop_w = tot;
+    return e;
+};
+var karVote = function() {
+    var e = karEthnic(), sh = {};
+    for (var p of KAR_PARTIES) { sh[p] = 0; }
+    for (var g in e) { for (var p in KAR_PREF[g]) { sh[p] += e[g]*KAR_PREF[g][p]; } }
+    var base = {sdp: 80, ml: 42, nsp: 26, sp: 28};
+    for (var p in base) {
+        if (Q.parties.indexOf(p) < 0) { sh[p] = 0; continue; }
+        if (Q[p + '_seats']) { sh[p] *= Math.max(0.5, Math.min(1.8, Math.sqrt(Q[p + '_seats']/base[p]))); }
+    }
+    var f = (50 - (Q.kar_mood || 50))/100;
+    sh.kl *= 1 + f; sh.krt *= 1 + 1.5*f;
+    for (var p of ['sdp', 'ml', 'nsp', 'sp']) { sh[p] *= 1 - 0.5*f; }
+    var en = Q.kar_enacted || [];
+    if (en.indexOf('lang') >= 0) { sh.kl *= 1.1; }
+    if (en.indexOf('finnish') >= 0) { sh.sp *= 1.1; sh.kl *= 1.1; sh.krt *= 1.05; }
+    if (en.indexOf('forest') >= 0) { sh.krt *= 1.15; }
+    if (en.indexOf('land') >= 0) { sh.ml *= 1.1; }
+    if (en.indexOf('border') >= 0) { sh.krt *= 1.1; }
+    if (en.indexOf('guard') >= 0) { sh.krt *= 0.85; sh.sp *= 1.05; }
+    var sum = 0; for (var p in sh) { sum += sh[p]; }
+    for (var p in sh) { sh[p] /= sum; }
+    if (Q.kar_camp && sh[Q.player] !== undefined) { sh[Q.player] += Q.kar_camp; sum = 1 + Q.kar_camp; for (var p in sh) { sh[p] /= sum; } }
+    var seats = {}; for (var p in sh) { seats[p] = 0; }
+    for (var s = 0; s < 30; s++) { var best = null, bv = -1; for (var p in sh) { var q = sh[p]/(seats[p] + 1); if (q > bv) { bv = q; best = p; } } seats[best] += 1; }
+    return {shares: sh, seats: seats};
+};
+var karGov = function(seats) {
+    var order = KAR_PARTIES.filter(function(p) { return seats[p] > 0; }).sort(function(a, b) { return seats[b] - seats[a]; });
+    var lead = order[0], gov = [lead], n = seats[lead];
+    var rest = order.slice(1).sort(function(a, b) { return Math.abs(KAR_POS[a] - KAR_POS[lead]) - Math.abs(KAR_POS[b] - KAR_POS[lead]) || seats[b] - seats[a]; });
+    for (var p of rest) { if (n > 15) { break; } gov.push(p); n += seats[p]; }
+    return gov;
+};
+var karTexts = function() {
+    var e = karEthnic();
+    Q.kar_eth_text = Object.keys(e).sort(function(a, b) { return e[b] - e[a]; }).map(function(g) { return KAR_ETHNAME[g] + ' ' + Math.round(100*e[g]) + '%'; }).join(', ');
+    Q.kar_mood_r = Math.round(Q.kar_mood || 0); Q.kar_unrest_r = Math.round(Q.kar_unrest || 0);
+    if (Q.kar_seats) {
+        Q.kar_in_gov = (Q.kar_gov || []).indexOf(Q.player) >= 0 ? 1 : 0;
+        Q.kar_gov_text = (Q.kar_gov || []).map(karName).join(', ');
+        Q.kar_my_seats = Q.kar_seats[Q.player] || 0;
+    }
+    Q.kar_wait = Math.max(0, (Q.kar_next_ym || 0) - Q.ym);
+    Q.kar_pol_ok = (Q.kar_status == 'integrated' || (Q.kar_n || 0) > 0) ? 1 : 0;
+    Q.kar_can_act = (Q.kar_status == 'autonomous' || Q.in_cabinet == 1) ? 1 : 0;
+};
+
+
+var r = karVote(), prev = Q.kar_seats || null;
+Q.kar_seats = r.seats; Q.kar_last = {shares: r.shares, prev: prev, ym: Q.ym};
+Q.kar_gov = karGov(r.seats);
+Q.kar_next_election = Q.ym + 36; Q.kar_camp = 0; Q.kar_n = (Q.kar_n || 0) + 1;
+var lead = Q.kar_gov[0];
+Q.kar_lead_name = karName(lead);
+Q.kar_first = prev ? 0 : 1;
+karTexts();
+
+!}
+on-display: {!
+// Shared infographics: animated hemicycle + result bars (no libraries).
+var vizHemicycle = function(seats, order, colors, opts) {
+    opts = opts || {};
+    var w = opts.width || 460, total = 0;
+    for (var p of order) { total += seats[p] || 0; }
+    if (total <= 0) { return ''; }
+    var rows = total > 250 ? 10 : (total > 150 ? 8 : (total > 60 ? 6 : (total > 30 ? 4 : 3)));
+    var R1 = 0.48*w, R0 = R1*(total > 60 ? 0.38 : 0.45), radii = [], rsum = 0;
+    for (var r = 0; r < rows; r++) { var rr = R0 + (R1 - R0)*r/(rows - 1); radii.push(rr); rsum += rr; }
+    var counts = radii.map(function(rr) { return Math.floor(total*rr/rsum); });
+    var left = total - counts.reduce(function(a, b) { return a + b; }, 0);
+    for (var r = rows - 1; left > 0; r = (r + rows - 1) % rows) { counts[r] += 1; left -= 1; }
+    var pts = [];
+    for (var r = 0; r < rows; r++) {
+        for (var i = 0; i < counts[r]; i++) {
+            var a = Math.PI*(counts[r] == 1 ? 0.5 : i/(counts[r] - 1));
+            pts.push({a: a, x: w/2 - Math.cos(a)*radii[r], y: R1 + 6 - Math.sin(a)*radii[r]});
+        }
+    }
+    pts.sort(function(p1, p2) { return p1.a - p2.a || p2.y - p1.y; });
+    var dot = Math.max(2, Math.min(9, (R1 - R0)/rows*0.42));
+    var uid = 'h' + Math.floor(Math.random()*1e9);
+    var out = '<svg viewBox="0 0 ' + w + ' ' + (R1 + 14) + '" style="width:100%;max-width:' + w + 'px;height:auto;display:block;margin:0 auto">' +
+        '<style>.' + uid + '{opacity:0;animation:' + uid + 'in 0.35s ease-out forwards}@keyframes ' + uid + 'in{from{opacity:0;transform:scale(0.2)}to{opacity:1;transform:scale(1)}}</style>';
+    var k = 0, dur = opts.duration || 1.6;
+    for (var p of order) {
+        for (var i = 0; i < (seats[p] || 0); i++) {
+            var pt = pts[k]; if (!pt) { break; }
+            var delay = (k/total*dur).toFixed(3);
+            out += '<circle class="' + uid + '" style="animation-delay:' + delay + 's;transform-origin:' + pt.x.toFixed(1) + 'px ' + pt.y.toFixed(1) + 'px" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + dot.toFixed(1) + '" fill="' + (colors[p] || '#999') + '"><title>' + (opts.names ? opts.names[p] : p) + '</title></circle>';
+            k += 1;
+        }
+    }
+    out += '<text x="' + (w/2) + '" y="' + (R1 - 6) + '" text-anchor="middle" font-size="' + Math.round(w/9) + '" font-weight="bold" font-family="sans-serif" fill="currentColor">' + total + '</text>';
+    if (opts.majority) {
+        out += '<text x="' + (w/2) + '" y="' + (R1 + 10) + '" text-anchor="middle" font-size="' + Math.round(w/30) + '" font-family="sans-serif" fill="currentColor" opacity="0.7">majority ' + opts.majority + '</text>';
+    }
+    return out + '</svg>';
+};
+var vizBars = function(rows, opts) {
+    // rows: [{key, name, sub, color, value (0-1), seats, change, light}]
+    opts = opts || {};
+    var maxv = 0.01; for (var r of rows) { maxv = Math.max(maxv, r.value || 0); }
+    var html = '<div style="display:flex;font-size:0.75em;padding:0 12px;opacity:0.8"><div style="flex:1">' + (opts.label || 'Party') + '</div>' +
+        (opts.noValue ? '' : '<div style="width:4.2em;text-align:right">' + (opts.valueLabel || 'Votes') + '</div>') +
+        '<div style="width:3.2em;text-align:right">' + (opts.seatLabel || 'Seats') + '</div><div style="width:2.6em;text-align:right">' + (opts.changeLabel === undefined ? '+/-' : opts.changeLabel) + '</div></div>';
+    rows.forEach(function(r, idx) {
+        var fg = '#111';
+        var ch = (r.change === null || r.change === undefined) ? '' : (r.change > 0 ? '+' + r.change : (r.change < 0 ? '' + r.change : '±0'));
+        html += '<div style="margin:6px 0;opacity:0;animation:vizbar 0.4s ease-out ' + (0.2 + idx*0.12).toFixed(2) + 's forwards">' +
+            '<div style="display:flex;align-items:center;background:linear-gradient(rgba(255,255,255,0.45),rgba(255,255,255,0.45)),' + r.color + ';color:' + fg + ';border-radius:16px;padding:4px 12px">' +
+            '<div style="flex:1;line-height:1.1"><b>' + r.name + '</b>' + (r.sub ? '<br><span style="font-size:0.7em;opacity:0.85"><i>' + r.sub + '</i></span>' : '') + '</div>' +
+            (opts.noValue ? '' : '<div style="width:4.2em;text-align:right;font-weight:bold">' + (100*(r.value || 0)).toFixed(1) + '%</div>') +
+            '<div style="width:3.2em;text-align:right;font-weight:bold">' + (r.seats === undefined ? '' : r.seats) + '</div>' +
+            '<div style="width:2.6em;text-align:right;font-size:0.8em">' + ch + '</div></div>' +
+            '<div style="height:6px;margin:3px 12px 0 12px;background:repeating-linear-gradient(45deg,#ccc 0 3px,#eee 3px 6px);border-radius:3px">' +
+            '<div style="height:6px;width:' + (100*(r.value || 0)/maxv).toFixed(1) + '%;background:' + r.color + ';border-radius:3px"></div></div></div>';
+    });
+    return '<style>@keyframes vizbar{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}</style>' + html;
+};
+var vizLight = function(p) { return p == 'rkp' || p == 'nsp'; };
+
+var KAR_REG = {"viena": {"w": 1.5, "eth": {"karelian": 90, "russian": 8, "finnish": 2}}, "middle": {"w": 0.6, "eth": {"karelian": 85, "russian": 13, "finnish": 2}}, "repola": {"w": 0.4, "eth": {"karelian": 95, "russian": 3, "finnish": 2}}, "porajarvi": {"w": 0.4, "eth": {"karelian": 95, "russian": 3, "finnish": 2}}, "aanisniemi": {"w": 1.0, "eth": {"karelian": 45, "russian": 50, "vepsian": 5}}, "aunus": {"w": 2.5, "eth": {"karelian": 55, "russian": 30, "vepsian": 15}}};
+var KAR_PREF = {"karelian": {"kl": 44, "ml": 24, "sdp": 12, "sp": 7, "nsp": 5, "krt": 8}, "russian": {"krt": 38, "sdp": 32, "kl": 8, "nsp": 10, "sp": 7, "ml": 5}, "vepsian": {"kl": 35, "ml": 25, "sdp": 20, "krt": 15, "nsp": 5}, "finnish": {"sp": 30, "ml": 30, "nsp": 20, "sdp": 20}};
+var KAR_ETHNAME = {"karelian": "Karelians", "russian": "Russians", "vepsian": "Vepsians", "finnish": "Finns"};
+var KAR_ETHCOL = {"karelian": "#2e8b57", "russian": "#b03a2e", "vepsian": "#d4a017", "finnish": "#2f5d8c"};
+var KAR_POL = {"lang": "Karelian as the language of schools and offices", "church": "Autonomy for the Orthodox Church of Karelia", "land": "Crown forests and estates to the peasants", "forest": "Logging concessions for Finnish companies", "border": "Border trade with Soviet Karelia", "guard": "A Karelian civil guard", "rail": "Roads, the railway and Onega steamers", "finnish": "Finnish-language schools"};
+
+var KAR_PARTIES = ['krt', 'sdp', 'kl', 'ml', 'nsp', 'sp'];
+var KAR_POS = {krt: -3, sdp: -2, kl: 0, ml: 0.6, nsp: 1, sp: 2};
+var karName = function(p) { return p == 'kl' ? 'Karelian Union' : (p == 'krt' ? "Karelian Workers' Union" : (Q.party_names[p] || p)); };
+var karCol = function(p) { return p == 'kl' ? '#2e8b57' : (p == 'krt' ? '#9b2335' : (Q.party_colors[p] || '#999')); };
+var karEthnic = function() {
+    var tot = 0, e = {};
+    for (var id in KAR_REG) { if (Q.kin_border && Q.kin_border[id] == 1) { var r = KAR_REG[id]; tot += r.w; for (var g in r.eth) { e[g] = (e[g] || 0) + r.w*r.eth[g]/100; } } }
+    for (var g in e) { e[g] /= Math.max(0.01, tot); }
+    Q.kar_pop_w = tot;
+    return e;
+};
+var karVote = function() {
+    var e = karEthnic(), sh = {};
+    for (var p of KAR_PARTIES) { sh[p] = 0; }
+    for (var g in e) { for (var p in KAR_PREF[g]) { sh[p] += e[g]*KAR_PREF[g][p]; } }
+    var base = {sdp: 80, ml: 42, nsp: 26, sp: 28};
+    for (var p in base) {
+        if (Q.parties.indexOf(p) < 0) { sh[p] = 0; continue; }
+        if (Q[p + '_seats']) { sh[p] *= Math.max(0.5, Math.min(1.8, Math.sqrt(Q[p + '_seats']/base[p]))); }
+    }
+    var f = (50 - (Q.kar_mood || 50))/100;
+    sh.kl *= 1 + f; sh.krt *= 1 + 1.5*f;
+    for (var p of ['sdp', 'ml', 'nsp', 'sp']) { sh[p] *= 1 - 0.5*f; }
+    var en = Q.kar_enacted || [];
+    if (en.indexOf('lang') >= 0) { sh.kl *= 1.1; }
+    if (en.indexOf('finnish') >= 0) { sh.sp *= 1.1; sh.kl *= 1.1; sh.krt *= 1.05; }
+    if (en.indexOf('forest') >= 0) { sh.krt *= 1.15; }
+    if (en.indexOf('land') >= 0) { sh.ml *= 1.1; }
+    if (en.indexOf('border') >= 0) { sh.krt *= 1.1; }
+    if (en.indexOf('guard') >= 0) { sh.krt *= 0.85; sh.sp *= 1.05; }
+    var sum = 0; for (var p in sh) { sum += sh[p]; }
+    for (var p in sh) { sh[p] /= sum; }
+    if (Q.kar_camp && sh[Q.player] !== undefined) { sh[Q.player] += Q.kar_camp; sum = 1 + Q.kar_camp; for (var p in sh) { sh[p] /= sum; } }
+    var seats = {}; for (var p in sh) { seats[p] = 0; }
+    for (var s = 0; s < 30; s++) { var best = null, bv = -1; for (var p in sh) { var q = sh[p]/(seats[p] + 1); if (q > bv) { bv = q; best = p; } } seats[best] += 1; }
+    return {shares: sh, seats: seats};
+};
+var karGov = function(seats) {
+    var order = KAR_PARTIES.filter(function(p) { return seats[p] > 0; }).sort(function(a, b) { return seats[b] - seats[a]; });
+    var lead = order[0], gov = [lead], n = seats[lead];
+    var rest = order.slice(1).sort(function(a, b) { return Math.abs(KAR_POS[a] - KAR_POS[lead]) - Math.abs(KAR_POS[b] - KAR_POS[lead]) || seats[b] - seats[a]; });
+    for (var p of rest) { if (n > 15) { break; } gov.push(p); n += seats[p]; }
+    return gov;
+};
+var karTexts = function() {
+    var e = karEthnic();
+    Q.kar_eth_text = Object.keys(e).sort(function(a, b) { return e[b] - e[a]; }).map(function(g) { return KAR_ETHNAME[g] + ' ' + Math.round(100*e[g]) + '%'; }).join(', ');
+    Q.kar_mood_r = Math.round(Q.kar_mood || 0); Q.kar_unrest_r = Math.round(Q.kar_unrest || 0);
+    if (Q.kar_seats) {
+        Q.kar_in_gov = (Q.kar_gov || []).indexOf(Q.player) >= 0 ? 1 : 0;
+        Q.kar_gov_text = (Q.kar_gov || []).map(karName).join(', ');
+        Q.kar_my_seats = Q.kar_seats[Q.player] || 0;
+    }
+    Q.kar_wait = Math.max(0, (Q.kar_next_ym || 0) - Q.ym);
+    Q.kar_pol_ok = (Q.kar_status == 'integrated' || (Q.kar_n || 0) > 0) ? 1 : 0;
+    Q.kar_can_act = (Q.kar_status == 'autonomous' || Q.in_cabinet == 1) ? 1 : 0;
+};
+
+
+var karRender = function(elId, opts) {
+    var el = (typeof document !== 'undefined') ? document.getElementById(elId) : null;
+    if (!el) { return; }
+    opts = opts || {};
+    var esc = function(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); };
+    var e = karEthnic(), h = '';
+    // people of the territory
+    h += '<div style="font-size:0.85em;margin:4px 0">The people of Finnish East Karelia</div><div style="display:flex;height:22px;border:2px solid #111;border-radius:4px;overflow:hidden">';
+    for (var g of ['karelian', 'vepsian', 'russian', 'finnish']) { if (e[g]) { h += '<div title="' + KAR_ETHNAME[g] + '" style="width:' + (100*e[g]).toFixed(1) + '%;background:' + KAR_ETHCOL[g] + ';color:#fff;font-size:0.7em;text-align:center;line-height:18px;overflow:hidden">' + (e[g] > 0.12 ? KAR_ETHNAME[g] + ' ' + Math.round(100*e[g]) + '%' : '') + '</div>'; } }
+    h += '</div>';
+    var meter = function(label, v, good) {
+        var c = good ? (v >= 55 ? '#3c8a35' : (v >= 35 ? '#d4a017' : '#c0392b')) : (v <= 30 ? '#3c8a35' : (v <= 55 ? '#d4a017' : '#c0392b'));
+        return '<div style="display:flex;align-items:center;gap:8px;margin:6px 0;font-size:0.85em"><div style="width:9em">' + label + '</div><div style="flex:1;height:12px;background:#ddd;border-radius:6px;overflow:hidden"><div style="height:12px;width:' + Math.max(0, Math.min(100, v)).toFixed(0) + '%;background:' + c + '"></div></div><div style="width:2.5em;text-align:right">' + Math.round(v) + '</div></div>';
+    };
+    h += meter('Loyalty to Finland', Q.kar_mood || 0, true) + meter('Unrest', Q.kar_unrest || 0, false);
+    if (Q.kar_status == 'autonomous' && Q.kar_seats) {
+        var seats = Q.kar_seats, gov = Q.kar_gov || [], cols = {}, names = {};
+        for (var p of KAR_PARTIES) { cols[p] = karCol(p); names[p] = karName(p); }
+        var order = KAR_PARTIES.filter(function(p) { return seats[p]; });
+        h += '<h2 style="letter-spacing:0.12em;font-weight:normal;text-align:center;margin:16px 0 4px 0">KARELIAN COUNCIL</h2><div style="text-align:center;font-style:italic;opacity:0.75;margin-bottom:6px">Karjalan maapäivät · Äänislinna</div>';
+        h += '<div style="max-width:380px;margin:0 auto">' + vizHemicycle(seats, order, cols, {width: 380, names: names, majority: 16}) + '</div>';
+        var rows = order.slice().sort(function(a, b) { var ga = gov.indexOf(a) >= 0 ? 0 : 1, gb = gov.indexOf(b) >= 0 ? 0 : 1; return ga - gb || seats[b] - seats[a]; });
+        h += '<table style="width:100%;border-collapse:collapse;margin-top:8px"><tr style="text-align:left"><th style="padding:4px 8px;font-weight:normal">Party</th><th style="font-weight:normal">Seats</th><th style="font-weight:normal">% of Seats</th><th style="font-weight:normal">Status</th></tr>';
+        for (var p of rows) {
+            var inG = gov.indexOf(p) >= 0, me = p == Q.player;
+            h += '<tr style="color:#111;background:' + (inG ? '#d6e7d3' : '#f1dede') + ';border-left:4px solid ' + (inG ? '#3c8a35' : '#c0392b') + '"><td style="padding:7px 8px"><span style="display:inline-block;width:0.9em;height:0.9em;background:' + cols[p] + ';border:1px solid #333;margin-right:0.4em;vertical-align:-0.1em"></span>' + (me ? '<b>' + esc(names[p]) + '</b>' : esc(names[p])) + '</td><td>' + seats[p] + '</td><td>' + (100*seats[p]/30).toFixed(1) + '%</td><td style="color:' + (inG ? '#3c8a35' : '#c0392b') + '">' + (inG ? 'Gov.' : 'Opp.') + '</td></tr>';
+        }
+        h += '</table>';
+        if (opts.results && Q.kar_last) {
+            var L = Q.kar_last, br = order.slice().sort(function(a, b) { return L.shares[b] - L.shares[a]; }).map(function(p) {
+                return {key: p, name: names[p], color: cols[p], value: L.shares[p], seats: seats[p], change: L.prev ? seats[p] - (L.prev[p] || 0) : null};
+            });
+            h += '<div style="margin-top:12px">' + vizBars(br, {}) + '</div>';
+        }
+    }
+    el.innerHTML = h;
+};
+
+karRender('kar_result', {results: true});
+!}
+max-visits: 20
+
+= Karelian Council Election
+
+[? if kar_first = 1 : East Karelia votes for its first Council. ?][? if kar_first = 0 : East Karelia elects a new Council. ?] The [+ kar_lead_name +] is the largest party. The new government: [+ kar_gov_text +]. We won [+ kar_my_seats +] seats.
+
+{!<div id="kar_result"></div>!}
+
+- @root: Continue.

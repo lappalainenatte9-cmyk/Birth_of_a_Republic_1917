@@ -61,4 +61,5 @@ To update dendrynexus in `package-lock.json`, run `npm install --upgrade https:/
 
 - **Red Finland** after a Red victory: the form of the republic, which parties may stand, recognition, Soviet pressure and the White underground.
 - **Prohibition**, the **Åland question** and the **East Karelian expeditions**.
+- **The kinship wars** (v0.10-0.11): a front on a map of East Karelia, a negotiated white peace bargained region by region with leverage, new electoral districts and towns for annexed land, and the Karelian question: integration as a province, or an autonomous Karelian Council with its own elections.
 - **Game report** in the Library: copy it into a bug report.

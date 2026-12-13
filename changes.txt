@@ -1,3 +1,13 @@
+v0.11:
+
+- New map of Finland drawn from the 1942 administrative map: real district borders, lakes, the sea, neighbouring countries and Petrograd. Used for elections, the civil war, municipal councils, town halls and the eastern border.
+- East Karelia redrawn by county: Petsamo, Viena (White Karelia), Rukajärvi, Repola, Porajärvi, Äänisniemi and Karhumäki, Olonets (Aunus), Ingria and Finnish Ladoga Karelia.
+- Annexed regions become electoral districts with their own result rings (Viena, Rukajärvi, Äänisniemi, Aunus, Ingria); Petsamo, Repola and Porajärvi join existing districts. Their voters follow their people: Karelian, Russian, Vepsian, Sami, Ingrian.
+- New towns when Finland gains territory: Äänislinna (Petrozavodsk), Uhtua, Karhumäki, Petsamo and Hatsina (Gatchina), each with a council, coat of arms and town hall screen.
+- Negotiated white peace: open talks at any time during the kinship wars (or at Tartu) and choose region by region what to demand and what to hand back. Leverage comes from the front, the regions you hold, the Polish-Soviet war, the army and failed talks; Moscow accepts, makes a counter-offer or refuses.
+- The Karelian question: full integration as a Finnish province, or autonomy on the Åland model with an elected 30-seat Karelian Council (Karelian Union, Karelian Workers' Union and the Finnish parties). Council elections every three years, a council government, policies on language, church, land, logging, border trade, civil guards and schools, campaigning and coalition talks. Loyalty and unrest, Orthodox and Red Karelia events, and a petition for autonomy.
+- Fix: Petrograd is back on the map.
+
 v0.10:
 
 - The kinship wars as a campaign (1919-1922): a front on a map of East Karelia (Petsamo, White Karelia, Rukajärvi, Repola, Porajärvi, Olonets, Ingria and Finnish Ladoga Karelia). Recruit volunteers, send arms, advance or hold region by region, and, from government, send the army. The Red Army grows stronger as Russia's civil war ends, concentrates its attacks, and can break into Ladoga Karelia.

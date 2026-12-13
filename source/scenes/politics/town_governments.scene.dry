@@ -3,19 +3,20 @@ new-page: true
 on-arrival: {!
 var blocSeats = function(c) { return (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0); };
 var partnerSeats = function(c, ps) { var n = 0; for (var pp of ps || []) { n += c.seats[pp] || 0; } return n; };
-for (var gi = 0; gi < 10; gi++) {
+for (var gi = 0; gi < (Q.muni ? Q.muni.cities.length : 0); gi++) {
+    Q['town_name_' + gi] = Q.muni.cities[gi].name;
     var gv = Q.city_gov[gi], gps = Q.city_partners[gi] || [];
     Q['gov_label_' + gi] = gv == 'ours' ? 'Governed by us' : (gv == 'coalition' ? 'Our coalition with ' + gps.map(function(x) { return Q.party_names[x]; }).join(' and ') : 'In opposition');
     if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; }
 }
 Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)];
 var wk = -1, ws = 999;
-for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } }
+for (var gi = 0; gi < (Q.muni ? Q.muni.cities.length : 0); gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } }
 Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : '';
 Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
-var nO = 0, nC = 0; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'ours') { nO += 1; } if (Q.city_gov[gi] == 'coalition') { nC += 1; } }
-Q.towns_socialist = nO; Q.towns_coalition = nC;
-for (var i = 0; i < 10; i++) {
+var nO = 0, nC = 0; for (var gi = 0; gi < (Q.muni ? Q.muni.cities.length : 0); gi++) { if (Q.city_gov[gi] == 'ours') { nO += 1; } if (Q.city_gov[gi] == 'coalition') { nC += 1; } }
+Q.towns_socialist = nO; Q.towns_coalition = nC; Q.town_n = Q.muni ? Q.muni.cities.length : 10;
+for (var i = 0; i < Q.muni.cities.length; i++) {
     var c = Q.muni.cities[i], half = c.size/2, mine = blocSeats(c);
     var ps = (Q.city_partners[i] || []).filter(function(p) { return c.seats[p]; });
     if (Q['gov_fresh_' + i]) {
@@ -51,6 +52,11 @@ Each council elects its board (the town government). Where we have a majority, w
 - @neg_7
 - @neg_8
 - @neg_9
+- @neg_10
+- @neg_11
+- @neg_12
+- @neg_13
+- @neg_14
 - @done: Finish negotiations.
 
 @neg_0
@@ -1903,24 +1909,950 @@ title: Stay in opposition in Kuopio
 on-arrival: {! Q.gov_pending_9 = 0; Q.gov_declined_9 = 1; Q.city_partners_pending[9] = []; !}
 go-to: town_governments
 
+@neg_10
+title: Negotiate in [+ town_name_10 +]
+subtitle: [+ muni_seat_text_10 +]
+view-if: gov_pending_10 = 1
+go-to: neg_10_menu
+
+@neg_10_menu
+new-page: true
+
+= Negotiations in [+ town_name_10 +]
+
+[+ muni_seat_text_10 +]
+
+Our side has [+ pending_seats_10 +] seats; a majority needs [+ half_10 +].
+
+- @neg_10_sdp
+- @neg_10_sdp_c
+- @neg_10_ml
+- @neg_10_ml_c
+- @neg_10_nsp
+- @neg_10_nsp_c
+- @neg_10_sp
+- @neg_10_sp_c
+- @neg_10_rkp
+- @neg_10_rkp_c
+- @neg_10_stp
+- @neg_10_stp_c
+- @neg_10_give_up
+
+@neg_10_sdp
+title: Invite the Social Democrats into the town government
+subtitle: Needs good relations (50+): [+ sdp_relation : relationships +].
+view-if: can_sdp_10 = 1
+choose-if: sdp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ sdp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('sdp'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 60 + ((Q['sdp_relation'] || 50) - 50); Q.gov_pending_10 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_sdp_c
+title: Offer the Social Democrats the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_sdp_10 = 1 and sdp_relation < 50
+choose-if: sdp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['sdp_relation'] += 2; var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('sdp'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 40; Q.gov_pending_10 = 0; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_ml
+title: Invite the Agrarians into the town government
+subtitle: Needs good relations (50+): [+ ml_relation : relationships +].
+view-if: can_ml_10 = 1
+choose-if: ml_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ ml_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('ml'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 60 + ((Q['ml_relation'] || 50) - 50); Q.gov_pending_10 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_ml_c
+title: Offer the Agrarians the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_ml_10 = 1 and ml_relation < 50
+choose-if: ml_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['ml_relation'] += 2; var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('ml'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 40; Q.gov_pending_10 = 0; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_nsp
+title: Invite the [+ nsp_name +] into the town government
+subtitle: Needs good relations (50+): [+ nsp_relation : relationships +].
+view-if: can_nsp_10 = 1
+choose-if: nsp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ nsp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('nsp'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 60 + ((Q['nsp_relation'] || 50) - 50); Q.gov_pending_10 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_nsp_c
+title: Offer the [+ nsp_name +] the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_nsp_10 = 1 and nsp_relation < 50
+choose-if: nsp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['nsp_relation'] += 2; var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('nsp'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 40; Q.gov_pending_10 = 0; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_sp
+title: Invite the [+ sp_name +] into the town government
+subtitle: Needs good relations (50+): [+ sp_relation : relationships +].
+view-if: can_sp_10 = 1
+choose-if: sp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ sp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('sp'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 60 + ((Q['sp_relation'] || 50) - 50); Q.gov_pending_10 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_sp_c
+title: Offer the [+ sp_name +] the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_sp_10 = 1 and sp_relation < 50
+choose-if: sp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['sp_relation'] += 2; var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('sp'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 40; Q.gov_pending_10 = 0; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_rkp
+title: Invite the Swedish People's Party into the town government
+subtitle: Needs good relations (50+): [+ rkp_relation : relationships +].
+view-if: can_rkp_10 = 1
+choose-if: rkp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ rkp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('rkp'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 60 + ((Q['rkp_relation'] || 50) - 50); Q.gov_pending_10 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_rkp_c
+title: Offer the Swedish People's Party the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_rkp_10 = 1 and rkp_relation < 50
+choose-if: rkp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['rkp_relation'] += 2; var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('rkp'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 40; Q.gov_pending_10 = 0; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_stp
+title: Invite the Socialist Workers into the town government
+subtitle: Needs good relations (50+): [+ stp_relation : relationships +].
+view-if: can_stp_10 = 1
+choose-if: stp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ stp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('stp'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 60 + ((Q['stp_relation'] || 50) - 50); Q.gov_pending_10 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_stp_c
+title: Offer the Socialist Workers the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_stp_10 = 1 and stp_relation < 50
+choose-if: stp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['stp_relation'] += 2; var c = Q.muni.cities[10], cur = (Q.city_partners_pending[10] || []).slice(); cur.push('stp'); Q.city_partners_pending[10] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[10] = 'coalition'; Q.city_partners[10] = cur; Q.city_partners_pending[10] = []; Q.city_stability[10] = 40; Q.gov_pending_10 = 0; } !}
+go-to: town_governments.neg_10_check
+
+@neg_10_check
+go-to: town_governments if gov_pending_10 = 0; neg_10_more if gov_pending_10 = 1
+
+@neg_10_more
+on-arrival: {! var c = Q.muni.cities[10]; var cur = Q.city_partners_pending[10] || []; var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0); for (var pp of cur) { mine += c.seats[pp] || 0; } Q.pending_seats_10 = mine; for (var p of ['sdp', 'ml', 'nsp', 'sp', 'rkp', 'stp']) { Q['can_' + p + '_10'] = (p != Q.player && !(Q.player == 'sdp' && p == 'stp') && (c.seats[p] || 0) > 0 && cur.indexOf(p) < 0) ? 1 : 0; } !}
+go-to: neg_10_menu
+
+@neg_10_give_up
+title: Stay in opposition in [+ town_name_10 +]
+on-arrival: {! Q.gov_pending_10 = 0; Q.gov_declined_10 = 1; Q.city_partners_pending[10] = []; !}
+go-to: town_governments
+
+@neg_11
+title: Negotiate in [+ town_name_11 +]
+subtitle: [+ muni_seat_text_11 +]
+view-if: gov_pending_11 = 1
+go-to: neg_11_menu
+
+@neg_11_menu
+new-page: true
+
+= Negotiations in [+ town_name_11 +]
+
+[+ muni_seat_text_11 +]
+
+Our side has [+ pending_seats_11 +] seats; a majority needs [+ half_11 +].
+
+- @neg_11_sdp
+- @neg_11_sdp_c
+- @neg_11_ml
+- @neg_11_ml_c
+- @neg_11_nsp
+- @neg_11_nsp_c
+- @neg_11_sp
+- @neg_11_sp_c
+- @neg_11_rkp
+- @neg_11_rkp_c
+- @neg_11_stp
+- @neg_11_stp_c
+- @neg_11_give_up
+
+@neg_11_sdp
+title: Invite the Social Democrats into the town government
+subtitle: Needs good relations (50+): [+ sdp_relation : relationships +].
+view-if: can_sdp_11 = 1
+choose-if: sdp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ sdp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('sdp'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 60 + ((Q['sdp_relation'] || 50) - 50); Q.gov_pending_11 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_sdp_c
+title: Offer the Social Democrats the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_sdp_11 = 1 and sdp_relation < 50
+choose-if: sdp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['sdp_relation'] += 2; var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('sdp'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 40; Q.gov_pending_11 = 0; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_ml
+title: Invite the Agrarians into the town government
+subtitle: Needs good relations (50+): [+ ml_relation : relationships +].
+view-if: can_ml_11 = 1
+choose-if: ml_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ ml_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('ml'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 60 + ((Q['ml_relation'] || 50) - 50); Q.gov_pending_11 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_ml_c
+title: Offer the Agrarians the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_ml_11 = 1 and ml_relation < 50
+choose-if: ml_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['ml_relation'] += 2; var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('ml'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 40; Q.gov_pending_11 = 0; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_nsp
+title: Invite the [+ nsp_name +] into the town government
+subtitle: Needs good relations (50+): [+ nsp_relation : relationships +].
+view-if: can_nsp_11 = 1
+choose-if: nsp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ nsp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('nsp'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 60 + ((Q['nsp_relation'] || 50) - 50); Q.gov_pending_11 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_nsp_c
+title: Offer the [+ nsp_name +] the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_nsp_11 = 1 and nsp_relation < 50
+choose-if: nsp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['nsp_relation'] += 2; var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('nsp'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 40; Q.gov_pending_11 = 0; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_sp
+title: Invite the [+ sp_name +] into the town government
+subtitle: Needs good relations (50+): [+ sp_relation : relationships +].
+view-if: can_sp_11 = 1
+choose-if: sp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ sp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('sp'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 60 + ((Q['sp_relation'] || 50) - 50); Q.gov_pending_11 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_sp_c
+title: Offer the [+ sp_name +] the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_sp_11 = 1 and sp_relation < 50
+choose-if: sp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['sp_relation'] += 2; var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('sp'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 40; Q.gov_pending_11 = 0; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_rkp
+title: Invite the Swedish People's Party into the town government
+subtitle: Needs good relations (50+): [+ rkp_relation : relationships +].
+view-if: can_rkp_11 = 1
+choose-if: rkp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ rkp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('rkp'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 60 + ((Q['rkp_relation'] || 50) - 50); Q.gov_pending_11 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_rkp_c
+title: Offer the Swedish People's Party the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_rkp_11 = 1 and rkp_relation < 50
+choose-if: rkp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['rkp_relation'] += 2; var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('rkp'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 40; Q.gov_pending_11 = 0; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_stp
+title: Invite the Socialist Workers into the town government
+subtitle: Needs good relations (50+): [+ stp_relation : relationships +].
+view-if: can_stp_11 = 1
+choose-if: stp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ stp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('stp'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 60 + ((Q['stp_relation'] || 50) - 50); Q.gov_pending_11 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_stp_c
+title: Offer the Socialist Workers the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_stp_11 = 1 and stp_relation < 50
+choose-if: stp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['stp_relation'] += 2; var c = Q.muni.cities[11], cur = (Q.city_partners_pending[11] || []).slice(); cur.push('stp'); Q.city_partners_pending[11] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[11] = 'coalition'; Q.city_partners[11] = cur; Q.city_partners_pending[11] = []; Q.city_stability[11] = 40; Q.gov_pending_11 = 0; } !}
+go-to: town_governments.neg_11_check
+
+@neg_11_check
+go-to: town_governments if gov_pending_11 = 0; neg_11_more if gov_pending_11 = 1
+
+@neg_11_more
+on-arrival: {! var c = Q.muni.cities[11]; var cur = Q.city_partners_pending[11] || []; var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0); for (var pp of cur) { mine += c.seats[pp] || 0; } Q.pending_seats_11 = mine; for (var p of ['sdp', 'ml', 'nsp', 'sp', 'rkp', 'stp']) { Q['can_' + p + '_11'] = (p != Q.player && !(Q.player == 'sdp' && p == 'stp') && (c.seats[p] || 0) > 0 && cur.indexOf(p) < 0) ? 1 : 0; } !}
+go-to: neg_11_menu
+
+@neg_11_give_up
+title: Stay in opposition in [+ town_name_11 +]
+on-arrival: {! Q.gov_pending_11 = 0; Q.gov_declined_11 = 1; Q.city_partners_pending[11] = []; !}
+go-to: town_governments
+
+@neg_12
+title: Negotiate in [+ town_name_12 +]
+subtitle: [+ muni_seat_text_12 +]
+view-if: gov_pending_12 = 1
+go-to: neg_12_menu
+
+@neg_12_menu
+new-page: true
+
+= Negotiations in [+ town_name_12 +]
+
+[+ muni_seat_text_12 +]
+
+Our side has [+ pending_seats_12 +] seats; a majority needs [+ half_12 +].
+
+- @neg_12_sdp
+- @neg_12_sdp_c
+- @neg_12_ml
+- @neg_12_ml_c
+- @neg_12_nsp
+- @neg_12_nsp_c
+- @neg_12_sp
+- @neg_12_sp_c
+- @neg_12_rkp
+- @neg_12_rkp_c
+- @neg_12_stp
+- @neg_12_stp_c
+- @neg_12_give_up
+
+@neg_12_sdp
+title: Invite the Social Democrats into the town government
+subtitle: Needs good relations (50+): [+ sdp_relation : relationships +].
+view-if: can_sdp_12 = 1
+choose-if: sdp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ sdp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('sdp'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 60 + ((Q['sdp_relation'] || 50) - 50); Q.gov_pending_12 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_sdp_c
+title: Offer the Social Democrats the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_sdp_12 = 1 and sdp_relation < 50
+choose-if: sdp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['sdp_relation'] += 2; var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('sdp'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 40; Q.gov_pending_12 = 0; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_ml
+title: Invite the Agrarians into the town government
+subtitle: Needs good relations (50+): [+ ml_relation : relationships +].
+view-if: can_ml_12 = 1
+choose-if: ml_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ ml_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('ml'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 60 + ((Q['ml_relation'] || 50) - 50); Q.gov_pending_12 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_ml_c
+title: Offer the Agrarians the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_ml_12 = 1 and ml_relation < 50
+choose-if: ml_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['ml_relation'] += 2; var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('ml'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 40; Q.gov_pending_12 = 0; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_nsp
+title: Invite the [+ nsp_name +] into the town government
+subtitle: Needs good relations (50+): [+ nsp_relation : relationships +].
+view-if: can_nsp_12 = 1
+choose-if: nsp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ nsp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('nsp'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 60 + ((Q['nsp_relation'] || 50) - 50); Q.gov_pending_12 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_nsp_c
+title: Offer the [+ nsp_name +] the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_nsp_12 = 1 and nsp_relation < 50
+choose-if: nsp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['nsp_relation'] += 2; var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('nsp'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 40; Q.gov_pending_12 = 0; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_sp
+title: Invite the [+ sp_name +] into the town government
+subtitle: Needs good relations (50+): [+ sp_relation : relationships +].
+view-if: can_sp_12 = 1
+choose-if: sp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ sp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('sp'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 60 + ((Q['sp_relation'] || 50) - 50); Q.gov_pending_12 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_sp_c
+title: Offer the [+ sp_name +] the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_sp_12 = 1 and sp_relation < 50
+choose-if: sp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['sp_relation'] += 2; var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('sp'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 40; Q.gov_pending_12 = 0; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_rkp
+title: Invite the Swedish People's Party into the town government
+subtitle: Needs good relations (50+): [+ rkp_relation : relationships +].
+view-if: can_rkp_12 = 1
+choose-if: rkp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ rkp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('rkp'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 60 + ((Q['rkp_relation'] || 50) - 50); Q.gov_pending_12 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_rkp_c
+title: Offer the Swedish People's Party the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_rkp_12 = 1 and rkp_relation < 50
+choose-if: rkp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['rkp_relation'] += 2; var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('rkp'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 40; Q.gov_pending_12 = 0; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_stp
+title: Invite the Socialist Workers into the town government
+subtitle: Needs good relations (50+): [+ stp_relation : relationships +].
+view-if: can_stp_12 = 1
+choose-if: stp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ stp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('stp'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 60 + ((Q['stp_relation'] || 50) - 50); Q.gov_pending_12 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_stp_c
+title: Offer the Socialist Workers the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_stp_12 = 1 and stp_relation < 50
+choose-if: stp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['stp_relation'] += 2; var c = Q.muni.cities[12], cur = (Q.city_partners_pending[12] || []).slice(); cur.push('stp'); Q.city_partners_pending[12] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[12] = 'coalition'; Q.city_partners[12] = cur; Q.city_partners_pending[12] = []; Q.city_stability[12] = 40; Q.gov_pending_12 = 0; } !}
+go-to: town_governments.neg_12_check
+
+@neg_12_check
+go-to: town_governments if gov_pending_12 = 0; neg_12_more if gov_pending_12 = 1
+
+@neg_12_more
+on-arrival: {! var c = Q.muni.cities[12]; var cur = Q.city_partners_pending[12] || []; var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0); for (var pp of cur) { mine += c.seats[pp] || 0; } Q.pending_seats_12 = mine; for (var p of ['sdp', 'ml', 'nsp', 'sp', 'rkp', 'stp']) { Q['can_' + p + '_12'] = (p != Q.player && !(Q.player == 'sdp' && p == 'stp') && (c.seats[p] || 0) > 0 && cur.indexOf(p) < 0) ? 1 : 0; } !}
+go-to: neg_12_menu
+
+@neg_12_give_up
+title: Stay in opposition in [+ town_name_12 +]
+on-arrival: {! Q.gov_pending_12 = 0; Q.gov_declined_12 = 1; Q.city_partners_pending[12] = []; !}
+go-to: town_governments
+
+@neg_13
+title: Negotiate in [+ town_name_13 +]
+subtitle: [+ muni_seat_text_13 +]
+view-if: gov_pending_13 = 1
+go-to: neg_13_menu
+
+@neg_13_menu
+new-page: true
+
+= Negotiations in [+ town_name_13 +]
+
+[+ muni_seat_text_13 +]
+
+Our side has [+ pending_seats_13 +] seats; a majority needs [+ half_13 +].
+
+- @neg_13_sdp
+- @neg_13_sdp_c
+- @neg_13_ml
+- @neg_13_ml_c
+- @neg_13_nsp
+- @neg_13_nsp_c
+- @neg_13_sp
+- @neg_13_sp_c
+- @neg_13_rkp
+- @neg_13_rkp_c
+- @neg_13_stp
+- @neg_13_stp_c
+- @neg_13_give_up
+
+@neg_13_sdp
+title: Invite the Social Democrats into the town government
+subtitle: Needs good relations (50+): [+ sdp_relation : relationships +].
+view-if: can_sdp_13 = 1
+choose-if: sdp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ sdp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('sdp'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 60 + ((Q['sdp_relation'] || 50) - 50); Q.gov_pending_13 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_sdp_c
+title: Offer the Social Democrats the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_sdp_13 = 1 and sdp_relation < 50
+choose-if: sdp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['sdp_relation'] += 2; var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('sdp'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 40; Q.gov_pending_13 = 0; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_ml
+title: Invite the Agrarians into the town government
+subtitle: Needs good relations (50+): [+ ml_relation : relationships +].
+view-if: can_ml_13 = 1
+choose-if: ml_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ ml_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('ml'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 60 + ((Q['ml_relation'] || 50) - 50); Q.gov_pending_13 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_ml_c
+title: Offer the Agrarians the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_ml_13 = 1 and ml_relation < 50
+choose-if: ml_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['ml_relation'] += 2; var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('ml'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 40; Q.gov_pending_13 = 0; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_nsp
+title: Invite the [+ nsp_name +] into the town government
+subtitle: Needs good relations (50+): [+ nsp_relation : relationships +].
+view-if: can_nsp_13 = 1
+choose-if: nsp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ nsp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('nsp'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 60 + ((Q['nsp_relation'] || 50) - 50); Q.gov_pending_13 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_nsp_c
+title: Offer the [+ nsp_name +] the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_nsp_13 = 1 and nsp_relation < 50
+choose-if: nsp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['nsp_relation'] += 2; var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('nsp'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 40; Q.gov_pending_13 = 0; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_sp
+title: Invite the [+ sp_name +] into the town government
+subtitle: Needs good relations (50+): [+ sp_relation : relationships +].
+view-if: can_sp_13 = 1
+choose-if: sp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ sp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('sp'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 60 + ((Q['sp_relation'] || 50) - 50); Q.gov_pending_13 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_sp_c
+title: Offer the [+ sp_name +] the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_sp_13 = 1 and sp_relation < 50
+choose-if: sp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['sp_relation'] += 2; var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('sp'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 40; Q.gov_pending_13 = 0; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_rkp
+title: Invite the Swedish People's Party into the town government
+subtitle: Needs good relations (50+): [+ rkp_relation : relationships +].
+view-if: can_rkp_13 = 1
+choose-if: rkp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ rkp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('rkp'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 60 + ((Q['rkp_relation'] || 50) - 50); Q.gov_pending_13 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_rkp_c
+title: Offer the Swedish People's Party the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_rkp_13 = 1 and rkp_relation < 50
+choose-if: rkp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['rkp_relation'] += 2; var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('rkp'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 40; Q.gov_pending_13 = 0; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_stp
+title: Invite the Socialist Workers into the town government
+subtitle: Needs good relations (50+): [+ stp_relation : relationships +].
+view-if: can_stp_13 = 1
+choose-if: stp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ stp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('stp'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 60 + ((Q['stp_relation'] || 50) - 50); Q.gov_pending_13 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_stp_c
+title: Offer the Socialist Workers the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_stp_13 = 1 and stp_relation < 50
+choose-if: stp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['stp_relation'] += 2; var c = Q.muni.cities[13], cur = (Q.city_partners_pending[13] || []).slice(); cur.push('stp'); Q.city_partners_pending[13] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[13] = 'coalition'; Q.city_partners[13] = cur; Q.city_partners_pending[13] = []; Q.city_stability[13] = 40; Q.gov_pending_13 = 0; } !}
+go-to: town_governments.neg_13_check
+
+@neg_13_check
+go-to: town_governments if gov_pending_13 = 0; neg_13_more if gov_pending_13 = 1
+
+@neg_13_more
+on-arrival: {! var c = Q.muni.cities[13]; var cur = Q.city_partners_pending[13] || []; var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0); for (var pp of cur) { mine += c.seats[pp] || 0; } Q.pending_seats_13 = mine; for (var p of ['sdp', 'ml', 'nsp', 'sp', 'rkp', 'stp']) { Q['can_' + p + '_13'] = (p != Q.player && !(Q.player == 'sdp' && p == 'stp') && (c.seats[p] || 0) > 0 && cur.indexOf(p) < 0) ? 1 : 0; } !}
+go-to: neg_13_menu
+
+@neg_13_give_up
+title: Stay in opposition in [+ town_name_13 +]
+on-arrival: {! Q.gov_pending_13 = 0; Q.gov_declined_13 = 1; Q.city_partners_pending[13] = []; !}
+go-to: town_governments
+
+@neg_14
+title: Negotiate in [+ town_name_14 +]
+subtitle: [+ muni_seat_text_14 +]
+view-if: gov_pending_14 = 1
+go-to: neg_14_menu
+
+@neg_14_menu
+new-page: true
+
+= Negotiations in [+ town_name_14 +]
+
+[+ muni_seat_text_14 +]
+
+Our side has [+ pending_seats_14 +] seats; a majority needs [+ half_14 +].
+
+- @neg_14_sdp
+- @neg_14_sdp_c
+- @neg_14_ml
+- @neg_14_ml_c
+- @neg_14_nsp
+- @neg_14_nsp_c
+- @neg_14_sp
+- @neg_14_sp_c
+- @neg_14_rkp
+- @neg_14_rkp_c
+- @neg_14_stp
+- @neg_14_stp_c
+- @neg_14_give_up
+
+@neg_14_sdp
+title: Invite the Social Democrats into the town government
+subtitle: Needs good relations (50+): [+ sdp_relation : relationships +].
+view-if: can_sdp_14 = 1
+choose-if: sdp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ sdp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('sdp'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 60 + ((Q['sdp_relation'] || 50) - 50); Q.gov_pending_14 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_sdp_c
+title: Offer the Social Democrats the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_sdp_14 = 1 and sdp_relation < 50
+choose-if: sdp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['sdp_relation'] += 2; var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('sdp'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 40; Q.gov_pending_14 = 0; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_ml
+title: Invite the Agrarians into the town government
+subtitle: Needs good relations (50+): [+ ml_relation : relationships +].
+view-if: can_ml_14 = 1
+choose-if: ml_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ ml_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('ml'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 60 + ((Q['ml_relation'] || 50) - 50); Q.gov_pending_14 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_ml_c
+title: Offer the Agrarians the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_ml_14 = 1 and ml_relation < 50
+choose-if: ml_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['ml_relation'] += 2; var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('ml'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 40; Q.gov_pending_14 = 0; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_nsp
+title: Invite the [+ nsp_name +] into the town government
+subtitle: Needs good relations (50+): [+ nsp_relation : relationships +].
+view-if: can_nsp_14 = 1
+choose-if: nsp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ nsp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('nsp'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 60 + ((Q['nsp_relation'] || 50) - 50); Q.gov_pending_14 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_nsp_c
+title: Offer the [+ nsp_name +] the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_nsp_14 = 1 and nsp_relation < 50
+choose-if: nsp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['nsp_relation'] += 2; var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('nsp'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 40; Q.gov_pending_14 = 0; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_sp
+title: Invite the [+ sp_name +] into the town government
+subtitle: Needs good relations (50+): [+ sp_relation : relationships +].
+view-if: can_sp_14 = 1
+choose-if: sp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ sp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('sp'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 60 + ((Q['sp_relation'] || 50) - 50); Q.gov_pending_14 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_sp_c
+title: Offer the [+ sp_name +] the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_sp_14 = 1 and sp_relation < 50
+choose-if: sp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['sp_relation'] += 2; var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('sp'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 40; Q.gov_pending_14 = 0; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_rkp
+title: Invite the Swedish People's Party into the town government
+subtitle: Needs good relations (50+): [+ rkp_relation : relationships +].
+view-if: can_rkp_14 = 1
+choose-if: rkp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ rkp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('rkp'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 60 + ((Q['rkp_relation'] || 50) - 50); Q.gov_pending_14 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_rkp_c
+title: Offer the Swedish People's Party the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_rkp_14 = 1 and rkp_relation < 50
+choose-if: rkp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['rkp_relation'] += 2; var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('rkp'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 40; Q.gov_pending_14 = 0; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_stp
+title: Invite the Socialist Workers into the town government
+subtitle: Needs good relations (50+): [+ stp_relation : relationships +].
+view-if: can_stp_14 = 1
+choose-if: stp_relation >= 50
+unavailable-subtitle: They will not govern with us ([+ stp_relation : relationships +]).
+on-arrival: {! var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('stp'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 60 + ((Q['stp_relation'] || 50) - 50); Q.gov_pending_14 = 0; } for (var f of Q.factions) { Q[f + '_dissent'] += 1; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_stp_c
+title: Offer the Socialist Workers the chairmanship
+subtitle: -1 resources. Works with lukewarm relations (40-49); a weaker coalition.
+view-if: can_stp_14 = 1 and stp_relation < 50
+choose-if: stp_relation >= 40 and resources >= 1
+unavailable-subtitle: Not enough trust or resources.
+on-arrival: {! Q.resources -= 1; Q['stp_relation'] += 2; var c = Q.muni.cities[14], cur = (Q.city_partners_pending[14] || []).slice(); cur.push('stp'); Q.city_partners_pending[14] = cur;
+var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0);
+var tot = mine; for (var pp of cur) { tot += c.seats[pp] || 0; }
+if (tot > c.size/2) { Q.city_gov[14] = 'coalition'; Q.city_partners[14] = cur; Q.city_partners_pending[14] = []; Q.city_stability[14] = 40; Q.gov_pending_14 = 0; } !}
+go-to: town_governments.neg_14_check
+
+@neg_14_check
+go-to: town_governments if gov_pending_14 = 0; neg_14_more if gov_pending_14 = 1
+
+@neg_14_more
+on-arrival: {! var c = Q.muni.cities[14]; var cur = Q.city_partners_pending[14] || []; var mine = (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0); for (var pp of cur) { mine += c.seats[pp] || 0; } Q.pending_seats_14 = mine; for (var p of ['sdp', 'ml', 'nsp', 'sp', 'rkp', 'stp']) { Q['can_' + p + '_14'] = (p != Q.player && !(Q.player == 'sdp' && p == 'stp') && (c.seats[p] || 0) > 0 && cur.indexOf(p) < 0) ? 1 : 0; } !}
+go-to: neg_14_menu
+
+@neg_14_give_up
+title: Stay in opposition in [+ town_name_14 +]
+on-arrival: {! Q.gov_pending_14 = 0; Q.gov_declined_14 = 1; Q.city_partners_pending[14] = []; !}
+go-to: town_governments
+
 @done
 new-page: true
 on-arrival: {!
-for (var i = 0; i < 10; i++) { Q['gov_pending_' + i] = 0; Q.city_partners_pending[i] = []; }
+for (var i = 0; i < Q.muni.cities.length; i++) { Q['gov_pending_' + i] = 0; Q.city_partners_pending[i] = []; }
 var blocSeats = function(c) { return (c.seats[Q.player] || 0) + (Q.player == 'sdp' ? (c.seats.stp || 0) : 0); };
 var partnerSeats = function(c, ps) { var n = 0; for (var pp of ps || []) { n += c.seats[pp] || 0; } return n; };
-for (var gi = 0; gi < 10; gi++) {
+for (var gi = 0; gi < (Q.muni ? Q.muni.cities.length : 0); gi++) {
+    Q['town_name_' + gi] = Q.muni.cities[gi].name;
     var gv = Q.city_gov[gi], gps = Q.city_partners[gi] || [];
     Q['gov_label_' + gi] = gv == 'ours' ? 'Governed by us' : (gv == 'coalition' ? 'Our coalition with ' + gps.map(function(x) { return Q.party_names[x]; }).join(' and ') : 'In opposition');
     if (Q.muni) { var cc = Q.muni.cities[gi]; Q['muni_seat_text_' + gi] = Object.keys(cc.seats).filter(function(p) { return cc.seats[p]; }).map(function(p) { return Q.party_names[p] + ' ' + cc.seats[p]; }).join(', ') + ' (' + cc.size + ' seats)'; }
 }
 Q.gov_label_now = Q['gov_label_' + (Q.sel_city || 0)];
 var wk = -1, ws = 999;
-for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } }
+for (var gi = 0; gi < (Q.muni ? Q.muni.cities.length : 0); gi++) { if (Q.city_gov[gi] == 'coalition' && Q.city_stability[gi] < 35 && Q.city_stability[gi] < ws) { ws = Q.city_stability[gi]; wk = gi; } }
 Q.weakest_coalition = wk; Q.weakest_coalition_name = (wk >= 0 && Q.muni) ? Q.muni.cities[wk].name : '';
 Q.gov_summary = Q.muni ? Q.muni.cities.map(function(c, gi) { return c.name + ': ' + Q['gov_label_' + gi]; }).join('. ') + '.' : '';
-var nO = 0, nC = 0; for (var gi = 0; gi < 10; gi++) { if (Q.city_gov[gi] == 'ours') { nO += 1; } if (Q.city_gov[gi] == 'coalition') { nC += 1; } }
-Q.towns_socialist = nO; Q.towns_coalition = nC;
+var nO = 0, nC = 0; for (var gi = 0; gi < (Q.muni ? Q.muni.cities.length : 0); gi++) { if (Q.city_gov[gi] == 'ours') { nO += 1; } if (Q.city_gov[gi] == 'coalition') { nC += 1; } }
+Q.towns_socialist = nO; Q.towns_coalition = nC; Q.town_n = Q.muni ? Q.muni.cities.length : 10;
 Q.resources += Math.floor(Q.towns_socialist/2) + Math.floor(Q.towns_coalition/3);
 !}
 

@@ -3,7 +3,7 @@ face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_R
 new-page: true
 subtitle: Winter 1921-22
 tags: event
-view-if: phase >= 3 and war_active = 0 and war_result != "red" and kin_seen = 1 and tartu_seen = 1 and ym >= 1921*12 + 11 and kin_uprising_seen = 0
+view-if: phase >= 3 and war_active = 0 and war_result != "red" and kin_seen = 1 and tartu_seen = 1 and kin_viena_fi = 0 and ym >= 1921*12 + 11 and kin_uprising_seen = 0
 on-arrival: {! Q.kin_uprising_seen = 1; Q.kc_viena = Math.max(Q.kc_viena || -60, 10); Q.kc_middle = Math.max(Q.kc_middle || -60, -10); Q.kin_soviet = Math.max(Q.kin_soviet || 2, 3.5); !}
 max-visits: 1
 
@@ -15,9 +15,9 @@ In White Karelia, Karelian peasants rise against Soviet rule. Finnish volunteers
 - @neutral: Keep Finland out of it.
 
 @help
-on-arrival: {! Q.kin_active = 1; Q.kin_phase = 1; Q.kin_level = Math.max(Q.kin_level || 0, 1); Q.kin_vol = Math.max(Q.kin_vol || 0, 12); Q.kin_sup = Math.max(Q.kin_sup || 0, 25); Q.soviet_relation -= 15; Q.sdp_relation -= 4; Q.kin_uprising_end = Q.ym + 4; !}
+on-arrival: {! Q.kin_active = 1; Q.kin_phase = 1; Q.kin_level = Math.max(Q.kin_level || 0, 1); Q.kin_vol = Math.max(Q.kin_vol || 0, 12); Q.kin_sup = Math.max(Q.kin_sup || 0, 25); Q.soviet_relation -= 15; Q.sdp_relation -= 4; Q.kin_uprising_end = Q.ym + 4; Q.kin_wp_cool = 0; Q.kin_wp_tries = 0; !}
 
-Our party raises money and men for the rebels. Use the Kinship Wars card to direct the campaign.
+Our party raises money and men for the rebels. Use the Kinship Wars card to direct the campaign - or to bargain for White Karelia.
 
 @neutral
 on-arrival: {! Q.soviet_relation += 5; Q.kc_viena = -80; Q.kc_middle = -80; for (var f of ['nationalists']) { if (Q[f + '_dissent'] !== undefined) { Q[f + '_dissent'] += 5; } } !}

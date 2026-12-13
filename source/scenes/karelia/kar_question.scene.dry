@@ -1,0 +1,94 @@
+title: The Karelian Question
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/kinship_card.png
+new-page: true
+subtitle: How should Finnish East Karelia be governed?
+tags: event
+view-if: phase >= 3 and war_active = 0 and kin_active = 0 and kar_eligible = 1 and kar_seen = 0
+on-arrival: {!
+var KAR_REG = {"viena": {"w": 1.5, "eth": {"karelian": 90, "russian": 8, "finnish": 2}}, "middle": {"w": 0.6, "eth": {"karelian": 85, "russian": 13, "finnish": 2}}, "repola": {"w": 0.4, "eth": {"karelian": 95, "russian": 3, "finnish": 2}}, "porajarvi": {"w": 0.4, "eth": {"karelian": 95, "russian": 3, "finnish": 2}}, "aanisniemi": {"w": 1.0, "eth": {"karelian": 45, "russian": 50, "vepsian": 5}}, "aunus": {"w": 2.5, "eth": {"karelian": 55, "russian": 30, "vepsian": 15}}};
+var KAR_PREF = {"karelian": {"kl": 44, "ml": 24, "sdp": 12, "sp": 7, "nsp": 5, "krt": 8}, "russian": {"krt": 38, "sdp": 32, "kl": 8, "nsp": 10, "sp": 7, "ml": 5}, "vepsian": {"kl": 35, "ml": 25, "sdp": 20, "krt": 15, "nsp": 5}, "finnish": {"sp": 30, "ml": 30, "nsp": 20, "sdp": 20}};
+var KAR_ETHNAME = {"karelian": "Karelians", "russian": "Russians", "vepsian": "Vepsians", "finnish": "Finns"};
+var KAR_ETHCOL = {"karelian": "#2e8b57", "russian": "#b03a2e", "vepsian": "#d4a017", "finnish": "#2f5d8c"};
+var KAR_POL = {"lang": "Karelian as the language of schools and offices", "church": "Autonomy for the Orthodox Church of Karelia", "land": "Crown forests and estates to the peasants", "forest": "Logging concessions for Finnish companies", "border": "Border trade with Soviet Karelia", "guard": "A Karelian civil guard", "rail": "Roads, the railway and Onega steamers", "finnish": "Finnish-language schools"};
+
+var KAR_PARTIES = ['krt', 'sdp', 'kl', 'ml', 'nsp', 'sp'];
+var KAR_POS = {krt: -3, sdp: -2, kl: 0, ml: 0.6, nsp: 1, sp: 2};
+var karName = function(p) { return p == 'kl' ? 'Karelian Union' : (p == 'krt' ? "Karelian Workers' Union" : (Q.party_names[p] || p)); };
+var karCol = function(p) { return p == 'kl' ? '#2e8b57' : (p == 'krt' ? '#9b2335' : (Q.party_colors[p] || '#999')); };
+var karEthnic = function() {
+    var tot = 0, e = {};
+    for (var id in KAR_REG) { if (Q.kin_border && Q.kin_border[id] == 1) { var r = KAR_REG[id]; tot += r.w; for (var g in r.eth) { e[g] = (e[g] || 0) + r.w*r.eth[g]/100; } } }
+    for (var g in e) { e[g] /= Math.max(0.01, tot); }
+    Q.kar_pop_w = tot;
+    return e;
+};
+var karVote = function() {
+    var e = karEthnic(), sh = {};
+    for (var p of KAR_PARTIES) { sh[p] = 0; }
+    for (var g in e) { for (var p in KAR_PREF[g]) { sh[p] += e[g]*KAR_PREF[g][p]; } }
+    var base = {sdp: 80, ml: 42, nsp: 26, sp: 28};
+    for (var p in base) {
+        if (Q.parties.indexOf(p) < 0) { sh[p] = 0; continue; }
+        if (Q[p + '_seats']) { sh[p] *= Math.max(0.5, Math.min(1.8, Math.sqrt(Q[p + '_seats']/base[p]))); }
+    }
+    var f = (50 - (Q.kar_mood || 50))/100;
+    sh.kl *= 1 + f; sh.krt *= 1 + 1.5*f;
+    for (var p of ['sdp', 'ml', 'nsp', 'sp']) { sh[p] *= 1 - 0.5*f; }
+    var en = Q.kar_enacted || [];
+    if (en.indexOf('lang') >= 0) { sh.kl *= 1.1; }
+    if (en.indexOf('finnish') >= 0) { sh.sp *= 1.1; sh.kl *= 1.1; sh.krt *= 1.05; }
+    if (en.indexOf('forest') >= 0) { sh.krt *= 1.15; }
+    if (en.indexOf('land') >= 0) { sh.ml *= 1.1; }
+    if (en.indexOf('border') >= 0) { sh.krt *= 1.1; }
+    if (en.indexOf('guard') >= 0) { sh.krt *= 0.85; sh.sp *= 1.05; }
+    var sum = 0; for (var p in sh) { sum += sh[p]; }
+    for (var p in sh) { sh[p] /= sum; }
+    if (Q.kar_camp && sh[Q.player] !== undefined) { sh[Q.player] += Q.kar_camp; sum = 1 + Q.kar_camp; for (var p in sh) { sh[p] /= sum; } }
+    var seats = {}; for (var p in sh) { seats[p] = 0; }
+    for (var s = 0; s < 30; s++) { var best = null, bv = -1; for (var p in sh) { var q = sh[p]/(seats[p] + 1); if (q > bv) { bv = q; best = p; } } seats[best] += 1; }
+    return {shares: sh, seats: seats};
+};
+var karGov = function(seats) {
+    var order = KAR_PARTIES.filter(function(p) { return seats[p] > 0; }).sort(function(a, b) { return seats[b] - seats[a]; });
+    var lead = order[0], gov = [lead], n = seats[lead];
+    var rest = order.slice(1).sort(function(a, b) { return Math.abs(KAR_POS[a] - KAR_POS[lead]) - Math.abs(KAR_POS[b] - KAR_POS[lead]) || seats[b] - seats[a]; });
+    for (var p of rest) { if (n > 15) { break; } gov.push(p); n += seats[p]; }
+    return gov;
+};
+var karTexts = function() {
+    var e = karEthnic();
+    Q.kar_eth_text = Object.keys(e).sort(function(a, b) { return e[b] - e[a]; }).map(function(g) { return KAR_ETHNAME[g] + ' ' + Math.round(100*e[g]) + '%'; }).join(', ');
+    Q.kar_mood_r = Math.round(Q.kar_mood || 0); Q.kar_unrest_r = Math.round(Q.kar_unrest || 0);
+    if (Q.kar_seats) {
+        Q.kar_in_gov = (Q.kar_gov || []).indexOf(Q.player) >= 0 ? 1 : 0;
+        Q.kar_gov_text = (Q.kar_gov || []).map(karName).join(', ');
+        Q.kar_my_seats = Q.kar_seats[Q.player] || 0;
+    }
+    Q.kar_wait = Math.max(0, (Q.kar_next_ym || 0) - Q.ym);
+    Q.kar_pol_ok = (Q.kar_status == 'integrated' || (Q.kar_n || 0) > 0) ? 1 : 0;
+    Q.kar_can_act = (Q.kar_status == 'autonomous' || Q.in_cabinet == 1) ? 1 : 0;
+};
+
+Q.kar_seen = 1; Q.kar_mood = 50; Q.kar_unrest = 25; Q.kar_enacted = []; Q.kar_next_ym = 0; Q.kl_relation = 50; Q.krt_relation = 25;
+karTexts();
+!}
+max-visits: 1
+
+= The Karelian Question
+
+The new eastern territories are not like the rest of Finland. Their people - [+ kar_eth_text +] - are Orthodox, not Lutheran. The Karelians speak dialects close to Finnish, but few can read it; in the villages around Lake Onega live Vepsians, and in Äänislinna and along the Murmansk railway, Russian workers. Many families have relatives on the Soviet side of the new border.
+
+Karelian leaders - the men of the 1919 Uhtua assembly - ask for self-government. The nationalists want the region made Finnish, quickly. The League of Nations is watching.
+
+- @integrate: Full integration: a Karelian province under Finnish law, with Finnish schools and Finnish officials.
+- @autonomy: Autonomy on the Åland model: an elected Karelian Council with its own laws on language, church and land.
+
+@integrate
+on-arrival: {! Q.kar_status = 'integrated'; Q.kar_mood = 42; Q.kar_unrest = 30; Q.soviet_relation -= 3; for (var f of ['nationalists', 'legitimists']) { if (Q[f + '_dissent'] !== undefined) { Q[f + '_dissent'] -= 5; } } Q.sp_relation += 3; Q.sdp_relation -= 2; !}
+
+Parliament creates the Province of East Karelia, governed from Äänislinna by a governor appointed in Helsinki. Finnish law, Finnish schools and Finnish officials arrive together. Use the East Karelia card to govern it - carefully.
+
+@autonomy
+on-arrival: {! Q.kar_status = 'autonomous'; Q.kar_mood = 62; Q.kar_unrest = 15; Q.kar_next_election = Q.ym + 2; Q.soviet_relation += 4; Q.sdp_relation += 3; Q.rkp_relation += 4; for (var f of ['nationalists']) { if (Q[f + '_dissent'] !== undefined) { Q[f + '_dissent'] += 4; } } !}
+
+Parliament passes the Karelian Autonomy Act, modelled on the guarantees given to Åland. East Karelia will elect a Karelian Council of 30 members in Äänislinna. Finnish parties may stand alongside the local ones - our party included. The first election is in two months.

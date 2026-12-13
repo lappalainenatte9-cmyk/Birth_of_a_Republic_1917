@@ -4,7 +4,7 @@ new-page: true
 subtitle: The Soviet counter-offensive
 tags: event
 view-if: phase >= 3 and war_active = 0 and kin_active = 1 and ym >= 1919*12 + 7 and kin_counter_seen = 0
-on-arrival: {! Q.kin_counter_seen = 1; Q.kin_soviet = (Q.kin_soviet || 2) + 0.8; Q.kc_aunus -= 35; Q.kc_porajarvi -= 15; Q.kc_middle -= 15; !}
+on-arrival: {! Q.kin_counter_seen = 1; Q.kin_soviet = (Q.kin_soviet || 2) + 0.8; Q.kc_aunus -= 35; Q.kc_porajarvi -= 15; Q.kc_middle -= 15; Q.kc_aanisniemi = (Q.kc_aanisniemi || -60) - 15; !}
 max-visits: 1
 
 = The Red Army Strikes Back
