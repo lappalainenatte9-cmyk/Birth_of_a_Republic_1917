@@ -1,0 +1,43 @@
+title: The Prohibition Referendum
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/fundraising.png
+new-page: true
+subtitle: The people decide
+tags: event
+view-if: phase = 4 and war_active = 0 and prohib_on = 1 and ym >= 1931*12 + 11 and prohib_ref_seen = 0
+on-arrival: prohib_ref_seen = 1
+max-visits: 1
+
+= The Prohibition Referendum
+
+After twelve years of smuggling, crime and lost taxes, the government puts the question to the people in a consultative referendum on 29-30 December. Voters may choose to keep prohibition, to allow mild beers and wines only, or to repeal it altogether. Smuggling stands at [+ smuggling_r +]/100. What does our party say?
+
+- @repeal: Campaign for repeal and a state alcohol monopoly.
+- @keep: Campaign to keep prohibition.
+- @free: Leave it to the conscience of each member.
+
+@repeal
+on-arrival: {! Q.prohib_stance = 1; Q['middle_' + Q.player] *= 1.03; Q['swedes_' + Q.player] *= 1.03; Q['farmers_' + Q.player] *= 0.98; Q.ml_relation -= 4; Q.rkp_relation += 4; !}
+go-to: result
+
+@keep
+on-arrival: {! Q.prohib_stance = -1; Q['farmers_' + Q.player] *= 1.03; Q['middle_' + Q.player] *= 0.98; Q.ml_relation += 4; Q.rkp_relation -= 4; !}
+go-to: result
+
+@free
+on-arrival: prohib_stance = 0
+go-to: result
+
+@result
+new-page: true
+on-arrival: {!
+var rep = 0.52 + (Q.smuggling || 0)*0.004 + 0.04*(Q.prohib_stance || 0);
+rep = Math.max(0.3, Math.min(0.85, rep));
+Q.prohib_repeal_pct = Math.round(rep*1000)/10;
+Q.prohib_repealed = rep > 0.5 ? 1 : 0;
+if (Q.prohib_repealed) { Q.prohib_on = 0; Q.econ_policy = (Q.econ_policy || 0) + 0.5; Q.ig_middle += 3; }
+var won = (Q.prohib_repealed && Q.prohib_stance == 1) || (!Q.prohib_repealed && Q.prohib_stance == -1);
+Q.prohib_we_won = won ? 1 : 0;
+if (won) { for (var f of Q.factions) { Q[f + '_dissent'] -= 2; } }
+!}
+
+**[+ prohib_repeal_pct +]% vote for repeal.** [? if prohib_repealed = 1 : Parliament repeals the law; from April 1932 the new state company Alko will sell alcohol. The smugglers are out of business. ?][? if prohib_repealed = 0 : Prohibition stays. The smugglers celebrate quietly. ?] [? if prohib_we_won = 1 : Our side won. ?]

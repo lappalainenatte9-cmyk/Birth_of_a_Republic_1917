@@ -1,0 +1,20 @@
+title: The League Decides
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/war_diplomacy.png
+new-page: true
+subtitle: Geneva rules on Åland
+tags: event
+view-if: phase >= 3 and war_active = 0 and ym >= 1921*12 + 6 and aland_seen = 1 and aland_decided = 0
+on-arrival: {!
+Q.aland_decided = 1;
+var p = 0.78 + (Q.aland_score || 0) - (Q.red_regime == 3 ? 0.4 : (Q.red_regime == 2 ? 0.2 : (Q.red_regime == 1 ? 0.1 : 0)));
+Q.aland_result = Math.random() < p ? 'finland' : 'sweden';
+if (Q.aland_result == 'finland') { Q.rkp_relation += 3; for (var p2 of ((Q.cabinet && Q.cabinet.parties) || [])) { for (var c of Q.classes) { Q[c + '_' + p2] *= 1.01; } } }
+else { Q.tension += 6; Q.lapua = (Q.lapua || 0) + 4; Q.white_underground = (Q.white_underground || 0) + 6;
+  for (var p2 of ((Q.cabinet && Q.cabinet.parties) || [])) { for (var c of Q.classes) { Q[c + '_' + p2] *= 0.96; } }
+  for (var c of Q.classes) { Q[c + '_sp'] *= 1.04; } }
+!}
+max-visits: 1
+
+= The League Decides
+
+[? if aland_result = "finland" : The Council of the League of Nations rules that the Åland Islands belong to Finland. The islands will be autonomous and demilitarised, and their Swedish language and culture are guaranteed. Sweden accepts the decision with bad grace. ?][? if aland_result = "sweden" : The Council of the League of Nations rules that the people of Åland may choose their own country. They choose Sweden. The government is blamed for losing Finnish soil, and the nationalists swear it will not happen again. ?]

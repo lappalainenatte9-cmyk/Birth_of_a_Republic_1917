@@ -1,0 +1,35 @@
+title: The White Underground
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_clashes.png
+new-page: true
+subtitle: [+ white_underground_label +]
+tags: event
+view-if: war_result = "red" and phase >= 3 and red_regime > 0 and white_underground >= 30 and underground_timer <= 0 and white_rising_seen = 0
+on-arrival: underground_timer = 5
+max-visits: 30
+
+= The White Underground
+
+[? if white_underground < 50 : Former White Guards meet in hunting lodges and church halls. Rifles that were never handed in are cleaned and oiled. ?][? if white_underground >= 50 : The underground has become an army. Officers trained in Germany drill men at night in the Ostrobothnian forests, and money arrives from Sweden. ?] Our security police estimate its strength at [+ white_underground +] out of 100.
+
+- @amnesty: Release prisoners and offer an amnesty to those who hand in their weapons.
+- @repress: Raid the lodges and arrest the ringleaders.
+- @local: Let the northern parishes elect their own councils and police.
+- @ignore: Do nothing for now.
+
+@amnesty
+on-arrival: white_underground -= 12; revolutionary_dissent += 4; ml_relation += 3
+
+Thousands walk out of the camps. Most go home to their farms; a few go straight back to the forest.
+
+@repress
+on-arrival: white_underground -= 7; red_terror += 1; moderate_dissent += 4; tension += 4; middle_sdp -= 2
+
+The security police make hundreds of arrests. Some of the men taken in the night never come back.
+
+@local
+on-arrival: white_underground -= 9; revolutionary_dissent += 3; farmers_sdp -= 1; ml_relation += 4
+
+The north gets its own councils. Some of them are run by men who fought against us at Tampere.
+
+@ignore
+on-arrival: white_underground += 3

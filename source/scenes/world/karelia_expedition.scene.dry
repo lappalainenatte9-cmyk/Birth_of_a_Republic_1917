@@ -1,0 +1,34 @@
+title: Kinship Wars
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_clashes.png
+new-page: true
+subtitle: Volunteers march into East Karelia
+tags: event
+view-if: phase >= 3 and war_active = 0 and war_result != "red" and ym >= 1919*12 + 4 and karelia_exp_seen = 0
+on-arrival: karelia_exp_seen = 1
+max-visits: 1
+
+= Kinship Wars
+
+Across the border, in Russian East Karelia, live Finnic peoples whom the nationalists call our kin. With the Russian civil war raging, volunteer bands of activists and former White Guards cross the border to "liberate" Olonets (Aunus). They ask for weapons, money and official blessing.
+
+- @support: Support the expedition.
+- @tolerate: Do not help, but do not stop them.
+- @forbid: Close the border to the volunteers.
+
+@support
+on-arrival: {! Q.karelia_support = 1; Q.sp_relation += 5; Q.sdp_relation -= 5; Q.soviet_relation -= 15; Q.tension += 3; Q.resources -= 1; Q['farmers_' + Q.player] *= 1.01; !}
+go-to: outcome
+
+@tolerate
+on-arrival: karelia_support = 0; soviet_relation -= 5
+go-to: outcome
+
+@forbid
+on-arrival: {! Q.karelia_support = -1; Q.sdp_relation += 3; Q.sp_relation -= 4; Q.soviet_relation += 5; for (var f of ['nationalists', 'legitimists', 'rural_progressives']) { if (Q[f + '_dissent'] !== undefined) { Q[f + '_dissent'] += 4; } } !}
+go-to: outcome
+
+@outcome
+new-page: true
+on-arrival: {! Q.karelia_glory = (Q.karelia_support == 1 && Math.random() < 0.25) ? 1 : 0; if (Q.karelia_glory) { for (var c of Q.classes) { Q[c + '_' + Q.player] *= 1.02; } } !}
+
+[? if karelia_glory = 1 : Against all expectations, the volunteers hold Olonets for the summer. The Treaty of Tartu will have to reckon with their gains, and the nationalist press hails our party. ?][? if karelia_glory = 0 : The Red Army drives the volunteers back across the border within weeks. The kinship war leaves behind refugees, bitterness, and a Soviet government that trusts Finland even less. ?]

@@ -1,0 +1,132 @@
+title: What Kind of Republic?
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
+new-page: true
+subtitle: The People's Delegation must decide
+tags: event
+view-if: war_result = "red" and phase >= 3 and ym >= 1918*12 + 7 and red_regime = 0
+max-visits: 1
+
+= What Kind of Republic?
+
+The war is won, and the question every revolution must answer is now ours: who may take part in the new Finland? [? if red_constitution = 1 : During the war we published a democratic constitution, with a Parliament elected by all and laws approved by referendum. The moderates hold us to our word. ?][? if red_constitution = 2 : During the war we declared that power belongs to the workers' councils. The revolutionaries expect us to finish the job. ?][? if red_constitution = 0 : We never settled the question during the war. ?]
+
+The bourgeois parties are broken: their leaders have fled to Sweden or sit in our prisons. Sirola and the revolutionaries point to Petrograd, where the Bolsheviks dissolved the Constituent Assembly in January. Tanner's moderates warn that a republic without an opposition will need guns to survive. The farmers of the north are watching.
+
+- @democratic: Proclaim a democratic republic. Every party may stand, even our enemies.
+- @guided: A workers' republic. The monarchists of the National Coalition are banned; the rest may stand.
+- @soviet: A socialist republic of workers' councils. Only parties that accept the revolution may stand.
+
+@democratic
+on-arrival: {!
+
+var banParty = function(p) {
+    if (Q.parties.indexOf(p) < 0) { return; }
+    Q.banned_store = Q.banned_store || {};
+    var st = {shares: {}, turn: {}};
+    Q.turnout = Q.turnout || {};
+    for (var c of Q.classes) {
+        var tot = 0; for (var pp of Q.parties) { tot += Q[c + '_' + pp] || 0; }
+        var share = tot > 0 ? (Q[c + '_' + p] || 0)/tot : 0;
+        var f = 1 - 0.7*share;
+        st.shares[c] = Q[c + '_' + p] || 0; st.turn[c] = f;
+        Q.turnout[c] = (Q.turnout[c] || 1)*f;
+        if (Q.parties.indexOf('ml') >= 0 && p != 'ml') { Q[c + '_ml'] += 0.2*(Q[c + '_' + p] || 0); }
+        Q[c + '_' + p] = 0;
+    }
+    Q.banned_store[p] = st;
+    Q.parties = Q.parties.filter(function(x) { return x != p; });
+    Q[p + '_seats'] = 0; Q[p + '_banned'] = 1;
+};
+var unbanParty = function(p) {
+    if (!Q.banned_store || !Q.banned_store[p] || Q.parties.indexOf(p) >= 0) { return; }
+    var st = Q.banned_store[p];
+    for (var c of Q.classes) {
+        Q[c + '_' + p] = st.shares[c]*0.8;
+        if (st.turn[c] > 0) { Q.turnout[c] = (Q.turnout[c] || 1)/st.turn[c]; }
+    }
+    Q.parties.push(p); Q[p + '_banned'] = 0; delete Q.banned_store[p];
+};
+
+Q.red_regime = 1; Q.revolutionary_dissent += 12; Q.moderate_dissent -= 10;
+Q.soviet_relation -= 5; Q.white_underground = Math.max(0, (Q.white_underground || 0) - 12);
+Q.middle_sdp += 3; Q.farmers_sdp += 2; Q.ml_relation += 8; Q.nsp_relation += 8; Q.rkp_relation += 6;
+!}
+
+The People's Delegation proclaims the Democratic Republic of Finland. Elections will be free; even the National Coalition may campaign, though its leaders must answer in court for calling in the Germans. In Stockholm, some of the exiles begin to pack their bags. In the Red Guards, many feel cheated.
+
+@guided
+on-arrival: {!
+
+var banParty = function(p) {
+    if (Q.parties.indexOf(p) < 0) { return; }
+    Q.banned_store = Q.banned_store || {};
+    var st = {shares: {}, turn: {}};
+    Q.turnout = Q.turnout || {};
+    for (var c of Q.classes) {
+        var tot = 0; for (var pp of Q.parties) { tot += Q[c + '_' + pp] || 0; }
+        var share = tot > 0 ? (Q[c + '_' + p] || 0)/tot : 0;
+        var f = 1 - 0.7*share;
+        st.shares[c] = Q[c + '_' + p] || 0; st.turn[c] = f;
+        Q.turnout[c] = (Q.turnout[c] || 1)*f;
+        if (Q.parties.indexOf('ml') >= 0 && p != 'ml') { Q[c + '_ml'] += 0.2*(Q[c + '_' + p] || 0); }
+        Q[c + '_' + p] = 0;
+    }
+    Q.banned_store[p] = st;
+    Q.parties = Q.parties.filter(function(x) { return x != p; });
+    Q[p + '_seats'] = 0; Q[p + '_banned'] = 1;
+};
+var unbanParty = function(p) {
+    if (!Q.banned_store || !Q.banned_store[p] || Q.parties.indexOf(p) >= 0) { return; }
+    var st = Q.banned_store[p];
+    for (var c of Q.classes) {
+        Q[c + '_' + p] = st.shares[c]*0.8;
+        if (st.turn[c] > 0) { Q.turnout[c] = (Q.turnout[c] || 1)/st.turn[c]; }
+    }
+    Q.parties.push(p); Q[p + '_banned'] = 0; delete Q.banned_store[p];
+};
+
+banParty('sp');
+Q.red_regime = 2; Q.revolutionary_dissent -= 4; Q.moderate_dissent += 6;
+Q.white_underground = (Q.white_underground || 0) + 10; Q.ml_relation += 2; Q.nsp_relation -= 4;
+!}
+
+The National Coalition is dissolved as the party of the monarchists and the German intervention. Its newspapers are closed and its property confiscated. The Agrarians, the Progressives and the Swedish party may stand, under the watchful eye of the Red Guards.
+
+@soviet
+on-arrival: {!
+
+var banParty = function(p) {
+    if (Q.parties.indexOf(p) < 0) { return; }
+    Q.banned_store = Q.banned_store || {};
+    var st = {shares: {}, turn: {}};
+    Q.turnout = Q.turnout || {};
+    for (var c of Q.classes) {
+        var tot = 0; for (var pp of Q.parties) { tot += Q[c + '_' + pp] || 0; }
+        var share = tot > 0 ? (Q[c + '_' + p] || 0)/tot : 0;
+        var f = 1 - 0.7*share;
+        st.shares[c] = Q[c + '_' + p] || 0; st.turn[c] = f;
+        Q.turnout[c] = (Q.turnout[c] || 1)*f;
+        if (Q.parties.indexOf('ml') >= 0 && p != 'ml') { Q[c + '_ml'] += 0.2*(Q[c + '_' + p] || 0); }
+        Q[c + '_' + p] = 0;
+    }
+    Q.banned_store[p] = st;
+    Q.parties = Q.parties.filter(function(x) { return x != p; });
+    Q[p + '_seats'] = 0; Q[p + '_banned'] = 1;
+};
+var unbanParty = function(p) {
+    if (!Q.banned_store || !Q.banned_store[p] || Q.parties.indexOf(p) >= 0) { return; }
+    var st = Q.banned_store[p];
+    for (var c of Q.classes) {
+        Q[c + '_' + p] = st.shares[c]*0.8;
+        if (st.turn[c] > 0) { Q.turnout[c] = (Q.turnout[c] || 1)/st.turn[c]; }
+    }
+    Q.parties.push(p); Q[p + '_banned'] = 0; delete Q.banned_store[p];
+};
+
+banParty('sp'); banParty('nsp'); banParty('rkp');
+Q.red_regime = 3; Q.revolutionary_dissent -= 15; Q.moderate_dissent += 18;
+Q.soviet_relation += 20; Q.white_underground = (Q.white_underground || 0) + 25; Q.resources += 2;
+Q.ml_relation -= 6;
+!}
+
+Power passes to the councils of workers and landless. The bourgeois parties are dissolved; only the Agrarian League, which promises to accept the revolution, may stand alongside us. Lenin sends his congratulations. Half of Finland's newspapers fall silent, and in the forests of Ostrobothnia men start to dig up rifles.

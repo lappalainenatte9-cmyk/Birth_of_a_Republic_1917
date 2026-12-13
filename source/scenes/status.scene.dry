@@ -43,6 +43,8 @@ Internal dissent: [+ dissent_percent : dissent +] ([+ dissent_percent +]%)
 
 [? if war_active = 1 : **The war:** balance [+ war_balance_display +] (0 = White victory, 100 = Red victory). About [+ war_dead_display +] dead so far. Mediation: [+ mediation_progress : progress +]. ?]
 
+[? if prohib_on = 1 : **Prohibition** in force. Smuggling: [+ smuggling_r +]/100. ?]
+
 [? if phase = 4 : **Economy:** [+ economy_display +] (trend [+ econ_trend_display +]). Unemployed: about [+ unemployed_k +] thousand. ?]
 
 [? if lapua_display > 0 : **Lapua movement:** strength [+ lapua_display +]/100. ?]
@@ -58,6 +60,8 @@ Internal dissent: [+ dissent_percent : dissent +] ([+ dissent_percent +]%)
 [? if phase1_over = 0 : Food supply: [+ food_supply : food +] ([+ food_display +]/100) ?]
 
 [? if phase1_over = 0 : See the Defense tab for the armed guards and Russian troops. ?]
+
+[? if war_result = "red" and red_regime > 0 : **Red Finland:** [+ red_regime_label +]. White underground: [+ white_underground_label +] ([+ white_underground_r +]/100). ?]
 
 = Government
 

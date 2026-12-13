@@ -1,3 +1,12 @@
+v0.8:
+
+- Version number on the start screen, and a Game report page in the Library for bug reports.
+- Red Finland: after a Red victory, choose a democratic republic, a workers' republic (National Coalition banned) or a council republic (bourgeois parties banned). Western recognition or blockade, a Soviet alliance offer, a growing White underground, a possible White rising, and the chance to lift the bans later.
+- Prohibition (June 1919 - 1932): smuggling grows and drags on the economy unless fought; coast guard events; the December 1931 referendum.
+- The Åland question (1920) and the League of Nations ruling (1921), which can go either way.
+- The East Karelian kinship wars (1919).
+- Balance: the player's party is pulled back harder when far above its historical level; economic policy effects are capped.
+
 Birth of a Republic phase 1:
 
 - Replaced the Weimar setting with Finland, December 1917 - January 1918.

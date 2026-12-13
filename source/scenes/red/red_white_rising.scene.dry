@@ -1,0 +1,106 @@
+title: The White Rising
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/event_clashes.png
+new-page: true
+subtitle: Civil war threatens again
+tags: event
+view-if: war_result = "red" and phase >= 3 and white_underground >= 75 and white_rising_seen = 0
+on-arrival: white_rising_seen = 1
+max-visits: 1
+
+= The White Rising
+
+At dawn the underground strikes. Armed men seize the railway junctions at Seinäjoki and Haapamäki, telegraph lines are cut, and a provisional "Senate of Free Finland" is proclaimed in Vaasa, just as in 1918 - but this time with our side in the capital.
+
+- @negotiate: Negotiate: free elections for every party, an amnesty, and a coalition government.
+- @fight: Crush the rising with the Red Guards.
+
+@negotiate
+on-arrival: {!
+
+var banParty = function(p) {
+    if (Q.parties.indexOf(p) < 0) { return; }
+    Q.banned_store = Q.banned_store || {};
+    var st = {shares: {}, turn: {}};
+    Q.turnout = Q.turnout || {};
+    for (var c of Q.classes) {
+        var tot = 0; for (var pp of Q.parties) { tot += Q[c + '_' + pp] || 0; }
+        var share = tot > 0 ? (Q[c + '_' + p] || 0)/tot : 0;
+        var f = 1 - 0.7*share;
+        st.shares[c] = Q[c + '_' + p] || 0; st.turn[c] = f;
+        Q.turnout[c] = (Q.turnout[c] || 1)*f;
+        if (Q.parties.indexOf('ml') >= 0 && p != 'ml') { Q[c + '_ml'] += 0.2*(Q[c + '_' + p] || 0); }
+        Q[c + '_' + p] = 0;
+    }
+    Q.banned_store[p] = st;
+    Q.parties = Q.parties.filter(function(x) { return x != p; });
+    Q[p + '_seats'] = 0; Q[p + '_banned'] = 1;
+};
+var unbanParty = function(p) {
+    if (!Q.banned_store || !Q.banned_store[p] || Q.parties.indexOf(p) >= 0) { return; }
+    var st = Q.banned_store[p];
+    for (var c of Q.classes) {
+        Q[c + '_' + p] = st.shares[c]*0.8;
+        if (st.turn[c] > 0) { Q.turnout[c] = (Q.turnout[c] || 1)/st.turn[c]; }
+    }
+    Q.parties.push(p); Q[p + '_banned'] = 0; delete Q.banned_store[p];
+};
+
+for (var p of ['sp', 'nsp', 'rkp']) { unbanParty(p); }
+Q.red_regime = 1; Q.white_underground = 15; Q.revolutionary_dissent += 20; Q.moderate_dissent -= 10;
+Q.ml_relation += 10; Q.nsp_relation += 10; Q.tension -= 10; Q.cabinet_stability -= 20;
+!}
+
+Delegates meet at a manor near Tampere. The rising ends with a compromise that neither side loves: an amnesty, free elections, and an end to the bans. [? if player = "sdp" : Our revolutionaries call it Brest-Litovsk. ?]
+
+@fight
+on-arrival: {!
+var p = 0.55 + ((Q.soviet_relation || 0) >= 60 ? 0.15 : 0) - ((Q.red_terror || 0) > 3 ? 0.1 : 0) + ((Q.red_regime == 1) ? 0.1 : 0);
+Q.rising_won = Math.random() < p ? 1 : 0;
+if (Q.rising_won) { Q.white_underground = 10; Q.red_terror += 1; Q.tension += 10; Q.moderate_dissent += 6; Q.war_dead += 3000; }
+else { Q.white_underground = 30; Q.tension += 15; Q.war_dead += 6000; Q.revolutionary_dissent += 15; Q.moderate_dissent += 15;
+  for (var c of Q.classes) { Q[c + '_sdp'] *= 0.9; } }
+!}
+go-to: rising_won if rising_won = 1; rising_lost if rising_won = 0
+
+@rising_won
+new-page: true
+
+After six weeks of fighting the rising collapses. Its leaders escape across the Gulf of Bothnia; their men fill our prisons. The republic has survived, but it is harder now, and more afraid.
+
+@rising_lost
+new-page: true
+on-arrival: {!
+
+var banParty = function(p) {
+    if (Q.parties.indexOf(p) < 0) { return; }
+    Q.banned_store = Q.banned_store || {};
+    var st = {shares: {}, turn: {}};
+    Q.turnout = Q.turnout || {};
+    for (var c of Q.classes) {
+        var tot = 0; for (var pp of Q.parties) { tot += Q[c + '_' + pp] || 0; }
+        var share = tot > 0 ? (Q[c + '_' + p] || 0)/tot : 0;
+        var f = 1 - 0.7*share;
+        st.shares[c] = Q[c + '_' + p] || 0; st.turn[c] = f;
+        Q.turnout[c] = (Q.turnout[c] || 1)*f;
+        if (Q.parties.indexOf('ml') >= 0 && p != 'ml') { Q[c + '_ml'] += 0.2*(Q[c + '_' + p] || 0); }
+        Q[c + '_' + p] = 0;
+    }
+    Q.banned_store[p] = st;
+    Q.parties = Q.parties.filter(function(x) { return x != p; });
+    Q[p + '_seats'] = 0; Q[p + '_banned'] = 1;
+};
+var unbanParty = function(p) {
+    if (!Q.banned_store || !Q.banned_store[p] || Q.parties.indexOf(p) >= 0) { return; }
+    var st = Q.banned_store[p];
+    for (var c of Q.classes) {
+        Q[c + '_' + p] = st.shares[c]*0.8;
+        if (st.turn[c] > 0) { Q.turnout[c] = (Q.turnout[c] || 1)/st.turn[c]; }
+    }
+    Q.parties.push(p); Q[p + '_banned'] = 0; delete Q.banned_store[p];
+};
+
+for (var p of ['sp', 'nsp', 'rkp']) { unbanParty(p); }
+Q.red_regime = 1;
+!}
+
+The Red Guards cannot retake Ostrobothnia. After three months, with Swedish mediators shuttling between the two capitals, we sign a humiliating peace: the bans are lifted, the northern provinces keep their own guards, and free elections will decide who governs Finland.

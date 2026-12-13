@@ -56,3 +56,9 @@ To update dendrynexus in `package-lock.json`, run `npm install --upgrade https:/
 - **Cabinet Office** (pinned card, when in government): claim ministries in portfolio talks, then launch initiatives from each ministry you hold.
 - **Drafting Office**: draft one of 16 laws, see the whip count party by party, offer concessions, and put it to a vote.
 - **Rival parties** campaign, pass their own laws, attack or court you, and sometimes offer pacts.
+
+## Alternate and historical storylines (v0.8)
+
+- **Red Finland** after a Red victory: the form of the republic, which parties may stand, recognition, Soviet pressure and the White underground.
+- **Prohibition**, the **Åland question** and the **East Karelian expeditions**.
+- **Game report** in the Library: copy it into a bug report.

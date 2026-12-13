@@ -17,7 +17,31 @@ Background on Finland in the winter of 1917-18.
 - @figures: Parliament diagram
 - @last_election: Last election results
 - @last_municipal: Municipal councils
+- @diagnostics: Game report (for bug reports)
 - @backSpecialScene: Exit library.
+
+@diagnostics
+title: Game report
+on-arrival: {!
+var r = [];
+r.push('Mod 0.8');
+r.push('player=' + Q.player + ' date=' + Q.year + '-' + Q.month + ' phase=' + Q.phase + ' war=' + Q.war_active + ' result=' + (Q.war_result || '-') + ' diff=' + Q.difficulty);
+r.push('seats: ' + (Q.parties || []).map(function(p) { return p + ' ' + (Q[p + '_seats'] || 0); }).join(', '));
+r.push('polls: ' + (Q.parties || []).map(function(p) { return p + ' ' + (Q[p + '_votes'] || 0); }).join(', '));
+r.push('cabinet=' + (Q.cabinet_name || '-') + ' in_cabinet=' + Q.in_cabinet + ' stability=' + Math.round(Q.cabinet_stability || 0));
+r.push('resources=' + Q.resources + ' dues=' + Q.dues + ' month_actions=' + Q.month_actions + ' economy=' + Math.round(Q.economy || 0) + ' lapua=' + Math.round(Q.lapua || 0));
+r.push('red_regime=' + (Q.red_regime || '-') + ' prohibition=' + (Q.prohib_on === undefined ? '-' : Q.prohib_on) + ' aland=' + (Q.aland_result || '-'));
+r.push('scene=' + (Q.last_card || '-'));
+Q.diag_text = r.join(' / ');
+!}
+
+= Game report
+
+If something looks wrong, copy the text below and paste it into the chat together with a description or a screenshot.
+
+[+ diag_text +]
+
+- @menu: Back.
 
 @government
 go-to: menu

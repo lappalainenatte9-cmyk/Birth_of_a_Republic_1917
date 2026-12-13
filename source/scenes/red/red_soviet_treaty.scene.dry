@@ -1,0 +1,31 @@
+title: A Fraternal Treaty
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
+new-page: true
+subtitle: Moscow proposes an alliance
+tags: event
+view-if: war_result = "red" and red_regime > 0 and ym >= 1920*12 + 4 and red_treaty_seen = 0
+on-arrival: red_treaty_seen = 1
+max-visits: 1
+
+= A Fraternal Treaty
+
+The Soviet government proposes a treaty of alliance between the two workers' republics: a common defence against the White armies, Soviet bases at Hanko and in the archipelago, and Finnish membership of the new Communist International.
+
+- @alliance: Sign the alliance.
+- @friendship: Offer a treaty of friendship and a settled border, but no bases and no International.
+- @refuse: Refuse. Finland will stand on its own.
+
+@alliance
+on-arrival: soviet_relation += 20; revolutionary_dissent -= 10; moderate_dissent += 12; white_underground += 12; resources += 2; rkp_relation -= 8; econ_policy -= 0.5
+
+Red Army engineers arrive in Hanko. In Stockholm the exiles say what they have said all along: Finland has become a Russian province again.
+
+@friendship
+on-arrival: soviet_relation += 5; tension -= 4; white_underground -= 4
+
+A treaty is signed in Tartu that settles the border. The Bolsheviks are disappointed but polite.
+
+@refuse
+on-arrival: soviet_relation -= 15; revolutionary_dissent += 10; white_underground -= 6; moderate_dissent -= 5
+
+Moscow recalls its envoy for consultations. Our revolutionaries call it a betrayal.

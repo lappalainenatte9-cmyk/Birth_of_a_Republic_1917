@@ -1,0 +1,27 @@
+title: Prohibition
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/fundraising.png
+new-page: true
+subtitle: Finland goes dry
+tags: event
+view-if: phase >= 3 and war_active = 0 and ym >= 1919*12 + 6 and prohib_seen = 0
+on-arrival: prohib_seen = 1; prohib_on = 1; smuggling = 10
+max-visits: 1
+
+= Finland Goes Dry
+
+On the first of June 1919 the prohibition law comes into force. Making, selling and importing alcohol is forbidden, except for medicine, science and the church. The temperance movement - farmers, workers' associations, women's leagues and the Agrarians - celebrates. In the coastal towns, men with fast motorboats start doing sums.
+
+From now on, smuggling will grow unless the state pays to fight it. Smuggling costs the treasury money, feeds crime and makes people despise the law.
+
+- @welcome: Welcome it as a victory for sobriety.
+- @doubt: Warn that it cannot be enforced.
+
+@welcome
+on-arrival: {! Q['farmers_' + Q.player] *= 1.02; Q.ml_relation += 3; Q.rkp_relation -= 2; !}
+
+The temperance societies thank us.
+
+@doubt
+on-arrival: {! Q['middle_' + Q.player] *= 1.02; Q['swedes_' + Q.player] *= 1.02; Q.ml_relation -= 3; !}
+
+The temperance societies call us friends of the bottle, but many quietly agree.

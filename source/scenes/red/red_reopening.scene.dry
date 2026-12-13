@@ -1,0 +1,96 @@
+title: An End to the Bans?
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
+new-page: true
+subtitle: The moderates press for full democracy
+tags: event
+view-if: war_result = "red" and red_regime >= 2 and ym >= 1922*12 + 3 and red_reopen_timer <= 0 and white_rising_seen = 0
+on-arrival: red_reopen_timer = 24
+max-visits: 4
+
+= An End to the Bans?
+
+Four years after the war, the moderates in the party argue that the republic is strong enough to let its enemies back into politics. Banned parties still win thousands of votes as blank ballots, and the underground recruits from those who have nowhere else to go.
+
+- @reopen: Lift the bans on every party.
+- @partial: Lift the ban on the Progressives and the Swedish party only.
+- @keep: Keep the bans.
+
+@reopen
+on-arrival: {!
+
+var banParty = function(p) {
+    if (Q.parties.indexOf(p) < 0) { return; }
+    Q.banned_store = Q.banned_store || {};
+    var st = {shares: {}, turn: {}};
+    Q.turnout = Q.turnout || {};
+    for (var c of Q.classes) {
+        var tot = 0; for (var pp of Q.parties) { tot += Q[c + '_' + pp] || 0; }
+        var share = tot > 0 ? (Q[c + '_' + p] || 0)/tot : 0;
+        var f = 1 - 0.7*share;
+        st.shares[c] = Q[c + '_' + p] || 0; st.turn[c] = f;
+        Q.turnout[c] = (Q.turnout[c] || 1)*f;
+        if (Q.parties.indexOf('ml') >= 0 && p != 'ml') { Q[c + '_ml'] += 0.2*(Q[c + '_' + p] || 0); }
+        Q[c + '_' + p] = 0;
+    }
+    Q.banned_store[p] = st;
+    Q.parties = Q.parties.filter(function(x) { return x != p; });
+    Q[p + '_seats'] = 0; Q[p + '_banned'] = 1;
+};
+var unbanParty = function(p) {
+    if (!Q.banned_store || !Q.banned_store[p] || Q.parties.indexOf(p) >= 0) { return; }
+    var st = Q.banned_store[p];
+    for (var c of Q.classes) {
+        Q[c + '_' + p] = st.shares[c]*0.8;
+        if (st.turn[c] > 0) { Q.turnout[c] = (Q.turnout[c] || 1)/st.turn[c]; }
+    }
+    Q.parties.push(p); Q[p + '_banned'] = 0; delete Q.banned_store[p];
+};
+
+for (var p of ['sp', 'nsp', 'rkp']) { unbanParty(p); }
+Q.red_regime = 1; Q.white_underground = Math.max(0, (Q.white_underground || 0) - 20); Q.revolutionary_dissent += 12; Q.moderate_dissent -= 10;
+!}
+
+Finland becomes a full parliamentary democracy. The exiles come home to campaign against us.
+
+@partial
+view-if: red_regime = 3
+on-arrival: {!
+
+var banParty = function(p) {
+    if (Q.parties.indexOf(p) < 0) { return; }
+    Q.banned_store = Q.banned_store || {};
+    var st = {shares: {}, turn: {}};
+    Q.turnout = Q.turnout || {};
+    for (var c of Q.classes) {
+        var tot = 0; for (var pp of Q.parties) { tot += Q[c + '_' + pp] || 0; }
+        var share = tot > 0 ? (Q[c + '_' + p] || 0)/tot : 0;
+        var f = 1 - 0.7*share;
+        st.shares[c] = Q[c + '_' + p] || 0; st.turn[c] = f;
+        Q.turnout[c] = (Q.turnout[c] || 1)*f;
+        if (Q.parties.indexOf('ml') >= 0 && p != 'ml') { Q[c + '_ml'] += 0.2*(Q[c + '_' + p] || 0); }
+        Q[c + '_' + p] = 0;
+    }
+    Q.banned_store[p] = st;
+    Q.parties = Q.parties.filter(function(x) { return x != p; });
+    Q[p + '_seats'] = 0; Q[p + '_banned'] = 1;
+};
+var unbanParty = function(p) {
+    if (!Q.banned_store || !Q.banned_store[p] || Q.parties.indexOf(p) >= 0) { return; }
+    var st = Q.banned_store[p];
+    for (var c of Q.classes) {
+        Q[c + '_' + p] = st.shares[c]*0.8;
+        if (st.turn[c] > 0) { Q.turnout[c] = (Q.turnout[c] || 1)/st.turn[c]; }
+    }
+    Q.parties.push(p); Q[p + '_banned'] = 0; delete Q.banned_store[p];
+};
+
+unbanParty('nsp'); unbanParty('rkp');
+Q.red_regime = 2; Q.white_underground = Math.max(0, (Q.white_underground || 0) - 8); Q.revolutionary_dissent += 5; Q.moderate_dissent -= 5;
+!}
+
+The liberals and the Swedes may stand again. The National Coalition stays banned.
+
+@keep
+on-arrival: white_underground += 4; moderate_dissent += 5
+
+The bans stay. The moderates will raise the question again.

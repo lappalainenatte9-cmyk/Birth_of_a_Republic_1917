@@ -1,0 +1,58 @@
+title: Recognition
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/deck_party.png
+new-page: true
+subtitle: The world decides what to make of Red Finland
+tags: event
+view-if: war_result = "red" and red_regime > 0 and ym >= 1919*12 + 5 and red_recognition_seen = 0
+on-arrival: red_recognition_seen = 1
+max-visits: 1
+
+= Recognition
+
+The war in Europe is over, and the victors in Paris must decide whether to recognise a Finland governed by socialists. [? if red_regime = 1 : Our democratic constitution has impressed London and Washington. Sweden recognises us first; Britain and the United States follow, on condition that the elections are free. ?][? if red_regime = 2 : The ban on the National Coalition troubles the Western powers. They offer recognition - and trade - if the ban is lifted. ?][? if red_regime = 3 : To London and Paris we are a second Soviet Russia. The Entente extends its blockade to our ports. ?]
+
+- @accept_west: [? if red_regime = 2 : Lift the ban on the National Coalition and accept recognition. ?][? if red_regime != 2 : Welcome Western recognition and trade. ?]
+- @refuse: [? if red_regime = 3 : Endure the blockade and turn to Soviet Russia for grain. ?][? if red_regime != 3 : Keep our distance from the imperialist powers. ?]
+
+@accept_west
+view-if: red_regime != 3
+on-arrival: {!
+
+var banParty = function(p) {
+    if (Q.parties.indexOf(p) < 0) { return; }
+    Q.banned_store = Q.banned_store || {};
+    var st = {shares: {}, turn: {}};
+    Q.turnout = Q.turnout || {};
+    for (var c of Q.classes) {
+        var tot = 0; for (var pp of Q.parties) { tot += Q[c + '_' + pp] || 0; }
+        var share = tot > 0 ? (Q[c + '_' + p] || 0)/tot : 0;
+        var f = 1 - 0.7*share;
+        st.shares[c] = Q[c + '_' + p] || 0; st.turn[c] = f;
+        Q.turnout[c] = (Q.turnout[c] || 1)*f;
+        if (Q.parties.indexOf('ml') >= 0 && p != 'ml') { Q[c + '_ml'] += 0.2*(Q[c + '_' + p] || 0); }
+        Q[c + '_' + p] = 0;
+    }
+    Q.banned_store[p] = st;
+    Q.parties = Q.parties.filter(function(x) { return x != p; });
+    Q[p + '_seats'] = 0; Q[p + '_banned'] = 1;
+};
+var unbanParty = function(p) {
+    if (!Q.banned_store || !Q.banned_store[p] || Q.parties.indexOf(p) >= 0) { return; }
+    var st = Q.banned_store[p];
+    for (var c of Q.classes) {
+        Q[c + '_' + p] = st.shares[c]*0.8;
+        if (st.turn[c] > 0) { Q.turnout[c] = (Q.turnout[c] || 1)/st.turn[c]; }
+    }
+    Q.parties.push(p); Q[p + '_banned'] = 0; delete Q.banned_store[p];
+};
+
+if (Q.red_regime == 2) { unbanParty('sp'); Q.red_regime = 1; Q.revolutionary_dissent += 8; }
+Q.econ_policy = (Q.econ_policy || 0) + 1; Q.ig_industry += 6; Q.ig_middle += 4; Q.soviet_relation -= 5;
+!}
+
+Timber and paper ships sail again for London. Bread prices fall.
+
+@refuse
+on-arrival: econ_policy -= 1; soviet_relation += 10; resources += 2; ig_labour -= 3; ig_industry -= 6
+
+Soviet grain arrives through Viipuri, but never quite enough. The sawmills of the coast stand idle.

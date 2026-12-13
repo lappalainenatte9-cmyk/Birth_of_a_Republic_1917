@@ -192,7 +192,7 @@ go-to: lobby
 @law_repeal
 title: Repeal of Prohibition
 subtitle: End the ban on alcohol: state stores will sell it instead. For: National Coalition, Swedish People's Party. Against: Agrarians, Progressives.
-view-if: law_repeal = 0
+view-if: law_repeal = 0 and prohib_on = 1
 choose-if: sb_draft_ok = 1 and resources >= 1
 unavailable-subtitle: [? if sb_draft_ok = 0 : Not yet ([+ sb_draft_wait +] months). ?][? if sb_draft_ok = 1 : Needs 1 resource. ?]
 on-arrival: {! Q.draft_id = 'repeal'; Q.draft_conc = {}; Q.resources -= 1; !}
@@ -340,7 +340,7 @@ Q.draft_yes = yes; Q.draft_no = no; Q.draft_rows = rows.join(', ');
 Q.draft_title = d.title;
 Q.draft_majority = yes > no ? 1 : 0;
 
-var SB_LAWFX = {'pensions': function() { Q.ig_labour += 6; Q.ig_middle += 2; Q.ig_industry -= 4; }, 'unemployment': function() { Q.ig_labour += 6; Q.ig_industry -= 3; }, 'collective': function() { Q.ig_labour += 7; Q.ig_industry -= 5; }, 'settlement': function() { Q.ig_farmers += 6; Q.landless_ml *= 1.03; }, 'grain_tariff': function() { Q.ig_farmers += 7; Q.ig_labour -= 5; }, 'university': function() { Q.rkp_relation -= 10; Q.ig_middle += 2; }, 'guards_law': function() { Q.ig_farmers += 4; Q.sdp_relation -= 5; Q.tension += 3; }, 'service': function() { Q.ig_labour += 4; Q.econ_policy += 0.5; Q.sp_relation -= 3; }, 'republic_act': function() { Q.lapua = Math.max(0, (Q.lapua || 0) - 10); Q.dem_resolve = (Q.dem_resolve || 0) + 10; }, 'voting_age': function() { Q.turnout = Q.turnout || {}; Q.turnout.workers = (Q.turnout.workers || 1)*1.05; Q.turnout.landless = (Q.turnout.landless || 1)*1.04; }, 'housing': function() { Q.ig_labour += 4; Q.ig_middle += 3; }, 'forest_tax': function() { Q.ig_labour += 4; Q.ig_industry -= 7; Q.resources += 2; }, 'strikebreakers': function() { Q.ig_industry += 7; Q.ig_labour -= 7; Q.sdp_relation -= 4; }, 'hydro': function() { Q.econ_policy += 1.5; Q.ig_industry += 3; }, 'repeal': function() { Q.ig_middle += 4; Q.econ_policy += 0.5; Q.ml_relation -= 3; }, 'women': function() { Q.ig_middle += 3; Q.ig_labour += 2; }};
+var SB_LAWFX = {'pensions': function() { Q.ig_labour += 6; Q.ig_middle += 2; Q.ig_industry -= 4; }, 'unemployment': function() { Q.ig_labour += 6; Q.ig_industry -= 3; }, 'collective': function() { Q.ig_labour += 7; Q.ig_industry -= 5; }, 'settlement': function() { Q.ig_farmers += 6; Q.landless_ml *= 1.03; }, 'grain_tariff': function() { Q.ig_farmers += 7; Q.ig_labour -= 5; }, 'university': function() { Q.rkp_relation -= 10; Q.ig_middle += 2; }, 'guards_law': function() { Q.ig_farmers += 4; Q.sdp_relation -= 5; Q.tension += 3; }, 'service': function() { Q.ig_labour += 4; Q.econ_policy += 0.5; Q.sp_relation -= 3; }, 'republic_act': function() { Q.lapua = Math.max(0, (Q.lapua || 0) - 10); Q.dem_resolve = (Q.dem_resolve || 0) + 10; }, 'voting_age': function() { Q.turnout = Q.turnout || {}; Q.turnout.workers = (Q.turnout.workers || 1)*1.05; Q.turnout.landless = (Q.turnout.landless || 1)*1.04; }, 'housing': function() { Q.ig_labour += 4; Q.ig_middle += 3; }, 'forest_tax': function() { Q.ig_labour += 4; Q.ig_industry -= 7; Q.resources += 2; }, 'strikebreakers': function() { Q.ig_industry += 7; Q.ig_labour -= 7; Q.sdp_relation -= 4; }, 'hydro': function() { Q.econ_policy += 1.5; Q.ig_industry += 3; }, 'repeal': function() { Q.ig_middle += 4; Q.econ_policy += 0.5; Q.ml_relation -= 3; Q.prohib_on = 0; Q.prohib_ref_seen = 1; }, 'women': function() { Q.ig_middle += 3; Q.ig_labour += 2; }};
 
 Q.sb_draft_next_ym = Q.ym + 4; Q.month_actions += 1;
 Q.draft_passed = Q.draft_yes > Q.draft_no ? 1 : 0;

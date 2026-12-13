@@ -1,0 +1,31 @@
+title: The Spirits Smugglers
+face-image: https://raw.githubusercontent.com/lappalainenatte9-cmyk/Birth_of_a_Republic_1917/finland-phase1/img/fundraising.png
+new-page: true
+subtitle: Estonian spirit floods the coast
+tags: event
+view-if: phase = 4 and war_active = 0 and prohib_on = 1 and smuggling >= 35 and smuggle_timer <= 0
+on-arrival: smuggle_timer = 14
+max-visits: 6
+
+= The Spirits Smugglers
+
+Canisters of Estonian spirit are landed every night on the islands of the Gulf of Finland. Restaurants serve "strong tea" in teapots, doctors write prescriptions for cognac by the thousand, and a policeman in Kotka earns more from the smugglers than from the state. Smuggling: [+ smuggling_r +]/100.
+
+- @coastguard: Build up the coast guard and the customs police.
+- @courts: Harsher penalties for smugglers and their customers.
+- @nothing: There are bigger problems.
+
+@coastguard
+choose-if: resources >= 1
+unavailable-subtitle: Needs 1 resource.
+on-arrival: resources -= 1; smuggling -= 15; ml_relation += 2
+
+Fast patrol boats are ordered. For a while, the smugglers lose a ship a week.
+
+@courts
+on-arrival: {! Q.smuggling -= 7; Q.ml_relation += 2; Q['middle_' + Q.player] *= 0.99; Q['workers_' + Q.player] *= 0.99; !}
+
+The prisons fill with fishermen and waiters.
+
+@nothing
+on-arrival: smuggling += 4
