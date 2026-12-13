@@ -757,11 +757,13 @@ function renderFinnishElection(elId, Q) {
                '<text x="' + c[0] + '" y="' + (c[1] + r0*0.4) + '" text-anchor="middle" font-size="' + Math.round(r0*1.15) + '" font-weight="bold" fill="#111">' + d.seats + '</text></g>';
     }
     var U = [0, -52, 'middle'], D = [0, 66, 'middle'], L = [-48, 8, 'end'], R = [48, 8, 'start'];
-    var LAB = {1: D, 2: L, 3: L, 4: U, 5: U, 6: D, 7: R, 8: U, 9: U, 10: R, 11: U, 12: L, 13: U, 14: [0, -64, 'middle'], 15: [0, -64, 'middle'], 16: [0, -64, 'middle'],
+    var LAB = {1: D, 2: D, 3: L, 4: U, 5: U, 6: D, 7: R, 8: U, 9: U, 10: R, 11: U, 12: L, 13: U, 14: [0, -64, 'middle'], 15: [0, -64, 'middle'], 16: [0, -64, 'middle'],
                18: R, 19: R, 22: R, 23: R, 24: R};
+    var SHORTN = {2: 'Turku-Pori S', 3: 'Turku-Pori N', 4: 'Häme S', 5: 'Häme N', 6: 'Viipuri W', 7: 'Viipuri E', 9: 'Kuopio W', 10: 'Kuopio E',
+                  11: 'Vaasa E', 12: 'Vaasa S', 13: 'Vaasa N', 14: 'Oulu S', 15: 'Oulu N'};
     for (var d of E.districts) {
         var c = POS[d.id], l = LAB[d.id] || [0, -52, 'middle'];
-        svg += '<text x="' + (c[0]+l[0]) + '" y="' + (c[1]+l[1]) + '" text-anchor="' + l[2] + '" font-size="22" font-weight="bold" fill="#111" stroke="white" stroke-width="5" paint-order="stroke">' + esc(d.id + '. ' + (d.name_base || d.name)) + '</text>';
+        svg += '<text x="' + (c[0]+l[0]) + '" y="' + (c[1]+l[1]) + '" text-anchor="' + l[2] + '" font-size="21" font-weight="bold" fill="#111" stroke="white" stroke-width="5" paint-order="stroke">' + esc(d.id + '. ' + (SHORTN[d.id] || String(d.name_base || d.name).split(' & ')[0])) + '</text>';
     }
     svg += bmTop(Q) + '</svg>';
     // ---- national results: animated hemicycle and bars ----
